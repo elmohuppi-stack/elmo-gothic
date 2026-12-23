@@ -5,7 +5,8 @@ Aufruf (Blender 5.x, ohne Oberfläche):
 
 Inhalt: 80 × 80 m Boden, Weg von Süden zur Tür, ein Haus aus Teilen der
 Medieval Village MegaKit (CC0, Quaternius), Tannen und Felsen von Poly Haven
-(CC0). Ein Dachstuhl ist einfach aus Flächen gebaut. Ein Bach fehlt in v1.
+(CC0). Ein Dachstuhl ist einfach aus Flächen gebaut. Ein Bach läuft Nord-Süd
+westlich des Hauses als sichtbare Furt ohne Kollision.
 Sammlungen wie in make_test_block.py: Sicht, Kollision, Marker.
 """
 import math
@@ -189,6 +190,45 @@ def house_collision(kol):
     box(kol, "haus_wand_hinten_kollision", (0.0, HOUSE_D + 0.2, z_mid), (2 * HOUSE_X, 0.4, WALL_H))
 
 
+STREAM_W = 3.0  # Breite des Bachs in Metern
+STREAM_Y = 40.0  # Der Bach läuft von y = -40 bis y = +40 (Nord-Süd)
+
+
+def stream_x(y):
+    """Mittellinie des Bachs: leichte Mäander, x zwischen -25 und -19."""
+    return -22.0 + 3.0 * math.sin(y / 9.0)
+
+
+def stream_gap(x, y):
+    """Abstand von (x, y) zur Bachmitte. Bäume und Felsen bleiben daneben."""
+    return abs(x - stream_x(y))
+
+
+def stream(coll, mat):
+    """Wasserfläche als Streifen entlang der Mittellinie. Ohne Kollision: der Bach ist furtbar.
+    Nur sichtbar, damit Figur und Kamera nicht an einer unsichtbaren Wand hängen bleiben."""
+    bpy.ops.mesh.primitive_plane_add(size=1)
+    obj = bpy.context.active_object
+    obj.name = "bach_sicht"
+    mesh = obj.data
+    bm = bmesh.new()
+    rows = []
+    steps = 40
+    for i in range(steps + 1):
+        y = -STREAM_Y + 2 * STREAM_Y * i / steps
+        cx = stream_x(y)
+        rows.append(
+            (bm.verts.new((cx - STREAM_W / 2, y, 0.03)), bm.verts.new((cx + STREAM_W / 2, y, 0.03)))
+        )
+    for (l0, r0), (l1, r1) in zip(rows, rows[1:]):
+        bm.faces.new([l0, r0, r1, l1])
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(mat)
+    mesh.update()
+    link_only(coll, obj)
+
+
 def scatter(count, rng, taken, min_r, max_r, min_gap):
     spots = []
     tries = 0
@@ -200,6 +240,8 @@ def scatter(count, rng, taken, min_r, max_r, min_gap):
         if abs(x - DOOR_X) < 2.6 and y < 2:  # Weg und Vorplatz frei halten
             continue
         if abs(x) < HOUSE_X + 1.5 and -1.5 < y < HOUSE_D + 1.5:  # Haus frei halten
+            continue
+        if stream_gap(x, y) < STREAM_W / 2 + 1.0:  # Bach frei halten
             continue
         if any(math.hypot(x - sx, y - sy) < min_gap for sx, sy in spots + taken):
             continue
@@ -222,6 +264,7 @@ def build():
     box(sicht, "boden_sicht", (0, 0, -0.05), (80, 80, 0.1), ground_mat)
     box(kollision, "boden_kollision", (0, 0, -0.5), (80, 80, 1))
     box(sicht, "weg_sicht", (DOOR_X, -19.0, 0.02), (2.0, 38.0, 0.04), path_mat)
+    stream(sicht, material("wasser", (0.12, 0.2, 0.22)))
 
     # Haus
     wall = os.path.join(MEGAKIT, "Wall_Plaster_Straight.gltf")

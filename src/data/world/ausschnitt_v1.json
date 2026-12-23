@@ -146,19 +146,6 @@
     {
       "id": "baum_10_kollision",
       "position": [
-        -19.581,
-        1.5,
-        -14.86
-      ],
-      "size": [
-        0.7,
-        3.0,
-        0.7
-      ]
-    },
-    {
-      "id": "baum_11_kollision",
-      "position": [
         33.855,
         1.5,
         -10.202
@@ -170,7 +157,7 @@
       ]
     },
     {
-      "id": "baum_12_kollision",
+      "id": "baum_11_kollision",
       "position": [
         -7.926,
         1.5,
@@ -183,7 +170,7 @@
       ]
     },
     {
-      "id": "baum_13_kollision",
+      "id": "baum_12_kollision",
       "position": [
         -12.095,
         1.5,
@@ -196,7 +183,7 @@
       ]
     },
     {
-      "id": "baum_14_kollision",
+      "id": "baum_13_kollision",
       "position": [
         -24.587,
         1.5,
@@ -209,7 +196,7 @@
       ]
     },
     {
-      "id": "baum_15_kollision",
+      "id": "baum_14_kollision",
       "position": [
         -15.016,
         1.5,
@@ -222,7 +209,7 @@
       ]
     },
     {
-      "id": "baum_16_kollision",
+      "id": "baum_15_kollision",
       "position": [
         -6.533,
         1.5,
@@ -235,7 +222,7 @@
       ]
     },
     {
-      "id": "baum_17_kollision",
+      "id": "baum_16_kollision",
       "position": [
         -9.592,
         1.5,
@@ -248,7 +235,7 @@
       ]
     },
     {
-      "id": "baum_18_kollision",
+      "id": "baum_17_kollision",
       "position": [
         16.405,
         1.5,
@@ -261,7 +248,7 @@
       ]
     },
     {
-      "id": "baum_19_kollision",
+      "id": "baum_18_kollision",
       "position": [
         26.146,
         1.5,
@@ -274,7 +261,7 @@
       ]
     },
     {
-      "id": "baum_20_kollision",
+      "id": "baum_19_kollision",
       "position": [
         -4.944,
         1.5,
@@ -287,20 +274,7 @@
       ]
     },
     {
-      "id": "baum_21_kollision",
-      "position": [
-        -26.577,
-        1.5,
-        13.129
-      ],
-      "size": [
-        0.7,
-        3.0,
-        0.7
-      ]
-    },
-    {
-      "id": "baum_22_kollision",
+      "id": "baum_20_kollision",
       "position": [
         -12.726,
         1.5,
@@ -313,11 +287,37 @@
       ]
     },
     {
+      "id": "baum_21_kollision",
+      "position": [
+        -23.73,
+        1.5,
+        -6.7
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_22_kollision",
+      "position": [
+        29.785,
+        1.5,
+        10.791
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
       "id": "baum_23_kollision",
       "position": [
-        -23.032,
+        -11.197,
         1.5,
-        15.52
+        18.705
       ],
       "size": [
         0.7,
@@ -328,9 +328,9 @@
     {
       "id": "baum_24_kollision",
       "position": [
-        -23.73,
+        26.448,
         1.5,
-        -6.7
+        1.148
       ],
       "size": [
         0.7,
@@ -354,32 +354,6 @@
     {
       "id": "fels_01_kollision",
       "position": [
-        -10.44,
-        0.45,
-        17.441
-      ],
-      "size": [
-        2.4,
-        0.9,
-        2.0
-      ]
-    },
-    {
-      "id": "fels_02_kollision",
-      "position": [
-        24.802,
-        0.45,
-        1.077
-      ],
-      "size": [
-        2.4,
-        0.9,
-        2.0
-      ]
-    },
-    {
-      "id": "fels_03_kollision",
-      "position": [
         12.552,
         0.45,
         13.13
@@ -391,7 +365,7 @@
       ]
     },
     {
-      "id": "fels_04_kollision",
+      "id": "fels_02_kollision",
       "position": [
         19.237,
         0.45,
@@ -404,7 +378,7 @@
       ]
     },
     {
-      "id": "fels_05_kollision",
+      "id": "fels_03_kollision",
       "position": [
         -13.131,
         0.45,
@@ -417,11 +391,37 @@
       ]
     },
     {
-      "id": "fels_06_kollision",
+      "id": "fels_04_kollision",
       "position": [
         19.184,
         0.45,
         -26.729
+      ],
+      "size": [
+        2.4,
+        0.9,
+        2.0
+      ]
+    },
+    {
+      "id": "fels_05_kollision",
+      "position": [
+        -1.865,
+        0.45,
+        -23.242
+      ],
+      "size": [
+        2.4,
+        0.9,
+        2.0
+      ]
+    },
+    {
+      "id": "fels_06_kollision",
+      "position": [
+        -15.822,
+        0.45,
+        14.414
       ],
       "size": [
         2.4,
