@@ -171,7 +171,7 @@ Endgültiger Name, Optimierung, Desktop-App, Signierung und Notarisierung, Credi
 | # | Frage | Empfehlung | Spätestens |
 |---|---|---|---|
 | E1 | Gelten die Anpassungen in [STORY.md](STORY.md), Abschnitt 11? | Ja | vor Phase 5 |
-| E2 | Welche Asset-Familie? | Nach der Stilprobe entscheiden | in Phase 3 |
+| E2 | Welche Asset-Familie? | **Vorläufig (23.12.2026): Mischung.** Haus, Bäume, Kleidung aus Familie A, Felsen und Waldboden aus B (`?stilprobe=mix`). Bis Gate B revidierbar. | in Phase 3 |
 | E3 | Sind Mixamo-Animationen erlaubt? | Nur als Notlösung, nie im öffentlichen Repository | vor Phase 4 |
 | E4 | Gibt es eine Zielsperre im Kampf? | Ja, weich und abschaltbar | in Phase 4 |
 | E5 | Sind besiegte Menschen tot oder nur am Boden? | Am Boden. Das gibt Niederlagen Folgen, ohne Quests zu zerstören. | vor Phase 7 |
