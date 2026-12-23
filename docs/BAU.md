@@ -246,11 +246,17 @@ Begonnen am 23.12.2026 auf Wunsch des Entwicklers, obwohl Gate A noch offen ist.
 
 Gate B ist seit dem 23.12.2026 bestanden. Vorher zu klären: Kampfanimationen (PLAN.md, Risiken) und E3 (Mixamo).
 
-1. Angriff als Ablauf aus Ausholen, Treffen und Erholen, mit Zeiten aus Daten. Zuerst als reine Logik mit Tests.
-2. Formabfrage im Trefferfenster, Liste bereits getroffener Ziele pro Schlag.
-3. Ausdauer, Block mit Winkel, Ausweichen, Trefferreaktion.
-4. Gegner als Zustandsautomat. Direkte Annäherung mit Hindernisprüfung genügt hier.
-5. Tod und Neustart ohne Sackgassen.
+| # | Paket | Fertig, wenn … |
+|---|---|---|
+| 4.1 | Angriffsablauf aus Ausholen, Treffen und Erholen als Logik, Zeiten aus `data/combat.json`, gemerkter Eingabewunsch, je Schlag ein Treffer pro Ziel | Tests laufen, gleiche Dauer bei 60 und 120 Hz |
+| 4.2 | Angriff im Spiel: Waffe ziehen (1), linke Maustaste kurz und lang, Formabfrage im Trefferfenster, Testziel mit Lebenspunkten | Ein Schlag trifft das Ziel einmal und nie durch Wände; der Ablauf ist auch ohne fertige Animation erkennbar |
+| 4.3 | Ausdauer, Block mit Winkel, Ausweichen, Trefferreaktion | Regeln mit Tests, im Spiel spürbar |
+| 4.4 | Tier als Zustandsautomat: wahrnehmen, drohen, annähern, angreifen, erholen, zurückkehren. Direkte Annäherung mit Hindernisprüfung genügt | Angriffe sind vorher erkennbar |
+| 4.5 | Tod und Neustart ohne Sackgassen | Abnahme der Phase in [PLAN.md](PLAN.md) |
+
+Stand 23.12.2026: 4.1 ist gebaut (`game/combat/attack.ts`), noch nicht an die Eingabe angeschlossen. Die Werte in `combat.json` sind ungetestete Startwerte.
+
+Offen vor 4.2: Kampfanimationen (PLAN.md, Risiken) und E3 (Mixamo). Vor 4.3: Seitwärtsgehen auf der Tastatur, seit A und D die Kamera drehen.
 
 **Phase 5: Durchstich**
 1. Interaktion: genau ein Ziel, nach Abstand, Blickrichtung und freier Sicht.

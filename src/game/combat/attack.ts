@@ -1,0 +1,72 @@
+/** Ablauf eines Angriffs: Ausholen, Treffen, Erholen. Reine Logik, Zeiten kommen aus den Daten. */
+export type AttackKind = 'light' | 'heavy';
+export type AttackPhase = 'idle' | 'windup' | 'active' | 'recover';
+
+export interface AttackTiming {
+  /** Ausholen in s; daran erkennt der Gegner den Schlag */
+  windup: number;
+  /** Trefferfenster in s */
+  active: number;
+  /** Erholen in s; so lange kommt kein neuer Schlag */
+  recover: number;
+  damage: number;
+}
+
+export interface AttackConfig {
+  /** so lange bleibt ein zu früher Angriffswunsch gemerkt, in s */
+  bufferTime: number;
+  light: AttackTiming;
+  heavy: AttackTiming;
+}
+
+export interface AttackState {
+  phase: AttackPhase;
+  /** laufender Schlag, im Leerlauf null */
+  kind: AttackKind | null;
+  /** Zeit in der laufenden Phase, in s */
+  time: number;
+  /** in diesem Schlag schon getroffene Ziele */
+  hitTargets: readonly string[];
+  buffered: { kind: AttackKind; left: number } | null;
+}
+
+const NEXT: Record<Exclude<AttackPhase, 'idle'>, AttackPhase> = { windup: 'active', active: 'recover', recover: 'idle' };
+/** gleicht Rundungsfehler beim Aufsummieren der Schritte aus */
+const EPSILON = 1e-9;
+
+export function createAttackState(): AttackState {
+  return { phase: 'idle', kind: null, time: 0, hitTargets: [], buffered: null };
+}
+
+function start(kind: AttackKind, time: number): AttackState {
+  return { phase: 'windup', kind, time, hitTargets: [], buffered: null };
+}
+
+/** Ein Simulationsschritt. `request` ist nur im Schritt des Tastendrucks gesetzt. */
+export function updateAttack(state: AttackState, request: AttackKind | null, config: AttackConfig, dt: number): AttackState {
+  if (state.phase === 'idle') return request ? start(request, 0) : state;
+
+  let buffered = state.buffered && { kind: state.buffered.kind, left: state.buffered.left - dt };
+  if (buffered && buffered.left <= EPSILON) buffered = null;
+  if (request) buffered = { kind: request, left: config.bufferTime };
+
+  let phase: AttackPhase = state.phase;
+  let time = state.time + dt;
+  const kind = state.kind as AttackKind;
+  // Überschüssige Zeit geht in die nächste Phase, so hängt die Dauer nicht an der Schrittweite.
+  while (phase !== 'idle' && time >= config[kind][phase] - EPSILON) {
+    time -= config[kind][phase];
+    phase = NEXT[phase];
+  }
+  if (phase === 'idle') return buffered ? start(buffered.kind, Math.max(time, 0)) : createAttackState();
+  return { phase, kind, time: Math.max(time, 0), hitTargets: state.hitTargets, buffered };
+}
+
+/**
+ * Meldet eine Berührung. `damage` ist 0, wenn gerade kein Trefferfenster offen ist
+ * oder dieser Schlag das Ziel schon getroffen hat.
+ */
+export function registerHit(state: AttackState, targetId: string, config: AttackConfig): { state: AttackState; damage: number } {
+  if (state.phase !== 'active' || !state.kind || state.hitTargets.includes(targetId)) return { state, damage: 0 };
+  return { state: { ...state, hitTargets: [...state.hitTargets, targetId] }, damage: config[state.kind].damage };
+}

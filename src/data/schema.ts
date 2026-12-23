@@ -122,6 +122,15 @@ export const ambienceSchema = z.strictObject({
   windLevel: z.record(z.string(), z.number().min(0).max(1)),
 });
 
+const attackTiming = z.strictObject({ windup: positive, active: positive, recover: positive, damage: positive });
+
+/** Kampfwerte: Zeiten in Sekunden. */
+export const combatSchema = z.strictObject({
+  bufferTime: z.number().min(0),
+  light: attackTiming,
+  heavy: attackTiming,
+});
+
 export type PlayerConfig = z.infer<typeof playerSchema>;
 export type CameraConfig = z.infer<typeof cameraSchema>;
 export type RenderConfig = z.infer<typeof renderSchema>;

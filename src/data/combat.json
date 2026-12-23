@@ -1,0 +1,5 @@
+{
+  "bufferTime": 0.25,
+  "light": { "windup": 0.25, "active": 0.15, "recover": 0.35, "damage": 10 },
+  "heavy": { "windup": 0.6, "active": 0.2, "recover": 0.6, "damage": 25 }
+}
