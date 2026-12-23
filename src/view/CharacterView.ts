@@ -8,7 +8,7 @@ import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Scene } from '@babylonjs/core/scene';
 import '@babylonjs/loaders/glTF/2.0';
-import { CLIPS, playbackRatio, type AnimationConfig, type AnimationState, type Clip } from '../game/animation';
+import { CLIPS, type AnimationState, type Clip } from '../game/animation';
 
 const BASE = `${import.meta.env.BASE_URL}assets/models/character/`;
 
@@ -20,6 +20,10 @@ const CLIP_NAMES: Record<Clip, string> = {
   air: 'Jump_Loop',
   land: 'Jump_Land',
 };
+
+/** Diese Clips beginnen alle mit demselben Fuß und werden im Gleichtakt gemischt. */
+const GAITS: readonly Clip[] = ['walk', 'run', 'sprint'];
+const KEEP_ALIVE = 0.0001;
 
 /** Die Basisfigur ist unbekleidet bemalt; bis zu eigener Kleidung färben wir nach Knochen ein. */
 const CLOTHES: { bones: RegExp; color: Color3; thickness: number }[] = [
@@ -65,10 +69,17 @@ function dress(mesh: AbstractMesh): void {
 export class CharacterView {
   readonly root: TransformNode;
   readonly meshes: AbstractMesh[];
+  private readonly model: TransformNode;
   private readonly groups: Record<Clip, AnimationGroup>;
 
-  private constructor(root: TransformNode, meshes: AbstractMesh[], groups: Record<Clip, AnimationGroup>) {
+  private constructor(
+    root: TransformNode,
+    model: TransformNode,
+    meshes: AbstractMesh[],
+    groups: Record<Clip, AnimationGroup>,
+  ) {
     this.root = root;
+    this.model = model;
     this.meshes = meshes;
     this.groups = groups;
   }
@@ -112,20 +123,29 @@ export class CharacterView {
       });
     }
     library.dispose();
-    return new CharacterView(root, meshes, groups);
+    return new CharacterView(root, turn, meshes, groups);
   }
 
-  animate(state: AnimationState, speed: number, config: AnimationConfig & { landClipRatio: number }): void {
+  animate(state: AnimationState, landClipRatio: number): void {
+    this.model.position.y = state.lift;
     for (const clip of CLIPS) {
       const group = this.groups[clip];
-      const weight = state.weights[clip];
+      const gait = GAITS.includes(clip);
+      // Gangarten laufen immer mit, sonst verlören sie den gemeinsamen Takt.
+      const weight = gait ? Math.max(state.weights[clip], KEEP_ALIVE) : state.weights[clip];
       if (weight <= 0) {
         if (group.isStarted) group.stop();
         continue;
       }
-      if (!group.isStarted) group.start(clip !== 'land');
+      if (!group.isStarted) {
+        group.start(clip !== 'land');
+        const master = this.groups.walk.animatables[0];
+        if (gait && clip !== 'walk' && master) group.syncAllAnimationsWith(master);
+      }
       group.setWeightForAllAnimatables(weight);
-      group.speedRatio = clip === 'land' ? config.landClipRatio : playbackRatio(clip, speed, config);
+      if (clip === 'land') group.speedRatio = landClipRatio;
+      // getLength() enthält das aktuelle Abspieltempo, gebraucht wird die Länge bei Tempo 1.
+      else if (gait) group.speedRatio = (group.getLength() * group.speedRatio) / state.cycle;
     }
   }
 

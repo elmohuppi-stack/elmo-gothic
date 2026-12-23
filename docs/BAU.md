@@ -209,7 +209,8 @@ Die Pakete werden zu Beginn jeder Phase verfeinert.
 Stand Phase 2 (23.12.2026):
 - `game/animation.ts` wählt den Clip und die Überblendgewichte, `view/CharacterView.ts` spielt sie nur ab.
 - `tools/prune_animations.py` übernimmt nur Knochendrehungen und die Beckenbewegung, damit die Figur ihre Proportionen behält.
-- Die Clips laufen schneller als die Spielfigur (Joggen etwa 6 m/s, Sprint 8 bis 9 m/s). Die Werte in `data/animation.json` sind ein Kompromiss zwischen Fußrutschen und Zeitlupe.
+- Die Laufclips machen sehr lange Schritte (Joggen 5,8 m, Sprint 6,3 m je Zyklus aus zwei Schritten). `blendGait` mischt deshalb den Gehclip dazu, bis Schrittlänge = Tempo × Zyklusdauer gilt. Kleinere `runCycle`-Werte ergeben kürzere, schnellere Schritte.
+- Gehen, Laufen und Sprinten laufen im Gleichtakt (`syncAllAnimationsWith`). `AnimationGroup.getLength()` enthält das aktuelle Abspieltempo und muss damit zurückgerechnet werden.
 - Einen eigenen Absprung-Clip gibt es nicht: `Jump_Start` beginnt mit einem Ausholen, der Sprung aber sofort.
 - Kleidung ist nur eingefärbt. Echte Kleidung folgt mit der Stilentscheidung in Phase 3.
 

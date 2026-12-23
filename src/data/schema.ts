@@ -38,9 +38,14 @@ export const cameraSchema = z.strictObject({
 });
 
 export const animationSchema = z.strictObject({
-  walkClipSpeed: positive,
-  runClipSpeed: positive,
-  sprintClipSpeed: positive,
+  walkClipStride: positive,
+  runClipStride: positive,
+  sprintClipStride: positive,
+  walkCycle: positive,
+  runCycle: positive,
+  sprintCycle: positive,
+  blendLift: z.number().min(0),
+  paceSmoothing: positive,
   fadeTime: positive,
   fallDelay: z.number().min(0),
   minAirTimeForLanding: z.number().min(0),

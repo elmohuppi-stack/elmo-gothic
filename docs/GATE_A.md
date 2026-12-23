@@ -79,7 +79,9 @@ Aufgabe 4 ist absichtlich nicht lösbar. Wer dort hängen bleibt, zeigt, dass di
 
 ## 6. Ergebnisse
 
-*Noch keine Durchführung.*
+**23.12.2026, Rückmeldung des Entwicklers (zählt nicht als eine der drei Personen, Bogen nicht ausgefüllt):** Insgesamt in Ordnung, die Animation der Figur gefällt nicht, beim Laufen sind die Schritte zu groß. Daraufhin wurde die Schrittlänge an das Tempo angepasst.
+
+*Tests mit drei Personen stehen aus.*
 
 ## 7. Offene Frage
 

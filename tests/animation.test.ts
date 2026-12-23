@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { animationConfig, playerConfig } from '../src/data';
-import { CLIPS, createAnimationState, playbackRatio, updateAnimation, type Motion } from '../src/game/animation';
+import { blendGait, CLIPS, createAnimationState, updateAnimation, type Motion } from '../src/game/animation';
 import { mapPad } from '../src/input/gamepad';
 
 const still: Motion = { speed: 0, verticalSpeed: 0, onGround: true };
@@ -27,8 +27,8 @@ describe('Animationswahl', () => {
 
   it('überblendet weich', () => {
     const state = play([[{}, 1], [{ speed: playerConfig.runSpeed }, 0.09]]);
-    expect(state.weights.run).toBeGreaterThan(0.3);
-    expect(state.weights.run).toBeLessThan(0.7);
+    expect(state.weights.idle).toBeGreaterThan(0.3);
+    expect(state.weights.idle).toBeLessThan(0.7);
   });
 
   it('zeigt Sprung und Landung', () => {
@@ -45,10 +45,16 @@ describe('Animationswahl', () => {
     expect(play([[running, 0.5], [{ ...running, onGround: false }, 0.4]]).clip).toBe('air');
   });
 
-  it('passt das Abspieltempo an und begrenzt es', () => {
-    expect(playbackRatio('run', animationConfig.runClipSpeed, animationConfig)).toBe(1);
-    expect(playbackRatio('walk', 100, animationConfig)).toBe(1.5);
-    expect(playbackRatio('idle', 0, animationConfig)).toBe(1);
+  it('macht beim Laufen kürzere Schritte als der Laufclip', () => {
+    const { walkSpeed, runSpeed, sprintSpeed } = playerConfig;
+    for (const speed of [0.8, walkSpeed, 3, runSpeed, 5, sprintSpeed]) {
+      const gait = blendGait(speed, playerConfig, animationConfig);
+      const { walkClipStride, runClipStride, sprintClipStride } = animationConfig;
+      const stride = gait.walk * walkClipStride + gait.run * runClipStride + gait.sprint * sprintClipStride;
+      // Schrittlänge je Zyklus = Tempo mal Dauer, sonst rutschen die Füße.
+      expect(stride).toBeCloseTo(speed * gait.cycle);
+    }
+    expect(blendGait(runSpeed, playerConfig, animationConfig).walk).toBeGreaterThan(0.4);
   });
 });
 

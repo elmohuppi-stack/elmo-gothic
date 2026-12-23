@@ -9,7 +9,7 @@ Jedes Fremd-Asset steht hier, bevor es ins Projekt kommt.
 
 ## Stilprobe (nur Entwicklung, nicht ausgeliefert)
 
-Liegen unter `assets-src/download/` (nicht versioniert) und werden über `public/_stilprobe` (Verknüpfung, nicht versioniert) nur mit `?stilprobe` geladen. Stand 23.12.2026.
+Liegen unter `assets-src/download/` (nicht versioniert) und werden nur vom Entwicklungsserver (`vite.config.ts`) und nur mit `?stilprobe` geladen. Stand 23.12.2026.
 
 | Paket | Quelle | Lizenz | Autor | Anmerkung |
 |---|---|---|---|---|

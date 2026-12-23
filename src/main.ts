@@ -111,9 +111,9 @@ async function start(overlay: Overlay): Promise<void> {
       title: 'animation',
       target: animationConfig,
       ranges: {
-        walkClipSpeed: [0.6, 3, 0.05],
-        runClipSpeed: [2, 8, 0.1],
-        sprintClipSpeed: [4, 10, 0.1],
+        walkCycle: [0.7, 1.4, 0.02],
+        runCycle: [0.5, 1, 0.02],
+        sprintCycle: [0.4, 1, 0.02],
         fadeTime: [0.05, 0.5, 0.01],
       },
     },
@@ -128,7 +128,7 @@ async function start(overlay: Overlay): Promise<void> {
   let steps = 0;
   let animation = createAnimationState();
   // Schon auf dem Startbild stehen statt T-Pose.
-  playerView.animate(animation, 0, animationConfig);
+  playerView.animate(animation, animationConfig.landClipRatio);
   let playing = false;
 
   const pause = () => {
@@ -199,7 +199,7 @@ async function start(overlay: Overlay): Promise<void> {
     if (playing) {
       camera.rotate(mouse.x, mouse.y);
       camera.rotateStick(input.look.x, input.look.y, Math.min(frameSeconds, 0.1));
-      playerView.animate(animation, Math.hypot(motor.state.velocity.x, motor.state.velocity.z), animationConfig);
+      playerView.animate(animation, animationConfig.landClipRatio);
     }
     camera.update(feet, Math.min(frameSeconds, 0.1));
 
