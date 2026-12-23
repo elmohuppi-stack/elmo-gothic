@@ -63,3 +63,21 @@ Bildrate in Chrome und Safari weiterhin ungemessen.
 
 - Die Anzeige zählt den Schattendurchlauf nicht mit. Beim Blick nach Norden vom Start (1,38 Mio.) liegt die Summe mit Schatten vermutlich über 1,5 Mio. Das ist nicht gemessen.
 - Bildrate: in der Vorschau nicht verlässlich (15 bis 60 FPS). In Chrome mit dem neuen Stand neu messen. Die 60 FPS aus der ersten Sichtung stammen von der alten, leeren Fassung.
+
+## Phase 3, Schattenwerfer gefiltert (Entwicklungsmodus `?welt=ausschnitt`, Vorschau der Claude-App, 1536 × 1152)
+
+Raster über das Tal: x und z von −80 bis 80 in 20-m-Schritten, je 8 Blickrichtungen (648 Ansichten), Stimmung Tag, Kamera mit Startneigung. Die Werte enthalten den Schattendurchlauf.
+
+| Dreiecke | ohne Filter | mit Filter | Ziel |
+|---|---|---|---|
+| Maximum | 1,78 Mio. | 1,42 Mio. | ≤ 1,5 Mio. |
+| Median | ca. 1,02 Mio. | ca. 0,74 Mio. | – |
+| Ansichten über dem Ziel | 67 | 0 | 0 |
+
+Stand der Tabelle: 622 von 648 Ansichten, der Rest war beim Ablesen noch nicht gemessen.
+
+- **Berichtigung:** Die Debug-Anzeige (`getActiveIndices`) zählt den Schattendurchlauf mit. Die Aussage im Abschnitt darüber ist falsch. Nachgeprüft durch Mitzählen der WebGL-Zeichenaufrufe (Summe aus Bild und Schattenkarte gleich dem Wert der Anzeige).
+- Ursache: Babylon zeichnete alle Schattenwerfer des Tals in die 40 × 40 m große Schattenkarte, konstant 378.000 Dreiecke. `view/shadowCasters.ts` lässt weg, was nicht in die Karte fallen kann.
+- Bildvergleich mit und ohne Filter (Stimmung Abend, stehende Ansicht, Figur ausgeblendet): an einer Stelle mit 3 Blickrichtungen pixelgleich, an 3 weiteren Stellen mit 4 Blickrichtungen ebenfalls.
+- Nicht gemessen: andere Kameraneigungen, die Bereiche jenseits von ±80 m, die Bildrate.
+

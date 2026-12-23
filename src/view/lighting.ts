@@ -8,6 +8,7 @@ import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import { InstancedMesh } from '@babylonjs/core/Meshes/instancedMesh';
 import { Scene } from '@babylonjs/core/scene';
 import type { Mood, RenderConfig } from '../data';
+import { cullShadowCasters } from './shadowCasters';
 import { createSkyDome } from './skyDome';
 
 const SUN_DISTANCE = 30;
@@ -31,6 +32,7 @@ export function createLighting(scene: Scene, config: RenderConfig, casters: Abst
   shadows.bias = 0.002;
   shadows.normalBias = 0.02;
   for (const mesh of casters) shadows.addShadowCaster(mesh);
+  cullShadowCasters(shadows, sun.position, sun.direction, config.shadowExtent / 2);
   // Instanzen übernehmen die Einstellung ihres Quellmeshes.
   for (const mesh of receivers) if (!(mesh instanceof InstancedMesh)) mesh.receiveShadows = true;
 
