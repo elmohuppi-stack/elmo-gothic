@@ -214,6 +214,9 @@ Stand Phase 2 (23.12.2026):
 - Kleidung ist nur eingefärbt. Echte Kleidung folgt mit der Stilentscheidung in Phase 3.
 
 **Phase 3: Look**
+
+Begonnen am 23.12.2026 auf Wunsch des Entwicklers, obwohl Gate A noch offen ist. Fallen die Tests durch, werden Tempo, Sprung oder Kamera nachgebessert, bevor Wege und Abstände im Tal festgelegt werden. Stand: vier Lichtstimmungen mit Nebel (`data/moods.json`), Kandidaten in [STILPROBE.md](STILPROBE.md).
+
 1. Stilprobe, Entscheidung E2, `ASSET_LICENSES.md`.
 2. Weg von Blender ins Spiel: Export per Skript, Marker als leere Objekte mit ID, einfache Kollisionsformen getrennt vom sichtbaren Modell.
 3. Bodenmaterial, Nebel, Himmel, Tageslicht aus der Spieluhr.

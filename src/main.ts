@@ -3,7 +3,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { animationConfig, cameraConfig, levelData, playerConfig, renderConfig } from './data';
+import { animationConfig, cameraConfig, levelData, moodData, playerConfig, renderConfig } from './data';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { TuningPanel } from './debug/TuningPanel';
 import { CharacterMotor } from './engine/CharacterMotor';
@@ -54,10 +54,23 @@ async function start(overlay: Overlay): Promise<void> {
   const playerView = await CharacterView.load(scene, playerConfig.height);
   const camera = new ThirdPersonCamera(scene, cameraConfig, levelData.spawn.yaw);
   const lighting = createLighting(scene, renderConfig, [...levelMeshes.slice(1), ...playerView.meshes], levelMeshes);
+  let moodIndex = Math.max(
+    moodData.findIndex((mood) => mood.id === (params.get('mood') ?? 'tag')),
+    0,
+  );
+  const applyMood = () => {
+    const mood = moodData[moodIndex];
+    if (mood) lighting.apply(mood);
+  };
+  applyMood();
 
   const input = new InputManager(canvas);
   const debug = new DebugOverlay(element('debug'), scene);
   input.onToggleDebug = () => debug.toggle();
+  input.onNextMood = () => {
+    moodIndex = (moodIndex + 1) % moodData.length;
+    applyMood();
+  };
   const tuning = new TuningPanel(element('tuning'), [
     {
       title: 'player',
@@ -192,6 +205,7 @@ async function start(overlay: Overlay): Promise<void> {
       `Position       ${feet.x.toFixed(1)} / ${feet.y.toFixed(1)} / ${feet.z.toFixed(1)}`,
       `Boden          ${motor.state.onGround ? 'ja' : 'nein'}`,
       `Animation      ${animation.clip}`,
+      `Stimmung       ${moodData[moodIndex]?.id} (N)`,
       `Schritte       ${steps}`,
     ]);
   });

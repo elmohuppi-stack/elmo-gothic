@@ -48,6 +48,27 @@ export const animationSchema = z.strictObject({
   landClipRatio: positive,
 });
 
+const hexColor = z.string().regex(/^#[0-9a-f]{6}$/i);
+
+/** Feste Lichtstimmungen; später steuert sie die Spieluhr. */
+export const moodsSchema = z
+  .array(
+    z
+      .strictObject({
+        id: z.string(),
+        sunDirection: vec3,
+        sunColor: hexColor,
+        sunIntensity: positive,
+        ambientIntensity: positive,
+        groundColor: hexColor,
+        fogColor: hexColor,
+        fogStart: z.number().min(0),
+        fogEnd: positive,
+      })
+      .refine((mood) => mood.fogEnd > mood.fogStart && mood.sunDirection[1] < 0),
+  )
+  .min(1);
+
 export const renderSchema = z.strictObject({
   stepSmoothing: positive,
   maxPixelRatio: positive,
@@ -76,5 +97,6 @@ export const levelSchema = z.strictObject({
 export type PlayerConfig = z.infer<typeof playerSchema>;
 export type CameraConfig = z.infer<typeof cameraSchema>;
 export type RenderConfig = z.infer<typeof renderSchema>;
+export type Mood = z.infer<typeof moodsSchema>[number];
 export type LevelData = z.infer<typeof levelSchema>;
 export type LevelBox = LevelData['boxes'][number];

@@ -5,22 +5,18 @@ import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
 import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
 import '@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
-import type { Scene } from '@babylonjs/core/scene';
-import type { RenderConfig } from '../data';
+import { Scene } from '@babylonjs/core/scene';
+import type { Mood, RenderConfig } from '../data';
 
-const SUN_DIRECTION = new Vector3(-0.45, -1, -0.3).normalize();
 const SUN_DISTANCE = 30;
 
 /** Ein Sonnenlicht mit Schatten, dessen Schattenbereich dem Spieler folgt. */
 export function createLighting(scene: Scene, config: RenderConfig, casters: AbstractMesh[], receivers: AbstractMesh[]) {
-  scene.clearColor = new Color4(0.55, 0.6, 0.64, 1);
+  const sunDirection = new Vector3(0, -1, 0);
+  scene.fogMode = Scene.FOGMODE_LINEAR;
 
   const sky = new HemisphericLight('sky', Vector3.Up(), scene);
-  sky.intensity = 0.55;
-  sky.groundColor = new Color3(0.25, 0.22, 0.18);
-
-  const sun = new DirectionalLight('sun', SUN_DIRECTION, scene);
-  sun.intensity = 0.9;
+  const sun = new DirectionalLight('sun', sunDirection, scene);
   sun.autoUpdateExtends = false;
   sun.orthoLeft = sun.orthoBottom = -config.shadowExtent / 2;
   sun.orthoRight = sun.orthoTop = config.shadowExtent / 2;
@@ -35,8 +31,22 @@ export function createLighting(scene: Scene, config: RenderConfig, casters: Abst
   for (const mesh of receivers) mesh.receiveShadows = true;
 
   return {
+    apply(mood: Mood) {
+      Vector3.FromArrayToRef(mood.sunDirection, 0, sunDirection);
+      sunDirection.normalize();
+      sun.direction.copyFrom(sunDirection);
+      sun.diffuse = Color3.FromHexString(mood.sunColor);
+      sun.intensity = mood.sunIntensity;
+      sky.intensity = mood.ambientIntensity;
+      sky.groundColor = Color3.FromHexString(mood.groundColor);
+      // Der Himmel hat vorerst die Nebelfarbe, so verschwindet die Ferne ohne Kante.
+      scene.fogColor = Color3.FromHexString(mood.fogColor);
+      scene.clearColor = Color4.FromColor3(scene.fogColor);
+      scene.fogStart = mood.fogStart;
+      scene.fogEnd = mood.fogEnd;
+    },
     follow(position: Vector3) {
-      sun.position.copyFrom(SUN_DIRECTION).scaleInPlace(-SUN_DISTANCE).addInPlace(position);
+      sun.position.copyFrom(sunDirection).scaleInPlace(-SUN_DISTANCE).addInPlace(position);
     },
   };
 }

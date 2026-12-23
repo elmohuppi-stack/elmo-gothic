@@ -81,6 +81,7 @@ npm run build
 | Maus | Kamera |
 | Esc | Pause |
 | T | Werteregler (zum Anklicken erst Esc drücken) |
+| N | Nächste Lichtstimmung: Morgen, Tag, Abend, Nacht |
 | F3 oder ^ (Taste links oben) | Debug-Anzeige |
 
 **Gamepad:** linker Stick laufen (halb ausgelenkt langsamer), rechter Stick Kamera, A springen, rechter Trigger oder Stickdruck sprinten, Start Pause.

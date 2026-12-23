@@ -10,6 +10,7 @@ const KEYS = {
   jump: ['Space'],
   walk: ['AltLeft', 'AltRight'],
   tuning: ['KeyT'],
+  mood: ['KeyN'],
   debug: ['F3', 'Backquote'],
 } as const;
 
@@ -23,6 +24,7 @@ export class InputManager {
   private mouseY = 0;
   onToggleDebug: () => void = () => undefined;
   onToggleTuning: () => void = () => undefined;
+  onNextMood: () => void = () => undefined;
   onPadPause: () => void = () => undefined;
   private pad: PadActions | undefined;
 
@@ -35,6 +37,7 @@ export class InputManager {
       if (this.matches(KEYS.jump, event.code)) this.jumpPressed = true;
       if (this.matches(KEYS.debug, event.code)) this.onToggleDebug();
       if (this.matches(KEYS.tuning, event.code)) this.onToggleTuning();
+      if (this.matches(KEYS.mood, event.code) && !event.repeat) this.onNextMood();
     });
     window.addEventListener('keyup', (event) => this.held.delete(event.code));
     window.addEventListener('blur', () => this.clear());

@@ -1,0 +1,19 @@
+# Stilprobe (Entscheidung E2)
+
+*Stand: 23.12.2026. Noch nichts davon ist heruntergeladen.*
+
+Figur, Haus, Baum, Fels und Boden kommen nebeneinander in eine Szene und werden in den vier Lichtstimmungen (Taste N) beurteilt.
+
+| Familie | Paket | Liefert | Download | Lizenz |
+|---|---|---|---|---|
+| A: Quaternius (vereinfacht) | [Medieval Village MegaKit, Standard](https://quaternius.itch.io/medieval-village-megakit) | Haus | ca. 153 MB | CC0 |
+| A | [Stylized Nature MegaKit, Standard](https://quaternius.itch.io/stylized-nature-megakit) | Baum, Fels, Gras | ca. 99 MB | CC0 |
+| A | [Modular Character Outfits, Fantasy, Standard](https://quaternius.itch.io/modular-character-outfits-fantasy) | Kleidung für die Figur | ca. 263 bis 280 MB | CC0 |
+| B: Poly Haven (realistisch) | `rock_moss_set_01`, `forrest_ground_01`, `fir_sapling` (glTF, 1k) | Fels, Boden, junge Tanne | ca. 32 MB | CC0 |
+
+Die Größen der Quaternius-Pakete stammen aus der Websuche und sind nicht selbst geprüft.
+
+- **A** passt zur Figur und enthält Haus und Kleidung. Risiko: zu freundlich für die raue Stimmung der Vision.
+- **B** wirkt rauer, hat aber kein passendes Haus und keine Kleidung. Große Bäume sind viel zu schwer (`pine_tree_01`: fast 1 GB).
+
+Die Originale kommen nach `assets-src/download/` (nicht im Repository). Ins Spiel kommen nur die verwendeten Teile, mit Eintrag in `ASSET_LICENSES.md`.
