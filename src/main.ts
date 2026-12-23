@@ -3,12 +3,13 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { animationConfig, cameraConfig, clockConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
+import { ambienceConfig, animationConfig, cameraConfig, clockConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
 import { GameClock, entryAt, parseClockTime } from './core/GameClock';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { TuningPanel } from './debug/TuningPanel';
 import { CharacterMotor } from './engine/CharacterMotor';
 import { buildLevel } from './engine/level';
+import { Ambience } from './engine/ambience';
 import { applyGroundTexture, loadWorld } from './engine/world';
 import { enablePhysics, loadHavok, stepPhysics } from './engine/physics';
 import { createAnimationState, updateAnimation } from './game/animation';
@@ -55,7 +56,7 @@ async function start(overlay: Overlay): Promise<void> {
   const world = import.meta.env.DEV && params.get('welt') === 'test'
     ? await loadWorld(scene, testBlockWorld, `${import.meta.env.BASE_URL}assets/world/test_block.glb`)
     : undefined;
-  if (world) applyGroundTexture(scene, world, `${import.meta.env.BASE_URL}assets/textures/ground/forrest_ground_01_diff_1k.jpg`, 4);
+  if (world) applyGroundTexture(scene, world, `${import.meta.env.BASE_URL}assets/textures/ground/forrest_ground_01_diff_512.jpg`, 4);
   const level = probing ? { ...levelData, boxes: levelData.boxes.slice(0, 1), dummies: [] } : world ? { ...levelData, boxes: [], dummies: [] } : levelData;
   const levelMeshes = [...buildLevel(scene, level), ...(world?.meshes ?? [])];
   const probe = probing ? await (await import('./debug/stilprobe')).buildStyleProbe(scene, params.get('stilprobe') === 'mix' ? 'mix' : 'all') : undefined;
@@ -82,9 +83,12 @@ async function start(overlay: Overlay): Promise<void> {
     moodData.findIndex((mood) => mood.id === (fixedMood ? params.get('mood') : scheduledMood)),
     0,
   );
+  const ambience = new Ambience(ambienceConfig);
   const applyMood = () => {
     const mood = moodData[moodIndex];
-    if (mood) lighting.apply(mood);
+    if (!mood) return;
+    lighting.apply(mood);
+    ambience.setMood(mood.id);
   };
   applyMood();
   const syncMood = () => {
@@ -162,10 +166,12 @@ async function start(overlay: Overlay): Promise<void> {
     playing = false;
     input.clear();
     playerView.setPaused(true);
+    ambience.hush();
     overlay.show('Pause', 'Klicken zum Fortsetzen · T zeigt die Werteregler');
   };
   const resume = () => {
     playing = true;
+    ambience.play();
     loop.reset();
     input.clear();
     overlay.hide();
@@ -174,6 +180,8 @@ async function start(overlay: Overlay): Promise<void> {
   };
 
   overlay.onClick(() => {
+    // Erst die Klick-Geste erlaubt Audio, deshalb hier und nicht beim Fortsetzen.
+    ambience.start();
     if (noLock) return resume();
     // Neuere Browser liefern ein Promise, ältere nichts.
     const request = canvas.requestPointerLock() as Promise<void> | undefined;

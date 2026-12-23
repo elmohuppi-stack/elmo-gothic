@@ -113,10 +113,19 @@ export const clockSchema = z
       }),
   });
 
+/** Umgebungsgeräusche ohne Audiodateien: Windstärke je Stimmung, Böen und Klangfarbe. */
+export const ambienceSchema = z.strictObject({
+  filterHz: positive,
+  gustRateHz: positive,
+  gustDepth: z.number().min(0).max(1),
+  windLevel: z.record(z.string(), z.number().min(0).max(1)),
+});
+
 export type PlayerConfig = z.infer<typeof playerSchema>;
 export type CameraConfig = z.infer<typeof cameraSchema>;
 export type RenderConfig = z.infer<typeof renderSchema>;
 export type Mood = z.infer<typeof moodsSchema>[number];
+export type AmbienceConfig = z.infer<typeof ambienceSchema>;
 export type ClockConfig = z.infer<typeof clockSchema>;
 export type LevelData = z.infer<typeof levelSchema>;
 export type LevelBox = LevelData['boxes'][number];

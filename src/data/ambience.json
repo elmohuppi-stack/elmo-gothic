@@ -1,0 +1,6 @@
+{
+  "filterHz": 500,
+  "gustRateHz": 0.12,
+  "gustDepth": 0.35,
+  "windLevel": { "morgen": 0.05, "tag": 0.04, "abend": 0.07, "nacht": 0.09 }
+}
