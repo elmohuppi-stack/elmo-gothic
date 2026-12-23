@@ -11,7 +11,7 @@ Jedes Fremd-Asset steht hier, bevor es ins Projekt kommt.
 
 | Datei in `public/assets/textures/ground/` | Quelle | Lizenz | Autor | Übernommen | Änderungen |
 |---|---|---|---|---|---|
-| `forrest_ground_01_diff_512.jpg` | https://polyhaven.com/a/forrest_ground_01 | CC0 1.0 | Poly Haven | 23.12.2026, aus `assets-src/download/` | Nur die Farbtextur, auf 512 px verkleinert und mit JPEG-Qualität 80 neu kodiert (142 KB statt 830 KB). Normal- und Rauheitskarte nicht übernommen. Gekachelt auf 4 m. |
+| `forrest_ground_01_diff_512.jpg`, `forrest_ground_01_nor_512.jpg` | https://polyhaven.com/a/forrest_ground_01 | CC0 1.0 | Poly Haven | 23.12.2026, aus `assets-src/download/` | Farbtextur und OpenGL-Normalkarte, auf 512 px verkleinert, JPEG-Qualität 80 (142 KB und 172 KB statt 830 KB und 1,4 MB). Rauheitskarte nicht übernommen, der Boden hat keinen Glanz (Glanzfarbe schwarz). Gekachelt auf 4 m. |
 
 Umgebungsgeräusche (Wind) entstehen im Browser aus Rauschen (`src/engine/ambience.ts`). Es gibt keine Audiodatei und daher keinen Lizenzbedarf.
 

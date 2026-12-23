@@ -56,7 +56,10 @@ async function start(overlay: Overlay): Promise<void> {
   const world = import.meta.env.DEV && params.get('welt') === 'test'
     ? await loadWorld(scene, testBlockWorld, `${import.meta.env.BASE_URL}assets/world/test_block.glb`)
     : undefined;
-  if (world) applyGroundTexture(scene, world, `${import.meta.env.BASE_URL}assets/textures/ground/forrest_ground_01_diff_512.jpg`, 4);
+  if (world) {
+    const groundUrl = `${import.meta.env.BASE_URL}assets/textures/ground/forrest_ground_01_`;
+    applyGroundTexture(scene, world, { color: `${groundUrl}diff_512.jpg`, normal: `${groundUrl}nor_512.jpg` }, 4);
+  }
   const level = probing ? { ...levelData, boxes: levelData.boxes.slice(0, 1), dummies: [] } : world ? { ...levelData, boxes: [], dummies: [] } : levelData;
   const levelMeshes = [...buildLevel(scene, level), ...(world?.meshes ?? [])];
   const probe = probing ? await (await import('./debug/stilprobe')).buildStyleProbe(scene, params.get('stilprobe') === 'mix' ? 'mix' : 'all') : undefined;
