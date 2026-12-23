@@ -150,7 +150,7 @@ Endgültiger Name, Optimierung, Desktop-App, Signierung und Notarisierung, Credi
 | Inhalte kosten mehr als Technik (Welt, Dialoge, Balancing) | hoch | Kleines Tal, Gates, Kürzungsliste |
 | Uneinheitlicher Grafikstil | hoch | Stilprobe, eine Asset-Familie, Stiltabelle in der Vision |
 | Fehlende Kampfanimationen. Das kostenlose Quaternius-Paket aus `elmo-zelda` enthält nur einen Schwertangriff und keine Blockanimation. | hoch | Vor Phase 4 klären: weiteres CC0-Paket, Mixamo oder eigene Animation in Blender |
-| Maussperre in der Desktop-App | mittel | Test am Ende von Phase 1 |
+| Maussperre in der Desktop-App | niedrig | In Phase 1 getestet: Browser-Sperre scheitert, Umweg über Tauri funktioniert (BAU.md) |
 | Leistung und Wärme beim MacBook Air | mittel | Budgets, Messung nach 15 Minuten |
 | NPC-Tagesabläufe werden zu komplex | mittel | Feste Tagespläne, einfache Zustände |
 | Mehrere ähnliche Spielprojekte gleichzeitig | mittel | Reine Logik und Erfahrungen aus `elmo-zelda` und `elmo-odyssey` prüfen, bevor neu gebaut wird. Darstellungscode ist wegen Three.js nicht direkt übertragbar. |

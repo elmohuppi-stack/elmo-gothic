@@ -37,7 +37,13 @@ Pakete kommen erst dazu, wenn ihre Phase beginnt.
 | A9 | Spielstände in IndexedDB, Export als Datei | Browser können lokale Daten löschen | In der Desktop-App: Dateien |
 | A10 | Rechtshändiges Koordinatensystem | Entspricht glTF, vermeidet gespiegelte Wurzelknoten | In Phase 1 ohne Probleme. Beim ersten glTF-Import prüfen |
 
-**Tauri-Test (Paket 1.9, 23.12.2026, macOS 27.3, Tauri 2.12.7, wry 0.57.4):** Die Szene läuft in der App mit WebGL 2, Havok und 60 FPS. Die Maussperre **funktioniert nicht**: `requestPointerLock` ist vorhanden, jeder Klick endet aber in `pointerlockerror`. Noch nicht geprüft ist der Umweg, die Maus über Tauri selbst festzuhalten. Die Entscheidung zwischen diesem Umweg, einer anderen Desktop-Hülle und „nur Browser“ ist offen.
+**Tauri-Test (Paket 1.9, 23.12.2026, macOS 27.3, Tauri 2.12.7, wry 0.57.4):** Die Szene läuft in der App mit WebGL 2, Havok und 60 FPS. Die Maussperre **funktioniert nicht**: `requestPointerLock` ist vorhanden, jeder Klick endet aber in `pointerlockerror`. 
+
+**Entscheidung: Tauri bleibt, mit Umweg.** Die App hält die Maus selbst fest (`set_cursor_grab` und `set_cursor_visible` auf dem Fenster). Im Test drehte sich die Kamera des unveränderten Spiels, Esc gab die Maus frei und erneutes Festhalten ging. Für Phase 10:
+- Die Maussperre kommt hinter eine kleine Schnittstelle in `input/` mit zwei Umsetzungen, Browser und Tauri.
+- Esc und der Verlust des Fensterfokus müssen die App selbst freigeben, das übernimmt kein Browser.
+- Doppelte Anforderungen beim selben Klick abfangen.
+- Noch zu prüfen: Vollbild, zweiter Bildschirm und der Release-Build.
 
 ## 3. Projektstruktur
 
