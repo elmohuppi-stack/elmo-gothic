@@ -67,7 +67,14 @@ const ITEMS: Item[] = [
   [HAVEN + 'fir_sapling/fir_sapling_1k', 9, 0, -10, 110, 3],
 ];
 
-export async function buildStyleProbe(scene: Scene): Promise<{ casters: AbstractMesh[]; receivers: AbstractMesh[] }> {
+/**
+ * `mix`: Familie A plus Felsen und Waldboden aus B, ohne die Tannen aus B.
+ * Der Waldboden stammt weiter aus B, weil A keinen passenden Boden hat.
+ */
+export async function buildStyleProbe(
+  scene: Scene,
+  variant: 'all' | 'mix' = 'all',
+): Promise<{ casters: AbstractMesh[]; receivers: AbstractMesh[] }> {
   const containers = new Map<string, Promise<AssetContainer>>();
   const load = (file: string) => {
     let container = containers.get(file);
@@ -84,7 +91,8 @@ export async function buildStyleProbe(scene: Scene): Promise<{ casters: Abstract
     for (const node of copy.rootNodes) node.parent = anchor;
     casters.push(...anchor.getChildMeshes().filter((mesh) => mesh.getTotalVertices() > 0));
   };
-  await Promise.all(ITEMS.map(place));
+  const chosen = ITEMS.filter(([file]) => variant === 'all' || !file.includes('fir_sapling'));
+  await Promise.all(chosen.map(place));
 
   // Kleidung in A-Pose, bis die Animationen darauf übertragen sind
   await Promise.all([

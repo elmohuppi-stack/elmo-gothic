@@ -51,7 +51,7 @@ async function start(overlay: Overlay): Promise<void> {
   const probing = import.meta.env.DEV && params.has('stilprobe');
   const level = probing ? { ...levelData, boxes: levelData.boxes.slice(0, 1), dummies: [] } : levelData;
   const levelMeshes = buildLevel(scene, level);
-  const probe = probing ? await (await import('./debug/stilprobe')).buildStyleProbe(scene) : undefined;
+  const probe = probing ? await (await import('./debug/stilprobe')).buildStyleProbe(scene, params.get('stilprobe') === 'mix' ? 'mix' : 'all') : undefined;
 
   const spawn = Vector3.FromArray(levelData.spawn.position);
   const motor = new CharacterMotor(scene, playerConfig, spawn, levelData.spawn.yaw);
