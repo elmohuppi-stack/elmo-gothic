@@ -227,7 +227,7 @@ Begonnen am 23.12.2026 auf Wunsch des Entwicklers, obwohl Gate A noch offen ist.
      - Erzeugt von `tools/blender/make_ausschnitt.py` und den Modulen `ausschnitt_*.py`. Die `.blend`-Datei ist nicht im Repository.
      - Kollision: Das Gelände nutzt sein eigenes Mesh (`terrain` in der Welt-JSON, Objekteigenschaft `gelaende`), alles andere Quader. Ferne Bäume jenseits von 70 m haben keine Kollision.
      - Namensanfänge steuern das Spiel: `gras_` und `stein_` werden Thin Instances (`engine/vegetation.ts`), `baum_mittel` und `baum_fern` werfen keine Schatten (`engine/world.ts`).
-     - Behobene Fehler der ersten Fassung: Wandteile und Bäume waren nie gedreht (importierte Objekte verwenden Quaternionen), die Bodentextur war nicht gekachelt (Maß ohne Knotenskalierung).
+     - Behobene Fehler der ersten Fassung: Wandteile und Bäume waren nie gedreht (importierte Objekte verwenden Quaternionen), die Bodentextur war nicht gekachelt (Maß ohne Knotenskalierung). Helle Bänder an den Hängen: Meshes mit Eckfarben wurden wegen des Alphakanals als durchsichtig gezeichnet, `loadWorld` schaltet das ab (Test in `tests/terrain.test.ts`).
      - Entwicklung: `?ort=x,y,z` und `?blick=Grad` setzen Startpunkt und Blickrichtung.
 3. Bodenmaterial, Nebel, Himmel, Tageslicht aus der Spieluhr.
    - Stand 23.12.2026: Himmel als Kuppel mit Farbverlauf (`view/skyDome.ts`). Oben die Himmelsfarbe der Stimmung (`skyColor` in `data/moods.json`), am Horizont die Nebelfarbe, damit keine Kante entsteht. Die Kuppel nutzt einen eigenen Shader ohne Licht, weil das Standardmaterial die Eckfarben ohne Licht nicht übernimmt.

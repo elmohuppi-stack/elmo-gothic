@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Ray } from '@babylonjs/core/Culling/ray';
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { Scene } from '@babylonjs/core/scene';
 import type { HavokPhysicsWithBindings } from '@babylonjs/havok';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -64,6 +65,12 @@ describe('Gelände im Ausschnitt', () => {
     const hit = new Ray(new Vector3(end.x, 100, end.z), Vector3.Down(), 200).intersectsMesh(ground);
     expect(hit.pickedPoint).toBeTruthy();
     expect(Math.abs(end.y - (hit.pickedPoint?.y ?? 0))).toBeLessThan(0.6);
+  }, 60_000);
+
+  it('zeichnet nichts wegen der Eckfarben als durchsichtig', async () => {
+    const { world } = await setup();
+    const blended = world.meshes.filter((mesh) => mesh instanceof Mesh && mesh.hasVertexAlpha);
+    expect(blended.map((mesh) => mesh.name)).toEqual([]);
   }, 60_000);
 
   it('dreht die Seitenwände des Hauses in Wandrichtung', async () => {

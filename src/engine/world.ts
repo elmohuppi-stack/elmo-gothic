@@ -53,8 +53,13 @@ export async function loadWorld(
   if (world.terrain) addTerrainCollision(scene, container.meshes, world.terrain);
 
   const meshes = mergeIntoThinInstances(container.meshes, THIN_PREFIXES);
-  // Nichts in der Welt bewegt sich.
-  for (const mesh of meshes) mesh.freezeWorldMatrix();
+  for (const mesh of meshes) {
+    // Eckfarben aus Blender tragen einen Alphakanal. Babylon zeichnet solche Meshes sonst als
+    // durchsichtig: ohne Tiefenpuffer überdecken ferne Hänge dann nahe als helle Bänder.
+    // Echte Transparenz (Fensterglas, Blätter) kommt aus dem Material.
+    if (mesh instanceof Mesh) mesh.hasVertexAlpha = false;
+    mesh.freezeWorldMatrix(); // Nichts in der Welt bewegt sich.
+  }
   const casters = meshes.filter((mesh) => mesh.getTotalVertices() > 0 && !NO_SHADOW.test(mesh.name));
   const markers = new Map(world.markers.map((marker) => [marker.id, Vector3.FromArray(marker.position)]));
   return { meshes, casters, markers };
