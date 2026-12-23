@@ -19,3 +19,7 @@ Die Größen der Quaternius-Pakete stammen aus der Websuche und sind nicht selbs
 - **B** wirkt rauer, hat aber kein passendes Haus und keine Kleidung. Große Bäume sind viel zu schwer (`pine_tree_01`: fast 1 GB).
 
 Die Originale kommen nach `assets-src/download/` (nicht im Repository). Ins Spiel kommen nur die verwendeten Teile, mit Eintrag in `ASSET_LICENSES.md`.
+
+## Mischvariante
+
+`?stilprobe=mix`: Familie A (Haus, Bäume, Kleidung, glatter Fels von A) mit den Felsen von B und dem Waldboden von B. Die Tannen von B fehlen. Ergebnis der Sichtung am 23.12.2026: Die Felsen von B wirken deutlich rauer als die glatten Felsen von A. Das Bild passt insgesamt zusammen. Entscheidung E2 steht noch aus.
