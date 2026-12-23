@@ -225,8 +225,9 @@ Begonnen am 23.12.2026 auf Wunsch des Entwicklers, obwohl Gate A noch offen ist.
    - Die Testszene enthält nur eigene Formen, daher kein Eintrag in `ASSET_LICENSES.md`.
 3. Bodenmaterial, Nebel, Himmel, Tageslicht aus der Spieluhr.
    - Stand 23.12.2026: Himmel als Kuppel mit Farbverlauf (`view/skyDome.ts`). Oben die Himmelsfarbe der Stimmung (`skyColor` in `data/moods.json`), am Horizont die Nebelfarbe, damit keine Kante entsteht. Die Kuppel nutzt einen eigenen Shader ohne Licht, weil das Standardmaterial die Eckfarben ohne Licht nicht übernimmt.
-   - Offen: Bodenmaterial. Es hängt an E2 und an der Lizenzprüfung der Bodentextur aus Poly Haven. Tageslicht aus der Spieluhr folgt mit Schritt 4.
+   - Offen: Bodenmaterial. Es hängt an E2 und an der Lizenzprüfung der Bodentextur aus Poly Haven. Tageslicht aus der Spieluhr folgt mit Schritt 4 (siehe unten).
 4. Vegetation als Instanzen in Zellen, mit Detailstufen.
+   - Schritt 4 (23.12.2026): Spieluhr als reine Logik in `core/GameClock.ts` (1 Spielminute je Sekunde, Start in `data/clock.json`). Der Zeitplan ordnet jeder Uhrzeit eine Stimmung zu, vor 5:00 gilt die letzte. Im Spiel läuft die Uhr nur bei Simulation. Entwicklung: `?zeit=21:30` setzt die Startzeit, `?mood=abend` fixiert die Stimmung. Tasten N schaltet weiter manuell um, bis die nächste Stimmung im Plan beginnt.
 5. Texturen und Modelle komprimieren, Budgets messen.
 
 **Phase 4: Kampf**

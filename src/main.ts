@@ -3,7 +3,8 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { animationConfig, cameraConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
+import { animationConfig, cameraConfig, clockConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
+import { GameClock, entryAt, parseClockTime } from './core/GameClock';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { TuningPanel } from './debug/TuningPanel';
 import { CharacterMotor } from './engine/CharacterMotor';
@@ -68,8 +69,16 @@ async function start(overlay: Overlay): Promise<void> {
     [...levelMeshes.slice(1), ...playerView.meshes, ...(probe?.casters ?? [])],
     [...levelMeshes, ...(probe?.receivers ?? [])],
   );
+  // Die Spieluhr wählt die Stimmung nach Uhrzeit. ?mood= fixiert sie (nur Entwicklung).
+  const clock = new GameClock(
+    (import.meta.env.DEV && parseClockTime(params.get('zeit') ?? '')) || clockConfig.startMinutes,
+    clockConfig.minutesPerSecond,
+  );
+  const fixedMood = import.meta.env.DEV && params.has('mood');
+  const clockMood = () => entryAt(clock.current, clockConfig.schedule)?.mood ?? 'tag';
+  let scheduledMood = clockMood();
   let moodIndex = Math.max(
-    moodData.findIndex((mood) => mood.id === (params.get('mood') ?? 'tag')),
+    moodData.findIndex((mood) => mood.id === (fixedMood ? params.get('mood') : scheduledMood)),
     0,
   );
   const applyMood = () => {
@@ -77,6 +86,17 @@ async function start(overlay: Overlay): Promise<void> {
     if (mood) lighting.apply(mood);
   };
   applyMood();
+  const syncMood = () => {
+    if (fixedMood) return;
+    const id = clockMood();
+    if (id === scheduledMood) return;
+    scheduledMood = id;
+    moodIndex = Math.max(
+      moodData.findIndex((mood) => mood.id === id),
+      0,
+    );
+    applyMood();
+  };
 
   const input = new InputManager(canvas);
   const debug = new DebugOverlay(element('debug'), scene);
@@ -171,6 +191,7 @@ async function start(overlay: Overlay): Promise<void> {
   const simulate = (dt: number) => {
     previous.copyFrom(current);
     previousFacing = motor.state.facing;
+    clock.advance(dt);
     motor.update(input.takeMoveInput(camera.yaw), dt);
     stepPhysics(scene, dt);
     motor.getFeetToRef(current);
@@ -213,12 +234,14 @@ async function start(overlay: Overlay): Promise<void> {
     playerView.root.rotation.y = previousFacing + Math.atan2(Math.sin(turn), Math.cos(turn)) * alpha;
     playerView.setVisible(camera.distance > cameraConfig.hidePlayerBelow);
     lighting.follow(feet);
+    syncMood();
 
     scene.render();
     debug.update(frameSeconds, () => [
       `Position       ${feet.x.toFixed(1)} / ${feet.y.toFixed(1)} / ${feet.z.toFixed(1)}`,
       `Boden          ${motor.state.onGround ? 'ja' : 'nein'}`,
       `Animation      ${animation.clip}`,
+      `Uhrzeit        ${clock.format()}`,
       `Stimmung       ${moodData[moodIndex]?.id} (N)`,
       `Schritte       ${steps}`,
     ]);

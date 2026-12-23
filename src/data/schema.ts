@@ -100,9 +100,23 @@ export const levelSchema = z.strictObject({
   ),
 });
 
+/** Spieluhr: Startzeit, Tempo und welche Stimmung ab wann gilt (Minuten seit Mitternacht). */
+export const clockSchema = z
+  .strictObject({
+    startMinutes: z.number().min(0).lt(1440),
+    minutesPerSecond: positive,
+    schedule: z
+      .array(z.strictObject({ from: z.int().min(0).lt(1440), mood: z.string() }))
+      .min(1)
+      .refine((entries) => entries.every((entry, i) => i === 0 || entry.from > (entries[i - 1]?.from ?? -1)), {
+        message: 'Zeiten müssen aufsteigend und ohne Doppelung sein',
+      }),
+  });
+
 export type PlayerConfig = z.infer<typeof playerSchema>;
 export type CameraConfig = z.infer<typeof cameraSchema>;
 export type RenderConfig = z.infer<typeof renderSchema>;
 export type Mood = z.infer<typeof moodsSchema>[number];
+export type ClockConfig = z.infer<typeof clockSchema>;
 export type LevelData = z.infer<typeof levelSchema>;
 export type LevelBox = LevelData['boxes'][number];

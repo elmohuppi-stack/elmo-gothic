@@ -1,0 +1,10 @@
+{
+  "startMinutes": 540,
+  "minutesPerSecond": 1,
+  "schedule": [
+    { "from": 300, "mood": "morgen" },
+    { "from": 540, "mood": "tag" },
+    { "from": 1080, "mood": "abend" },
+    { "from": 1260, "mood": "nacht" }
+  ]
+}
