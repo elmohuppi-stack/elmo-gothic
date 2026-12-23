@@ -1,6 +1,6 @@
 # Elmo-Gothic
 
-Ein eigenständiges 3D-Action-Rollenspiel im Browser, inspiriert von der Atmosphäre klassischer PC-Rollenspiele wie Gothic 1. Du beginnst als Niemand in einem rauen Waldtal, findest dich ohne Questmarker zurecht und verdienst dir jede Stärke.
+Ein eigenständiges 3D-Action-Rollenspiel im Browser, inspiriert von der Atmosphäre klassischer PC-Rollenspiele wie Gothic 1. Du wirst auf einer Insel ausgesetzt, die es offiziell nicht gibt, beginnst als Niemand in einem rauen Waldtal, findest dich ohne Questmarker zurecht und verdienst dir jede Stärke.
 
 > **Status (23.12.2026):** Planung steht, noch kein Code. Nächster Schritt ist Phase 1, der technische Grundprototyp.
 
@@ -21,6 +21,7 @@ Ein eigenständiges 3D-Action-Rollenspiel im Browser, inspiriert von der Atmosph
 | Dokument | Beantwortet |
 |---|---|
 | [docs/VISION.md](docs/VISION.md) | **Warum und was:** Spielidee, Säulen, Look, Welt, Grenzen |
+| [docs/STORY.md](docs/STORY.md) | **Die Geschichte (Spoiler):** Insel Arken, Figuren, Quests, Enden |
 | [docs/PLAN.md](docs/PLAN.md) | **Wann:** Prüfergebnis, Phasen, Gates, Risiken, offene Entscheidungen |
 | [docs/BAU.md](docs/BAU.md) | **Wie:** Architektur, Datenformate, Arbeitspakete, Regeln für die KI |
 

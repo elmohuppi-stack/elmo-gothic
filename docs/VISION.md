@@ -47,7 +47,7 @@ Der Tag-Nacht-Wechsel verändert Stimmung und Verhalten der Bewohner. Ruhige Umg
 
 Die Welt ist handgebaut und zusammenhängend. Nur Kleinteile wie Gras, Steine und Büsche werden prozedural verteilt.
 
-**Erste Region, ein Waldtal** (Vorschlag: rund 300 × 300 m, in etwa einer Minute durchquert):
+**Erste Region, das Waldtal Köhlergrund** (Vorschlag: rund 300 × 300 m, in etwa einer Minute durchquert):
 
 | Ort | Aufgabe im Spiel |
 |---|---|
@@ -57,15 +57,17 @@ Die Welt ist handgebaut und zusammenhängend. Nur Kleinteile wie Gras, Steine un
 | Tiefer Wald | Gefährlicher Bereich, Abkürzung für Mutige |
 | Höhleneingang | Ziel, auf das die erste Geschichte zuläuft |
 
-**Fraktionen** gehören zur Vision, aber nicht in den ersten Spielausschnitt. Dort gibt es ein Lager, dessen Bewohner eine einfache Haltung zum Spieler haben. Mehrere Fraktionen mit Beitritt folgen in der Erweiterung.
+**Fraktionen** gehören zur Vision, aber nicht in den ersten Spielausschnitt. Dort gibt es das neutrale Köhlerlager, dessen Bewohner eine einfache Haltung zum Spieler haben. Einzelne Vertreter der drei Gemeinschaften trifft man dort schon. Der Beitritt folgt in der Erweiterung.
 
-## 6. Die erste kleine Geschichte
+## 6. Die Geschichte
 
-Der Meilenstein verlangt eine erkennbare Geschichte, im Ausgangsplan fehlt sie noch. **Vorschlag, noch nicht entschieden:**
+Die Insel **Arken** gibt es offiziell nicht. Wer dort ausgesetzt wird, soll nicht zurückkehren. Drei Gemeinschaften streiten um **Taubstein**, ein Mineral, das Geräusche verschluckt, und niemand versteht, was der Abbau auslöst.
 
-> Im Lager der Köhler ist seit zwei Nächten jemand nicht zurückgekommen. Niemand will nachsehen, und dem Neuankömmling traut man nicht. Wer Essen und einen Platz am Feuer will, geht in den Wald. Vor der Höhle liegt das Werkzeug des Vermissten, und das Tier, das ihn vertrieben hat, ist noch da.
+Die erste kleine Geschichte spielt im Köhlergrund:
 
-Darin steckt der ganze Ablauf: erkunden, ansprechen, Aufgabe, Gefahr, Kampf, Fundstück, Rückkehr. Offen bleibt, was mit dem Vermissten geschah. Das trägt weitere Quests.
+> Im Lager der Köhler ist seit zwei Nächten jemand nicht zurückgekommen. Niemand will nachsehen, und dem Neuankömmling traut man nicht. Wer Essen und einen Platz am Feuer will, geht in den Wald. Vor der Höhle liegt die Axt des Vermissten, und das Tier, das ihn vertrieben hat, ist noch da.
+
+Zuerst geht es um Menschen, Überleben und Misstrauen, das Rätsel wächst langsam. Die vollständige Geschichte mit Figuren, Quests und Enden steht in [STORY.md](STORY.md) (Spoiler).
 
 ## 7. Was das Spiel nicht ist
 
@@ -73,7 +75,7 @@ Darin steckt der ganze Ablauf: erkunden, ansprechen, Aufgabe, Gefahr, Kampf, Fun
 - Keine riesige oder vollständig prozedurale Open World.
 - Keine Mobil- oder Touch-Version.
 - Kein Fotorealismus.
-- Im ersten Spielausschnitt: keine Magie, kein Handwerk, keine Sprachausgabe, keine zweite Fraktion.
+- Im ersten Spielausschnitt: keine Magie, kein Handwerk, keine Sprachausgabe, kein Beitritt zu einer Fraktion.
 
 ## 8. Erfolgskriterien
 

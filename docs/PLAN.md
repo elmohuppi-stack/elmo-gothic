@@ -1,6 +1,6 @@
 # Plan: Prüfung, Phasen und Gates
 
-*Stand: 23.12.2026. Das Warum steht in [VISION.md](VISION.md), die technische Umsetzung in [BAU.md](BAU.md).*
+*Stand: 23.12.2026. Das Warum steht in [VISION.md](VISION.md), die Geschichte in [STORY.md](STORY.md), die technische Umsetzung in [BAU.md](BAU.md).*
 
 ## 1. Ergebnis der Prüfung
 
@@ -21,7 +21,7 @@ Der Ausgangsplan ist eine gute Grundlage. Besonders stark sind die Trennung von 
 ### Kleinere Punkte
 
 - **Fraktionen** sind in der Vision ein Kernprinzip, in den Prioritäten aber P2. Aufgelöst: Vision ja, erster Spielausschnitt nein.
-- **Geschichte und Schauplatz** fehlen. In [VISION.md](VISION.md) steht dazu ein Vorschlag.
+- **Geschichte und Schauplatz** fehlten. Sie stehen jetzt in [STORY.md](STORY.md).
 - **Mixamo** darf laut Adobe-Community-FAQ in Spielen verwendet werden, die Rohdateien dürfen aber nicht weitergegeben werden. Im Browser lassen sich geladene Dateien leicht speichern. CC0-Animationen haben deshalb Vorrang.
 - **Ein bis zwei Stunden Spielzeit** passen nicht zu drei einfachen Quests. Sie sind jetzt Langfristziel und kein Abnahmekriterium.
 - **Ein Commit pro Phase** ist zu grob. Neu: ein Commit pro Arbeitspaket.
@@ -66,7 +66,7 @@ Der Umfang ist relativ gemeint (S bis XL). Stundenangaben fehlen bewusst: Nach P
 | 6 | Inventar und Charakter | Ausrüstung, Lernpunkte, Lehrer | L | | 6 |
 | 7 | Bewohntes Lager | 5 bis 8 NPCs mit Tagesablauf, 3 Quests | XL | | 5 |
 | 8 | Spielausschnitt | Runder, speicherbarer RPG-Ausschnitt | L | **D** | 7 |
-| 9 | Erweiterung | Weitere Gebiete, Fraktionen, Magie | offen | | 8 |
+| 9 | Erweiterung | Weitere Kapitel, Gebiete, Fraktionen | offen | | 8 |
 | 10 | Veröffentlichung | macOS-App, optional Browser-Version | M | **E** | 9 |
 
 ## 5. Phasen im Detail
@@ -111,7 +111,7 @@ Leichter und schwerer Angriff, Blocken, Ausweichen, Ausdauer, Treffererkennung, 
 
 ### Phase 5: Erster Durchstich – Gate C
 
-Die Geschichte aus der Vision mit minimalen Systemen: ein ansprechbarer NPC, ein kurzer Dialog mit Auswahl, eine Quest, ein aufhebbarer Gegenstand, der Gegner vor der Höhle, eine Rückkehr mit veränderter Reaktion, Tagebucheintrag statt Marker, ein Speicherstand.
+Quest 1 „Zwei Nächte fort“ aus [STORY.md](STORY.md) mit minimalen Systemen: ein ansprechbarer NPC, ein kurzer Dialog mit Auswahl, eine Quest, ein aufhebbarer Gegenstand, der Gegner vor der Höhle, eine Rückkehr mit veränderter Reaktion, Tagebucheintrag statt Marker, ein Speicherstand.
 
 **Gate C:** Drei fremde Personen spielen den Ablauf ohne Hilfe durch, auch mit Speichern und Laden mittendrin. Danach folgt die wichtigste Entscheidung des Projekts: Macht das Spaß genug, um es auszubauen?
 
@@ -123,19 +123,19 @@ Inventar, Ausrüstungsplätze, sichtbare Waffen und Rüstungen, Verbrauchsgegens
 
 ### Phase 7: Bewohntes Lager
 
-Navigation, Tagesabläufe mit Arbeit, Essen und Schlaf, 5 bis 8 NPCs mit Namen und Haltung zum Spieler, Dialogbedingungen, ein Händler, mindestens drei Quests, davon eine mit zwei Lösungen.
+Navigation, Tagesabläufe mit Arbeit, Essen und Schlaf, 5 bis 8 NPCs mit Namen und Haltung zum Spieler, Dialogbedingungen, ein Händler, mindestens drei spielbare Quests, davon eine mit zwei Lösungen. Figuren und Quests 1 bis 3 stehen in [STORY.md](STORY.md).
 
 **Abnahme:** Ein voller Spieltag läuft im Zeitraffer ohne steckengebliebene NPCs. Beim Laden zu beliebiger Uhrzeit stehen alle am richtigen Ort.
 
 ### Phase 8: Spielausschnitt – Gate D
 
-Quests verbinden, Oberfläche und Einstellungen vervollständigen, mehrere Speicherstände, Musik und Geräusche, Balancing, Fehlerbehebung.
+Abschlussquest „Was dahinter ruft“, Quests verbinden, Oberfläche und Einstellungen vervollständigen, mehrere Speicherstände, Musik und Geräusche, Balancing, Fehlerbehebung.
 
 **Gate D:** Durchspielbar ohne blockierende Fehler. Testende können mehrere zusammenhängende Aufgaben lösen und wollen wissen, wie es weitergeht.
 
 ### Phase 9: Erweiterung
 
-Erst nach Gate D, in eigenen kleinen Planungen. Empfohlener erster Schritt ist eine zweite Fraktion im selben Tal: Sie bringt mehr Tiefe, ohne dass viel neue Landschaft nötig ist. Danach weitere Gebiete, Gegner, Waffen, Handwerk, Magie, Dungeons, Vertonung.
+Erst nach Gate D, in eigenen kleinen Planungen. Grundlage sind die Kapitel 2 bis 5 aus [STORY.md](STORY.md). Empfohlener erster Schritt ist Kapitel 2 mit dem Beitritt zu Kronwacht oder Freibund, zunächst über kleine Außenposten am Rand des Köhlergrunds. Das bringt mehr Tiefe, ohne dass Festung und Halde schon gebaut sein müssen. Danach weitere Gebiete, Gegner, Waffen, Handwerk, Dungeons, Vertonung. Statt klassischer Magie sieht die Geschichte Geräte der Alten vor.
 
 ### Phase 10: Veröffentlichung – Gate E
 
@@ -160,7 +160,7 @@ Endgültiger Name, Optimierung, Desktop-App, Signierung und Notarisierung, Credi
 1. Gamepad nach Gate D verschieben.
 2. Fünf statt acht NPCs.
 3. Tagesablauf nur mit Arbeit und Schlaf.
-4. Höhle nur als Eingang, ohne Innenraum.
+4. Höhle nur als Eingang, die alte Tür liegt dann direkt dahinter.
 5. Händler durch einfachen Tausch ersetzen.
 6. Nur eine Waffenart.
 
@@ -170,12 +170,12 @@ Endgültiger Name, Optimierung, Desktop-App, Signierung und Notarisierung, Credi
 
 | # | Frage | Empfehlung | Spätestens |
 |---|---|---|---|
-| E1 | Ist der Geschichtsvorschlag die Grundlage? | Ja, als Auftakt | vor Phase 5 |
+| E1 | Gelten die Anpassungen in [STORY.md](STORY.md), Abschnitt 11? | Ja | vor Phase 5 |
 | E2 | Welche Asset-Familie? | Nach der Stilprobe entscheiden | in Phase 3 |
 | E3 | Sind Mixamo-Animationen erlaubt? | Nur als Notlösung, nie im öffentlichen Repository | vor Phase 4 |
 | E4 | Gibt es eine Zielsperre im Kampf? | Ja, weich und abschaltbar | in Phase 4 |
 | E5 | Sind besiegte Menschen tot oder nur am Boden? | Am Boden. Das gibt Niederlagen Folgen, ohne Quests zu zerstören. | vor Phase 7 |
-| E6 | Wie heißt das Spiel? | Eigener Name ohne „Gothic“ | vor jeder Veröffentlichung |
+| E6 | Wie heißt das Spiel? | Eigener Name ohne „Gothic“, Kandidat: „Taubstein“ | vor jeder Veröffentlichung |
 
 Der Start mit Phase 1 hängt von keiner dieser Entscheidungen ab.
 
