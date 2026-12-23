@@ -7,6 +7,8 @@ export interface MoveInput {
   /** -1..1, positiv = rechts */
   right: number;
   sprint: boolean;
+  /** bewusst langsam gehen */
+  walk: boolean;
   /** nur im Schritt des Tastendrucks wahr */
   jump: boolean;
   /** Blickrichtung der Kamera; 0 = -Z, positiv = nach links gedreht */
@@ -22,11 +24,14 @@ export interface Ground {
 
 export interface MovementConfig {
   walkSpeed: number;
+  runSpeed: number;
   sprintSpeed: number;
   acceleration: number;
   airAcceleration: number;
   turnSpeed: number;
   jumpHeight: number;
+  coyoteTime: number;
+  jumpBufferTime: number;
   gravity: number;
   maxFallSpeed: number;
   stepClimbSpeed: number;
@@ -39,10 +44,14 @@ export interface MovementState {
   /** wahr vom Absprung bis zum Scheitelpunkt */
   jumping: boolean;
   onGround: boolean;
+  /** Restzeit, in der nach dem Verlassen einer Kante noch gesprungen werden darf */
+  coyote: number;
+  /** Restzeit, in der ein zu früher Sprungdruck gemerkt bleibt */
+  jumpBuffer: number;
 }
 
 export function createMovementState(facing = 0): MovementState {
-  return { velocity: { x: 0, y: 0, z: 0 }, facing, jumping: false, onGround: false };
+  return { velocity: { x: 0, y: 0, z: 0 }, facing, jumping: false, onGround: false, coyote: 0, jumpBuffer: 0 };
 }
 
 export function updateMovement(
@@ -63,7 +72,7 @@ export function updateMovement(
   const right = input.right * scale;
   const sin = Math.sin(input.cameraYaw);
   const cos = Math.cos(input.cameraYaw);
-  const speed = input.sprint ? config.sprintSpeed : config.walkSpeed;
+  const speed = input.walk ? config.walkSpeed : input.sprint ? config.sprintSpeed : config.runSpeed;
   const target = {
     x: (-sin * forward + cos * right) * speed,
     z: (-cos * forward - sin * right) * speed,
@@ -75,10 +84,14 @@ export function updateMovement(
   let vertical: number;
   let nextJumping = jumping;
   let nextOnGround = onGround;
-  if (onGround && input.jump) {
+  let coyote = onGround ? config.coyoteTime : Math.max(state.coyote - dt, 0);
+  let jumpBuffer = input.jump ? Math.max(config.jumpBufferTime, dt) : Math.max(state.jumpBuffer - dt, 0);
+  if (jumpBuffer > 0 && !jumping && (onGround || coyote > 0)) {
     vertical = Math.sqrt(2 * config.gravity * config.jumpHeight);
     nextJumping = true;
     nextOnGround = false;
+    coyote = 0;
+    jumpBuffer = 0;
   } else if (climbing) {
     vertical = config.stepClimbSpeed;
   } else if (onGround) {
@@ -99,5 +112,7 @@ export function updateMovement(
     facing,
     jumping: nextJumping,
     onGround: nextOnGround,
+    coyote,
+    jumpBuffer,
   };
 }

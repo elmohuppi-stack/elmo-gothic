@@ -117,6 +117,7 @@ Der Code kennt nur Aktionen, Tasten werden über `event.code` zugeordnet. So sti
 |---|---|---|
 | Bewegen, Kamera | WASD, Maus | |
 | Sprinten | Umschalt links | |
+| Gehen | Alt | Ohne Taste läuft die Figur |
 | Springen | Leertaste | Ohne gezogene Waffe |
 | Ausweichen | Leertaste und Richtung | Mit gezogener Waffe |
 | Waffe ziehen, wegstecken | 1 | |
@@ -204,6 +205,13 @@ Die Pakete werden zu Beginn jeder Phase verfeinert.
 3. Abspieltempo an die Laufgeschwindigkeit koppeln.
 4. Kurze Eingabetoleranz an Kanten und vor der Landung, Regler für alle Werte.
 5. Gamepad über dieselben Aktionen.
+
+Stand Phase 2 (23.12.2026):
+- `game/animation.ts` wählt den Clip und die Überblendgewichte, `view/CharacterView.ts` spielt sie nur ab.
+- `tools/prune_animations.py` übernimmt nur Knochendrehungen und die Beckenbewegung, damit die Figur ihre Proportionen behält.
+- Die Clips laufen schneller als die Spielfigur (Joggen etwa 6 m/s, Sprint 8 bis 9 m/s). Die Werte in `data/animation.json` sind ein Kompromiss zwischen Fußrutschen und Zeitlupe.
+- Einen eigenen Absprung-Clip gibt es nicht: `Jump_Start` beginnt mit einem Ausholen, der Sprung aber sofort.
+- Kleidung ist nur eingefärbt. Echte Kleidung folgt mit der Stilentscheidung in Phase 3.
 
 **Phase 3: Look**
 1. Stilprobe, Entscheidung E2, `ASSET_LICENSES.md`.

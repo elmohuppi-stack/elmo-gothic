@@ -32,7 +32,7 @@ function setup(x: number, z: number) {
   let maxHeight = 0;
   let minHeight = 0;
   const run = (seconds: number, input: Partial<MoveInput> = {}) => {
-    const full: MoveInput = { forward: 0, right: 0, sprint: false, jump: false, cameraYaw: 0, ...input };
+    const full: MoveInput = { forward: 0, right: 0, sprint: false, walk: false, jump: false, cameraYaw: 0, ...input };
     for (let i = 0; i < Math.round(seconds / DT); i++) {
       motor.update({ ...full, jump: full.jump && i === 0 }, DT);
       stepPhysics(scene, DT);
@@ -61,7 +61,7 @@ describe('Testparcours', () => {
     run(1, { forward: 1 });
     const start = run(DT, { forward: 1 }).z;
     const end = run(2, { forward: 1 }).z;
-    expect((start - end) / 2).toBeCloseTo(playerConfig.walkSpeed, 1);
+    expect((start - end) / 2).toBeCloseTo(playerConfig.runSpeed, 1);
   });
 
   it('springt etwa so hoch wie eingestellt und landet wieder', () => {

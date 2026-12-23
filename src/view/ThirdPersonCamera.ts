@@ -40,9 +40,17 @@ export class ThirdPersonCamera {
   }
 
   rotate(mouseX: number, mouseY: number): void {
-    const { sensitivity, minPitch, maxPitch } = this.config;
-    this.yaw -= mouseX * sensitivity;
-    this.pitch = Math.min(Math.max(this.pitch + mouseY * sensitivity, minPitch), maxPitch);
+    this.turn(mouseX * this.config.sensitivity, mouseY * this.config.sensitivity);
+  }
+
+  rotateStick(x: number, y: number, dt: number): void {
+    this.turn(x * this.config.gamepadSpeed * dt, y * this.config.gamepadSpeed * dt);
+  }
+
+  private turn(right: number, down: number): void {
+    const { minPitch, maxPitch } = this.config;
+    this.yaw -= right;
+    this.pitch = Math.min(Math.max(this.pitch + down, minPitch), maxPitch);
   }
 
   update(feet: Vector3, dt: number): void {

@@ -1,4 +1,5 @@
 import type { MoveInput } from '../game/movement';
+import { mapPad, type PadActions } from './gamepad';
 
 const KEYS = {
   forward: ['KeyW', 'ArrowUp'],
@@ -7,6 +8,8 @@ const KEYS = {
   right: ['KeyD', 'ArrowRight'],
   sprint: ['ShiftLeft', 'ShiftRight'],
   jump: ['Space'],
+  walk: ['AltLeft', 'AltRight'],
+  tuning: ['KeyT'],
   debug: ['F3', 'Backquote'],
 } as const;
 
@@ -19,6 +22,9 @@ export class InputManager {
   private mouseX = 0;
   private mouseY = 0;
   onToggleDebug: () => void = () => undefined;
+  onToggleTuning: () => void = () => undefined;
+  onPadPause: () => void = () => undefined;
+  private pad: PadActions | undefined;
 
   constructor(canvas: HTMLCanvasElement) {
     window.addEventListener('keydown', (event) => {
@@ -28,6 +34,7 @@ export class InputManager {
       this.held.add(event.code);
       if (this.matches(KEYS.jump, event.code)) this.jumpPressed = true;
       if (this.matches(KEYS.debug, event.code)) this.onToggleDebug();
+      if (this.matches(KEYS.tuning, event.code)) this.onToggleTuning();
     });
     window.addEventListener('keyup', (event) => this.held.delete(event.code));
     window.addEventListener('blur', () => this.clear());
@@ -39,14 +46,33 @@ export class InputManager {
     canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   }
 
+  /** Einmal je Bild: Gamepads melden nichts von selbst. */
+  pollGamepad(): void {
+    const device = navigator.getGamepads?.().find((pad) => pad?.mapping === 'standard');
+    const previous = this.pad;
+    this.pad = device
+      ? mapPad(
+          device.axes,
+          device.buttons.map((button) => button.pressed),
+        )
+      : undefined;
+    if (this.pad?.jump && !previous?.jump) this.jumpPressed = true;
+    if (this.pad?.pause && !previous?.pause) this.onPadPause();
+  }
+
+  get look(): { x: number; y: number } {
+    return { x: this.pad?.lookX ?? 0, y: this.pad?.lookY ?? 0 };
+  }
+
   /** Eingabe für genau einen Simulationsschritt; der Sprung wird dabei verbraucht. */
   takeMoveInput(cameraYaw: number): MoveInput {
     const jump = this.jumpPressed;
     this.jumpPressed = false;
     return {
-      forward: this.axis(KEYS.forward, KEYS.back),
-      right: this.axis(KEYS.right, KEYS.left),
-      sprint: this.down(KEYS.sprint),
+      forward: this.axis(KEYS.forward, KEYS.back) || (this.pad?.forward ?? 0),
+      right: this.axis(KEYS.right, KEYS.left) || (this.pad?.right ?? 0),
+      sprint: this.down(KEYS.sprint) || Boolean(this.pad?.sprint),
+      walk: this.down(KEYS.walk),
       jump,
       cameraYaw,
     };

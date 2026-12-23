@@ -6,6 +6,7 @@
   "minPitch": -0.55,
   "maxPitch": 1.2,
   "sensitivity": 0.0022,
+  "gamepadSpeed": 2.6,
   "collisionRadius": 0.22,
   "returnSpeed": 6,
   "heightFollowSpeed": 14,

@@ -6,3 +6,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #15171a; fon
 #overlay p { margin: 0; opacity: 0.8; }
 #debug { position: fixed; top: 8px; left: 8px; margin: 0; padding: 8px 10px; background: rgb(0 0 0 / 55%); color: #cfe3c0; font: 12px/1.45 ui-monospace, monospace; pointer-events: none; }
 #debug[hidden] { display: none; }
+#tuning { position: fixed; top: 8px; right: 8px; z-index: 2; max-height: calc(100% - 32px); overflow: auto; padding: 8px 12px; background: rgb(0 0 0 / 75%); color: #e8e2d6; font: 12px ui-monospace, monospace; }
+#tuning[hidden] { display: none; }
+#tuning h2 { margin: 8px 0 4px; font-size: 12px; text-transform: uppercase; opacity: 0.7; }
+#tuning label { display: grid; grid-template-columns: 130px 140px 52px; gap: 6px; align-items: center; }
+#tuning button { margin-top: 10px; }

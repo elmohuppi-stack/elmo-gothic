@@ -7,11 +7,14 @@ export const playerSchema = z.strictObject({
   height: positive,
   radius: positive,
   walkSpeed: positive,
+  runSpeed: positive,
   sprintSpeed: positive,
   acceleration: positive,
   airAcceleration: positive,
   turnSpeed: positive,
   jumpHeight: positive,
+  coyoteTime: z.number().min(0),
+  jumpBufferTime: z.number().min(0),
   gravity: positive,
   maxFallSpeed: positive,
   maxSlopeDegrees: z.number().min(0).max(89),
@@ -27,10 +30,22 @@ export const cameraSchema = z.strictObject({
   minPitch: z.number(),
   maxPitch: z.number(),
   sensitivity: positive,
+  gamepadSpeed: positive,
   collisionRadius: positive,
   returnSpeed: positive,
   heightFollowSpeed: positive,
   hidePlayerBelow: z.number().min(0),
+});
+
+export const animationSchema = z.strictObject({
+  walkClipSpeed: positive,
+  runClipSpeed: positive,
+  sprintClipSpeed: positive,
+  fadeTime: positive,
+  fallDelay: z.number().min(0),
+  minAirTimeForLanding: z.number().min(0),
+  landTime: z.number().min(0),
+  landClipRatio: positive,
 });
 
 export const renderSchema = z.strictObject({

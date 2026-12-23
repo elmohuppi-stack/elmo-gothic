@@ -2,7 +2,7 @@
 
 Ein eigenständiges 3D-Action-Rollenspiel im Browser, inspiriert von der Atmosphäre klassischer PC-Rollenspiele wie Gothic 1. Du wirst auf einer Insel ausgesetzt, die es offiziell nicht gibt, beginnst als Niemand in einem rauen Waldtal, findest dich ohne Questmarker zurecht und verdienst dir jede Stärke.
 
-> **Status (23.12.2026):** Phase 1 (technischer Grundprototyp) ist gebaut: Eine Platzhalterfigur läuft, sprintet und springt durch einen grauen Testparcours. Maus und Kamera sind in Chrome bestätigt. Für die spätere Tauri-App ist der Umweg für die Maussteuerung geprüft ([docs/BAU.md](docs/BAU.md)). Offen sind Safari und die Messung der Bildrate.
+> **Status (23.12.2026):** Phase 2 ist gebaut: eine animierte Figur läuft, geht, sprintet und springt durch den grauen Testparcours. Offen sind Gate A (drei Personen testen die Steuerung), ein Test mit echtem Gamepad sowie Safari und die Bildrate aus Phase 1.
 
 *Elmo-Gothic ist ein interner Arbeitstitel und wird vor einer Veröffentlichung ersetzt.*
 
@@ -29,8 +29,8 @@ Ein eigenständiges 3D-Action-Rollenspiel im Browser, inspiriert von der Atmosph
 
 | # | Phase | Gate |
 |---|---|---|
-| 1 | Technischer Grundprototyp (in Abnahme) | |
-| 2 | Figur und Spielgefühl | A |
+| 1 | Technischer Grundprototyp ✅ | |
+| 2 | Figur und Spielgefühl (gebaut, Gate A offen) | A |
 | 3 | Look des Tals | B |
 | 4 | Kampf | |
 | 5 | Erster Durchstich: die erste kleine Geschichte | C |
@@ -76,10 +76,14 @@ npm run build
 |---|---|
 | W A S D oder Pfeiltasten | Laufen |
 | Umschalt | Sprinten |
+| Alt (Option) | Gehen |
 | Leertaste | Springen |
 | Maus | Kamera |
 | Esc | Pause |
+| T | Werteregler (zum Anklicken erst Esc drücken) |
 | F3 oder ^ (Taste links oben) | Debug-Anzeige |
+
+**Gamepad:** linker Stick laufen (halb ausgelenkt langsamer), rechter Stick Kamera, A springen, rechter Trigger oder Stickdruck sprinten, Start Pause.
 
 Die Adresse mit `?res=1` senkt die Renderauflösung. Im Entwicklungsmodus startet `?nolock` ohne Maussperre.
 

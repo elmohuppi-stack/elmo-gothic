@@ -1,0 +1,10 @@
+{
+  "walkClipSpeed": 1.2,
+  "runClipSpeed": 5.2,
+  "sprintClipSpeed": 7.5,
+  "fadeTime": 0.18,
+  "fallDelay": 0.15,
+  "minAirTimeForLanding": 0.3,
+  "landTime": 0.35,
+  "landClipRatio": 1.6
+}

@@ -3,16 +3,18 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { cameraConfig, levelData, playerConfig, renderConfig } from './data';
+import { animationConfig, cameraConfig, levelData, playerConfig, renderConfig } from './data';
 import { DebugOverlay } from './debug/DebugOverlay';
+import { TuningPanel } from './debug/TuningPanel';
 import { CharacterMotor } from './engine/CharacterMotor';
 import { buildLevel } from './engine/level';
 import { enablePhysics, loadHavok, stepPhysics } from './engine/physics';
+import { createAnimationState, updateAnimation } from './game/animation';
 import { InputManager } from './input/InputManager';
 import { Overlay } from './ui/overlay';
 import './ui/style.css';
 import { createLighting } from './view/lighting';
-import { PlayerView } from './view/PlayerView';
+import { CharacterView } from './view/CharacterView';
 import { ThirdPersonCamera } from './view/ThirdPersonCamera';
 
 function element<T extends HTMLElement>(id: string): T {
@@ -48,13 +50,52 @@ async function start(overlay: Overlay): Promise<void> {
 
   const spawn = Vector3.FromArray(levelData.spawn.position);
   const motor = new CharacterMotor(scene, playerConfig, spawn, levelData.spawn.yaw);
-  const playerView = new PlayerView(scene, playerConfig);
+  const playerView = await CharacterView.load(scene, playerConfig.height);
   const camera = new ThirdPersonCamera(scene, cameraConfig, levelData.spawn.yaw);
   const lighting = createLighting(scene, renderConfig, [...levelMeshes.slice(1), ...playerView.meshes], levelMeshes);
 
   const input = new InputManager(canvas);
   const debug = new DebugOverlay(element('debug'), scene);
   input.onToggleDebug = () => debug.toggle();
+  const tuning = new TuningPanel(element('tuning'), [
+    {
+      title: 'player',
+      target: playerConfig,
+      ranges: {
+        walkSpeed: [0.5, 3, 0.1],
+        runSpeed: [2, 7, 0.1],
+        sprintSpeed: [4, 10, 0.1],
+        acceleration: [5, 80, 1],
+        airAcceleration: [0, 30, 1],
+        turnSpeed: [3, 30, 0.5],
+        jumpHeight: [0.4, 2, 0.05],
+        gravity: [8, 40, 0.5],
+        coyoteTime: [0, 0.3, 0.01],
+        jumpBufferTime: [0, 0.3, 0.01],
+      },
+    },
+    {
+      title: 'camera',
+      target: cameraConfig,
+      ranges: {
+        distance: [2, 8, 0.1],
+        targetHeight: [0.8, 2.2, 0.05],
+        sensitivity: [0.0005, 0.006, 0.0001],
+        gamepadSpeed: [1, 5, 0.1],
+      },
+    },
+    {
+      title: 'animation',
+      target: animationConfig,
+      ranges: {
+        walkClipSpeed: [0.6, 3, 0.05],
+        runClipSpeed: [2, 8, 0.1],
+        sprintClipSpeed: [4, 10, 0.1],
+        fadeTime: [0.05, 0.5, 0.01],
+      },
+    },
+  ]);
+  input.onToggleTuning = () => tuning.toggle();
 
   const loop = new FixedStepLoop();
   const previous = motor.getFeetToRef(new Vector3());
@@ -62,19 +103,24 @@ async function start(overlay: Overlay): Promise<void> {
   const feet = previous.clone();
   let previousFacing = motor.state.facing;
   let steps = 0;
+  let animation = createAnimationState();
+  // Schon auf dem Startbild stehen statt T-Pose.
+  playerView.animate(animation, 0, animationConfig);
   let playing = false;
 
   const pause = () => {
     if (!playing) return;
     playing = false;
     input.clear();
-    overlay.show('Pause', 'Klicken zum Fortsetzen');
+    playerView.setPaused(true);
+    overlay.show('Pause', 'Klicken zum Fortsetzen · T zeigt die Werteregler');
   };
   const resume = () => {
     playing = true;
     loop.reset();
     input.clear();
     overlay.hide();
+    playerView.setPaused(false);
     canvas.focus();
   };
 
@@ -87,6 +133,13 @@ async function start(overlay: Overlay): Promise<void> {
   document.addEventListener('pointerlockchange', () => (document.pointerLockElement === canvas ? resume() : pause()));
   document.addEventListener('visibilitychange', () => document.hidden && pause());
 
+  input.onPadPause = () => {
+    if (playing) {
+      pause();
+      if (document.pointerLockElement) document.exitPointerLock();
+    } else resume();
+  };
+
   const simulate = (dt: number) => {
     previous.copyFrom(current);
     previousFacing = motor.state.facing;
@@ -98,16 +151,29 @@ async function start(overlay: Overlay): Promise<void> {
       motor.getFeetToRef(current);
       previous.copyFrom(current);
     }
+    const { velocity, onGround } = motor.state;
+    animation = updateAnimation(
+      animation,
+      { speed: Math.hypot(velocity.x, velocity.z), verticalSpeed: velocity.y, onGround },
+      playerConfig,
+      animationConfig,
+      dt,
+    );
     steps++;
   };
 
   engine.runRenderLoop(() => {
     const frameSeconds = engine.getDeltaTime() / 1000;
+    input.pollGamepad();
     const alpha = playing ? loop.advance(frameSeconds, simulate) : 1;
     Vector3.LerpToRef(previous, current, alpha, feet);
 
     const mouse = input.takeMouseDelta();
-    if (playing) camera.rotate(mouse.x, mouse.y);
+    if (playing) {
+      camera.rotate(mouse.x, mouse.y);
+      camera.rotateStick(input.look.x, input.look.y, Math.min(frameSeconds, 0.1));
+      playerView.animate(animation, Math.hypot(motor.state.velocity.x, motor.state.velocity.z), animationConfig);
+    }
     camera.update(feet, Math.min(frameSeconds, 0.1));
 
     playerView.root.position.copyFrom(feet);
@@ -120,6 +186,7 @@ async function start(overlay: Overlay): Promise<void> {
     debug.update(frameSeconds, () => [
       `Position       ${feet.x.toFixed(1)} / ${feet.y.toFixed(1)} / ${feet.z.toFixed(1)}`,
       `Boden          ${motor.state.onGround ? 'ja' : 'nein'}`,
+      `Animation      ${animation.clip}`,
       `Schritte       ${steps}`,
     ]);
   });
@@ -127,9 +194,12 @@ async function start(overlay: Overlay): Promise<void> {
   overlay.show(
     'Elmo-Gothic',
     'Klicken zum Spielen',
-    'WASD laufen · Umschalt sprinten · Leertaste springen · Maus Kamera · Esc Pause',
+    'WASD laufen · Umschalt sprinten · Alt gehen · Leertaste springen · Maus Kamera · Esc Pause',
   );
-  if (import.meta.env.DEV) Object.assign(window, { game: { motor, camera, scene, engine } });
+  if (import.meta.env.DEV) {
+    const game = { motor, camera, scene, engine, view: playerView, animation: () => animation };
+    Object.assign(window, { game });
+  }
 }
 
 const overlay = new Overlay(element('overlay'));
