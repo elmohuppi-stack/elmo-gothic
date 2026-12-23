@@ -190,6 +190,12 @@ def house_collision(kol):
     box(kol, "haus_wand_hinten_kollision", (0.0, HOUSE_D + 0.2, z_mid), (2 * HOUSE_X, 0.4, WALL_H))
 
 
+VALLEY = 240.0  # Kantenlänge des Tals in Metern, Mitte bei (0, 0)
+# Grobe Hügel an der Talgrenze: (Name, Mitte, Größe). Höhe ist die dritte Zahl der Größe.
+HILLS = [
+    ("huegel_nord", (0.0, 105.0, 6.0), (240.0, 30.0, 12.0)),
+    ("huegel_ost", (105.0, -20.0, 5.0), (30.0, 50.0, 10.0)),
+]
 STREAM_W = 3.0  # Breite des Bachs in Metern
 STREAM_Y = 40.0  # Der Bach läuft von y = -40 bis y = +40 (Nord-Süd)
 
@@ -261,9 +267,15 @@ def build():
     path_mat = material("weg", (0.30, 0.25, 0.18))
     roof_mat = material("dach", (0.22, 0.16, 0.11))
 
-    box(sicht, "boden_sicht", (0, 0, -0.05), (80, 80, 0.1), ground_mat)
-    box(kollision, "boden_kollision", (0, 0, -0.5), (80, 80, 1))
-    box(sicht, "weg_sicht", (DOOR_X, -19.0, 0.02), (2.0, 38.0, 0.04), path_mat)
+    # Tal: Boden bis an den Rand, Weg bis zur Südkante, zwei grobe Hügel als Begrenzung.
+    box(sicht, "boden_sicht", (0, 0, -0.05), (VALLEY, VALLEY, 0.1), ground_mat)
+    box(kollision, "boden_kollision", (0, 0, -0.5), (VALLEY, VALLEY, 1))
+    box(sicht, "weg_sicht", (DOOR_X, -VALLEY / 4, 0.02), (2.0, VALLEY / 2, 0.04), path_mat)
+    hill_mat = material("huegel", (0.28, 0.27, 0.22))
+    # Nordkante und Osthügel: Sicht und Kollision gleich, damit man nicht am Rand verschwindet.
+    for name, center, size in HILLS:
+        box(sicht, f"{name}_sicht", center, size, hill_mat)
+        box(kollision, f"{name}_kollision", center, size)
     stream(sicht, material("wasser", (0.12, 0.2, 0.22)))
 
     # Haus
