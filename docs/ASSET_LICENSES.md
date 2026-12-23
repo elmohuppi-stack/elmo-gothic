@@ -16,4 +16,4 @@ Liegen unter `assets-src/download/` (nicht versioniert) und werden nur vom Entwi
 | Medieval Village MegaKit [Standard] | https://quaternius.itch.io/medieval-village-megakit | CC0 1.0 | Quaternius | Haus, Wagen, Kisten |
 | Stylized Nature MegaKit [Standard] | https://quaternius.itch.io/stylized-nature-megakit | CC0 1.0 | Quaternius | Bäume, Fels, Gras |
 | Modular Character Outfits - Fantasy [Standard] | https://quaternius.itch.io/modular-character-outfits-fantasy | CC0 1.0 | Quaternius | Kleidung, nur A-Pose |
-| Poly Haven: rock_moss_set_01, forrest_ground_01, fir_sapling (1k) | https://polyhaven.com | CC0 (Poly Haven Standard, im Abruf nicht einzeln geprüft) | Poly Haven | Fels, Waldboden, Tanne |
+| Poly Haven: rock_moss_set_01, forrest_ground_01, fir_sapling (1k) | https://polyhaven.com, Lizenz: https://polyhaven.com/license (am 23.12.2026 gelesen) | CC0 1.0 (Lizenzseite: „Our assets are all licensed as CC0“, Namensnennung nicht nötig, aber erwünscht; kommerzielle Nutzung erlaubt) | Poly Haven | Fels, Waldboden, Tanne. Nicht übernommen: Vorschaubilder, Renderings, Texte (laut Nutzungsbedingungen nicht CC0). Die FAQ war im Abruf leer. |
