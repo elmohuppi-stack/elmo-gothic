@@ -115,7 +115,8 @@ Der Code kennt nur Aktionen, Tasten werden über `event.code` zugeordnet. So sti
 
 | Aktion | Tastatur und Maus | Hinweis |
 |---|---|---|
-| Bewegen, Kamera | WASD, Maus | |
+| Vor, zurück | W, S oder Pfeil hoch, runter | |
+| Kamera | Maus, A, D oder Pfeil links, rechts | Auf der Tastatur gibt es kein Seitwärtsgehen, am Stick schon |
 | Sprinten | Umschalt links | |
 | Gehen | Alt | Ohne Taste läuft die Figur |
 | Springen | Leertaste | Ohne gezogene Waffe |

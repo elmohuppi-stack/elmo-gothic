@@ -4,8 +4,8 @@ import { mapPad, type PadActions } from './gamepad';
 const KEYS = {
   forward: ['KeyW', 'ArrowUp'],
   back: ['KeyS', 'ArrowDown'],
-  left: ['KeyA', 'ArrowLeft'],
-  right: ['KeyD', 'ArrowRight'],
+  turnLeft: ['KeyA', 'ArrowLeft'],
+  turnRight: ['KeyD', 'ArrowRight'],
   sprint: ['ShiftLeft', 'ShiftRight'],
   jump: ['Space'],
   walk: ['AltLeft', 'AltRight'],
@@ -70,13 +70,19 @@ export class InputManager {
     return { x: this.pad?.lookX ?? 0, y: this.pad?.lookY ?? 0 };
   }
 
+  /** Kameradrehung per Tastatur: -1 links, 1 rechts. */
+  get turn(): number {
+    return this.axis(KEYS.turnRight, KEYS.turnLeft);
+  }
+
   /** Eingabe für genau einen Simulationsschritt; der Sprung wird dabei verbraucht. */
   takeMoveInput(cameraYaw: number): MoveInput {
     const jump = this.jumpPressed;
     this.jumpPressed = false;
     return {
       forward: this.axis(KEYS.forward, KEYS.back) || (this.pad?.forward ?? 0),
-      right: this.axis(KEYS.right, KEYS.left) || (this.pad?.right ?? 0),
+      // Seitwärts gibt es nur am Stick, die Tastatur dreht die Kamera.
+      right: this.pad?.right ?? 0,
       sprint: this.down(KEYS.sprint) || Boolean(this.pad?.sprint),
       walk: this.down(KEYS.walk),
       jump,

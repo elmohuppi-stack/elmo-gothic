@@ -47,6 +47,11 @@ export class ThirdPersonCamera {
     this.turn(x * this.config.gamepadSpeed * dt, y * this.config.gamepadSpeed * dt);
   }
 
+  /** `direction` von -1 (links) bis 1 (rechts). */
+  rotateKeys(direction: number, dt: number): void {
+    this.turn(direction * this.config.keyTurnSpeed * dt, 0);
+  }
+
   private turn(right: number, down: number): void {
     const { minPitch, maxPitch } = this.config;
     this.yaw -= right;

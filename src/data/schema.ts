@@ -31,6 +31,7 @@ export const cameraSchema = z.strictObject({
   maxPitch: z.number(),
   sensitivity: positive,
   gamepadSpeed: positive,
+  keyTurnSpeed: positive,
   collisionRadius: positive,
   returnSpeed: positive,
   heightFollowSpeed: positive,

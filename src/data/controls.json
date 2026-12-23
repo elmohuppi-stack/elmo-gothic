@@ -3,7 +3,7 @@
     "title": "Laufen",
     "entries": [
       { "keys": "W / S", "action": "vor / zurück" },
-      { "keys": "A / D", "action": "nach links / rechts" },
+      { "keys": "A / D", "action": "Blick nach links / rechts drehen" },
       { "keys": "Pfeiltasten", "action": "wie W A S D" },
       { "keys": "Umschalt", "action": "sprinten" },
       { "keys": "Alt", "action": "gehen" },

@@ -150,6 +150,7 @@ async function start(overlay: Overlay): Promise<void> {
         targetHeight: [0.8, 2.2, 0.05],
         sensitivity: [0.0005, 0.006, 0.0001],
         gamepadSpeed: [1, 5, 0.1],
+        keyTurnSpeed: [0.5, 5, 0.1],
       },
     },
     {
@@ -258,6 +259,7 @@ async function start(overlay: Overlay): Promise<void> {
     const mouse = input.takeMouseDelta();
     if (playing) {
       camera.rotate(mouse.x, mouse.y);
+      camera.rotateKeys(input.turn, Math.min(frameSeconds, 0.1));
       camera.rotateStick(input.look.x, input.look.y, Math.min(frameSeconds, 0.1));
       playerView.animate(animation, animationConfig.landClipRatio);
     }
