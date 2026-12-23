@@ -12,6 +12,14 @@
     ]
   },
   {
+    "title": "Kampf",
+    "entries": [
+      { "keys": "1", "action": "Waffe ziehen / wegstecken" },
+      { "keys": "Linksklick", "action": "leichter Angriff" },
+      { "keys": "Linke Taste halten", "action": "schwerer Angriff" }
+    ]
+  },
+  {
     "title": "Ansicht und Hilfe",
     "entries": [
       { "keys": "Esc", "action": "Pause und Menü" },

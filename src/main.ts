@@ -2,8 +2,9 @@ import { Engine } from '@babylonjs/core/Engines/engine';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
+import { createCombat } from './combat';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { ambienceConfig, animationConfig, ausschnittWorld, cameraConfig, clockConfig, controlGroups, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
+import { ambienceConfig, animationConfig, ausschnittWorld, cameraConfig, clockConfig, combatConfig, controlGroups, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
 import type { WorldData } from './data';
 import { GameClock, entryAt, parseClockTime } from './core/GameClock';
 import { DebugOverlay } from './debug/DebugOverlay';
@@ -166,6 +167,8 @@ async function start(overlay: Overlay): Promise<void> {
   ]);
   input.onToggleTuning = () => tuning.toggle();
 
+  const combat = createCombat(scene, playerView.root, level.dummies, levelMeshes, combatConfig, playerConfig.turnSpeed);
+  const hud = element('combat');
   const loop = new FixedStepLoop();
   const previous = motor.getFeetToRef(new Vector3());
   const current = previous.clone();
@@ -181,6 +184,8 @@ async function start(overlay: Overlay): Promise<void> {
     if (!playing) return;
     playing = false;
     input.clear();
+    combat.interrupt();
+    hud.hidden = true;
     playerView.setPaused(true);
     ambience.hush();
     help.setAvailable(false);
@@ -227,9 +232,11 @@ async function start(overlay: Overlay): Promise<void> {
     previous.copyFrom(current);
     previousFacing = motor.state.facing;
     clock.advance(dt);
-    motor.update(input.takeMoveInput(camera.yaw), dt);
+    motor.update(combat.restrict(input.takeMoveInput(camera.yaw)), dt);
     stepPhysics(scene, dt);
     motor.getFeetToRef(current);
+    const fight = { ...input.takeFightInput(), onGround: motor.state.onGround };
+    motor.state.facing = combat.update(fight, current, motor.state.facing, camera.yaw, dt);
     if (current.y < levelData.killHeight) {
       motor.teleport(spawn);
       motor.getFeetToRef(current);
@@ -268,7 +275,12 @@ async function start(overlay: Overlay): Promise<void> {
     playerView.root.position.copyFrom(feet);
     const turn = motor.state.facing - previousFacing;
     playerView.root.rotation.y = previousFacing + Math.atan2(Math.sin(turn), Math.cos(turn)) * alpha;
-    playerView.setVisible(camera.distance > cameraConfig.hidePlayerBelow);
+    const playerVisible = camera.distance > cameraConfig.hidePlayerBelow;
+    playerView.setVisible(playerVisible);
+    combat.render(playerVisible);
+    const status = playing ? combat.status() : '';
+    hud.hidden = !status;
+    if (hud.textContent !== status) hud.textContent = status;
     lighting.follow(feet);
     syncMood();
 
@@ -277,6 +289,7 @@ async function start(overlay: Overlay): Promise<void> {
       `Position       ${feet.x.toFixed(1)} / ${feet.y.toFixed(1)} / ${feet.z.toFixed(1)}`,
       `Boden          ${motor.state.onGround ? 'ja' : 'nein'}`,
       `Animation      ${animation.clip}`,
+      `Angriff        ${combat.state.attack.kind ?? '-'} ${combat.state.attack.phase}`,
       `Uhrzeit        ${clock.format()}`,
       `Stimmung       ${moodData[moodIndex]?.id} (N)`,
       `Schritte       ${steps}`,
@@ -285,7 +298,7 @@ async function start(overlay: Overlay): Promise<void> {
 
   overlay.showMenu('Elmo-Gothic', 'Spielen');
   if (import.meta.env.DEV) {
-    const game = { motor, camera, scene, engine, view: playerView, animation: () => animation };
+    const game = { motor, camera, scene, engine, view: playerView, animation: () => animation, combat };
     Object.assign(window, { game });
   }
 }

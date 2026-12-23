@@ -25,6 +25,6 @@ export const ambienceConfig = ambienceSchema.parse(ambience);
 export const testBlockWorld = worldSchema.parse(testBlock);
 export const ausschnittWorld = worldSchema.parse(ausschnittV1);
 
-export type { AmbienceConfig, CameraConfig, ClockConfig, LevelBox, LevelData, Mood, PlayerConfig, RenderConfig } from './schema';
+export type { AmbienceConfig, CameraConfig, ClockConfig, CombatConfig, LevelBox, LevelData, Mood, PlayerConfig, RenderConfig } from './schema';
 export type { WorldData } from './worldSchema';
 export const controlGroups = controlsSchema.parse(controls);

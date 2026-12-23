@@ -256,7 +256,9 @@ Gate B ist seit dem 23.12.2026 bestanden. Vorher zu klären: Kampfanimationen (P
 
 Stand 23.12.2026: 4.1 ist gebaut (`game/combat/attack.ts`), noch nicht an die Eingabe angeschlossen. Die Werte in `combat.json` sind ungetestete Startwerte.
 
-Offen vor 4.2: Kampfanimationen (PLAN.md, Risiken) und E3 (Mixamo). Vor 4.3: Seitwärtsgehen auf der Tastatur, seit A und D die Kamera drehen.
+4.2 ist gebaut, auf Wunsch des Entwicklers mit Platzhalter statt Animationen (`view/WeaponView.ts`: ein Stab, der im Trefferfenster leuchtet). `combat.ts` verbindet Regeln, Eingabe, Sichtprüfung (`engine/sight.ts`) und Darstellung. Reichweite und Winkel stehen in `combat.json`. Ein kurzer Klick löst beim Loslassen aus, der schwere Schlag nach 0,25 s Halten. Während eines Schlags steht die Figur und dreht sich beim Ausholen in Blickrichtung der Kamera. Das Testziel gibt es nur im grauen Parcours, am Gamepad gibt es noch keinen Angriff. Maus-Eingaben laufen über Pointer-Ereignisse, weil Babylon die Maus-Folgeereignisse unterdrückt.
+
+Offen: Kampfanimationen (PLAN.md, Risiken) und E3 (Mixamo). Vor 4.3: Seitwärtsgehen auf der Tastatur, seit A und D die Kamera drehen.
 
 **Phase 5: Durchstich**
 1. Interaktion: genau ein Ziel, nach Abstand, Blickrichtung und freier Sicht.

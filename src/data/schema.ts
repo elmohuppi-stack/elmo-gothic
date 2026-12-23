@@ -127,10 +127,17 @@ const attackTiming = z.strictObject({ windup: positive, active: positive, recove
 /** Kampfwerte: Zeiten in Sekunden. */
 export const combatSchema = z.strictObject({
   bufferTime: z.number().min(0),
+  /** ab dieser Haltedauer ist es ein schwerer Angriff */
+  holdTime: positive,
+  reach: positive,
+  halfAngle: z.number().min(1).max(180),
+  dummyHp: positive,
+  dummyDownTime: positive,
   light: attackTiming,
   heavy: attackTiming,
 });
 
+export type CombatConfig = z.infer<typeof combatSchema>;
 export type PlayerConfig = z.infer<typeof playerSchema>;
 export type CameraConfig = z.infer<typeof cameraSchema>;
 export type RenderConfig = z.infer<typeof renderSchema>;

@@ -13,6 +13,7 @@ const KEYS = {
   mood: ['KeyN'],
   debug: ['F3', 'Backquote'],
   help: ['KeyH'],
+  weapon: ['Digit1'],
 } as const;
 
 const GAME_KEYS = new Set<string>(Object.values(KEYS).flat());
@@ -21,6 +22,9 @@ const GAME_KEYS = new Set<string>(Object.values(KEYS).flat());
 export class InputManager {
   private readonly held = new Set<string>();
   private jumpPressed = false;
+  private weaponPressed = false;
+  private attackPressed = false;
+  private attackDown = false;
   private mouseX = 0;
   private mouseY = 0;
   onToggleDebug: () => void = () => undefined;
@@ -37,6 +41,7 @@ export class InputManager {
       if (event.repeat) return;
       this.held.add(event.code);
       if (this.matches(KEYS.jump, event.code)) this.jumpPressed = true;
+      if (this.matches(KEYS.weapon, event.code)) this.weaponPressed = true;
       if (this.matches(KEYS.debug, event.code)) this.onToggleDebug();
       if (this.matches(KEYS.tuning, event.code)) this.onToggleTuning();
       if (this.matches(KEYS.help, event.code)) this.onToggleHelp();
@@ -44,11 +49,22 @@ export class InputManager {
     });
     window.addEventListener('keyup', (event) => this.held.delete(event.code));
     window.addEventListener('blur', () => this.clear());
-    document.addEventListener('mousemove', (event) => {
+    // Pointer- statt Maus-Ereignisse: Babylon unterdrückt bei pointerdown die Maus-Folgeereignisse,
+    // mousedown käme nie an und mousemove fiele bei gehaltener Taste aus.
+    document.addEventListener('pointermove', (event) => {
       if (document.pointerLockElement !== canvas) return;
       this.mouseX += event.movementX;
       this.mouseY += event.movementY;
     });
+    canvas.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      this.attackPressed = true;
+      this.attackDown = true;
+    });
+    window.addEventListener('pointerup', (event) => {
+      if (event.button === 0) this.attackDown = false;
+    });
+    window.addEventListener('pointercancel', () => (this.attackDown = false));
     canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   }
 
@@ -90,6 +106,14 @@ export class InputManager {
     };
   }
 
+  /** Kampfeingabe für genau einen Simulationsschritt. */
+  takeFightInput(): { toggle: boolean; attackPressed: boolean; attackDown: boolean } {
+    const input = { toggle: this.weaponPressed, attackPressed: this.attackPressed, attackDown: this.attackDown };
+    this.weaponPressed = false;
+    this.attackPressed = false;
+    return input;
+  }
+
   takeMouseDelta(): { x: number; y: number } {
     const delta = { x: this.mouseX, y: this.mouseY };
     this.mouseX = 0;
@@ -101,6 +125,9 @@ export class InputManager {
   clear(): void {
     this.held.clear();
     this.jumpPressed = false;
+    this.weaponPressed = false;
+    this.attackPressed = false;
+    this.attackDown = false;
     this.mouseX = 0;
     this.mouseY = 0;
   }
