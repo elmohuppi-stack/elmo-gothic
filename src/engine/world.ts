@@ -1,5 +1,8 @@
 import { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
+import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import { PhysicsAggregate } from '@babylonjs/core/Physics/v2/physicsAggregate';
@@ -35,4 +38,21 @@ export async function loadWorld(scene: Scene, world: WorldData, glbUrl: string):
 
   const markers = new Map(world.markers.map((marker) => [marker.id, Vector3.FromArray(marker.position)]));
   return { meshes: container.meshes, markers };
+}
+
+/**
+ * Legt eine gekachelte Bodentextur auf den Boden der Welt.
+ * `metersPerTile` ist die Kachelgröße in Metern, die Textur wird in beide Richtungen wiederholt.
+ */
+export function applyGroundTexture(scene: Scene, world: LoadedWorld, url: string, metersPerTile: number): void {
+  const ground = world.meshes.find((mesh) => mesh.name === 'boden_sicht');
+  if (!ground) throw new Error('Welt ohne Boden „boden_sicht“');
+  const texture = new Texture(url, scene);
+  const tiles = (ground.getBoundingInfo().boundingBox.extendSize.x * 2) / metersPerTile;
+  texture.uScale = tiles;
+  texture.vScale = tiles;
+  const material = new StandardMaterial('ground', scene);
+  material.diffuseTexture = texture;
+  material.specularColor = Color3.Black();
+  ground.material = material;
 }

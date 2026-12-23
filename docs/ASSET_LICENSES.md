@@ -7,6 +7,12 @@ Jedes Fremd-Asset steht hier, bevor es ins Projekt kommt.
 | `Superhero_Male_FullBody.gltf`, `.bin`, `T_*.png` | [Universal Base Characters, Standard](https://quaternius.itch.io/universal-base-characters) | CC0 1.0 | Quaternius | 23.12.2026, aus `elmo-zelda` | Texturen auf 1024 px verkleinert, Kleidung wird im Spiel eingefärbt |
 | `animations.glb` | [Universal Animation Library, Standard](https://quaternius.itch.io/universal-animation-library) | CC0 1.0 | Quaternius | 23.12.2026, aus `elmo-zelda` | Mit `tools/prune_animations.py` auf 6 Clips und Drehungen reduziert |
 
+## Im Spiel verwendet
+
+| Datei in `public/assets/textures/ground/` | Quelle | Lizenz | Autor | Übernommen | Änderungen |
+|---|---|---|---|---|---|
+| `forrest_ground_01_diff_1k.jpg` | https://polyhaven.com/a/forrest_ground_01 | CC0 1.0 | Poly Haven | 23.12.2026, aus `assets-src/download/` | Nur die Farbtextur (1k), Normal- und Rauheitskarte nicht übernommen. Gekachelt auf 4 m. Komprimierung steht noch aus. |
+
 ## Stilprobe (nur Entwicklung, nicht ausgeliefert)
 
 Liegen unter `assets-src/download/` (nicht versioniert) und werden nur vom Entwicklungsserver (`vite.config.ts`) und nur mit `?stilprobe` geladen. Stand 23.12.2026.
