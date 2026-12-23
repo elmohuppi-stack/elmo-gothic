@@ -6,6 +6,7 @@ import level from './level.json';
 import moods from './moods.json';
 import player from './player.json';
 import render from './render.json';
+import ausschnittV1 from './world/ausschnitt_v1.json';
 import testBlock from './world/test_block.json';
 import { ambienceSchema, animationSchema, cameraSchema, clockSchema, levelSchema, moodsSchema, playerSchema, renderSchema } from './schema';
 import { worldSchema } from './worldSchema';
@@ -19,6 +20,7 @@ export const levelData = levelSchema.parse(level);
 export const clockConfig = clockSchema.parse(clock);
 export const ambienceConfig = ambienceSchema.parse(ambience);
 export const testBlockWorld = worldSchema.parse(testBlock);
+export const ausschnittWorld = worldSchema.parse(ausschnittV1);
 
 export type { AmbienceConfig, CameraConfig, ClockConfig, LevelBox, LevelData, Mood, PlayerConfig, RenderConfig } from './schema';
 export type { WorldData } from './worldSchema';

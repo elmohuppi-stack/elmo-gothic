@@ -13,6 +13,9 @@ Jedes Fremd-Asset steht hier, bevor es ins Projekt kommt.
 |---|---|---|---|---|---|
 | `forrest_ground_01_diff_512.jpg`, `forrest_ground_01_nor_512.jpg` | https://polyhaven.com/a/forrest_ground_01 | CC0 1.0 | Poly Haven | 23.12.2026, aus `assets-src/download/` | Farbtextur und OpenGL-Normalkarte, auf 512 px verkleinert, JPEG-Qualität 80 (142 KB und 172 KB statt 830 KB und 1,4 MB). Rauheitskarte nicht übernommen, der Boden hat keinen Glanz (Glanzfarbe schwarz). Gekachelt auf 4 m. |
 
+| `ausschnitt_v1.glb` (Teile daraus) | Medieval Village MegaKit [Standard]: `Wall_Plaster_Straight`, `Wall_UnevenBrick_Door_Round`, `Window_Wide_Round1` (https://quaternius.itch.io/medieval-village-megakit) | CC0 1.0 | Quaternius | 23.12.2026, aus `assets-src/download/` | Die Teile werden von `tools/blender/make_ausschnitt.py` gesetzt. Texturen auf 1024 px verkleinert. |
+| `ausschnitt_v1.glb` (Teile daraus) | Poly Haven: `fir_sapling`, `rock_moss_set_01` (1k), siehe oben | CC0 1.0 | Poly Haven | 23.12.2026, aus `assets-src/download/` | Vereinfacht (Tannen auf 2 %, Felsen auf 1 % der Dreiecke), Texturen auf 1024 px verkleinert. |
+
 Umgebungsgeräusche (Wind) entstehen im Browser aus Rauschen (`src/engine/ambience.ts`). Es gibt keine Audiodatei und daher keinen Lizenzbedarf.
 
 ## Stilprobe (nur Entwicklung, nicht ausgeliefert)

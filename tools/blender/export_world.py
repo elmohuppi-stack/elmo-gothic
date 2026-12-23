@@ -1,7 +1,7 @@
 """Exportiert eine Welt aus Blender ins Spiel.
 
 Aufruf (Blender 5.x, ohne Oberfläche):
-    /Applications/Blender.app/Contents/MacOS/Blender -b assets-src/world/test_block.blend --python tools/blender/export_world.py
+    /Applications/Blender.app/Contents/MacOS/Blender -b assets-src/world/ausschnitt_v1.blend --python tools/blender/export_world.py -- ausschnitt_v1
 
 Ergebnis:
 - public/assets/world/<name>.glb  nur die Sammlung „Sicht“
@@ -14,11 +14,13 @@ derselben Reihenfolge an: (dx, dz, dy). Gedreht werden dürfen Kollisionsquader 
 import json
 import os
 import re
+import sys
 
 import bpy
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-NAME = "test_block"
+# Name der Welt nach „--“ auf der Kommandozeile, Standard: test_block.
+NAME = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "test_block"
 GLB_OUT = os.path.join(ROOT, "public", "assets", "world", f"{NAME}.glb")
 JSON_OUT = os.path.join(ROOT, "src", "data", "world", f"{NAME}.json")
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")

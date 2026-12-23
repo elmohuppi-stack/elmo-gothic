@@ -3,7 +3,8 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { ambienceConfig, animationConfig, cameraConfig, clockConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
+import { ambienceConfig, animationConfig, ausschnittWorld, cameraConfig, clockConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
+import type { WorldData } from './data';
 import { GameClock, entryAt, parseClockTime } from './core/GameClock';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { TuningPanel } from './debug/TuningPanel';
@@ -52,9 +53,15 @@ async function start(overlay: Overlay): Promise<void> {
   enablePhysics(scene, havok, playerConfig.gravity);
   // Nur beim Entwickeln: Stilprobe auf leerem Boden statt Testparcours.
   const probing = import.meta.env.DEV && params.has('stilprobe');
-  // Nur beim Entwickeln: die Testwelt aus Blender (?welt=test) statt des grauen Parcours.
-  const world = import.meta.env.DEV && params.get('welt') === 'test'
-    ? await loadWorld(scene, testBlockWorld, `${import.meta.env.BASE_URL}assets/world/test_block.glb`)
+  // Nur beim Entwickeln: eine Welt aus Blender statt des grauen Parcours (?welt=test oder ?welt=ausschnitt).
+  const worldName = import.meta.env.DEV ? params.get('welt') : null;
+  const worlds: Record<string, { data: WorldData; file: string; spawn: string }> = {
+    test: { data: testBlockWorld, file: 'test_block', spawn: 'marker_spawn_test_01' },
+    ausschnitt: { data: ausschnittWorld, file: 'ausschnitt_v1', spawn: 'marker_spawn_01' },
+  };
+  const chosen = worldName ? worlds[worldName] : undefined;
+  const world = chosen
+    ? await loadWorld(scene, chosen.data, `${import.meta.env.BASE_URL}assets/world/${chosen.file}.glb`)
     : undefined;
   if (world) {
     const groundUrl = `${import.meta.env.BASE_URL}assets/textures/ground/forrest_ground_01_`;
@@ -64,7 +71,7 @@ async function start(overlay: Overlay): Promise<void> {
   const levelMeshes = [...buildLevel(scene, level), ...(world?.meshes ?? [])];
   const probe = probing ? await (await import('./debug/stilprobe')).buildStyleProbe(scene, params.get('stilprobe') === 'mix' ? 'mix' : 'all') : undefined;
 
-  const spawn = world?.markers.get('marker_spawn_test_01') ?? Vector3.FromArray(levelData.spawn.position);
+  const spawn = (chosen && world?.markers.get(chosen.spawn)) || Vector3.FromArray(levelData.spawn.position);
   const motor = new CharacterMotor(scene, playerConfig, spawn, levelData.spawn.yaw);
   const playerView = await CharacterView.load(scene, playerConfig.height);
   const camera = new ThirdPersonCamera(scene, cameraConfig, levelData.spawn.yaw);

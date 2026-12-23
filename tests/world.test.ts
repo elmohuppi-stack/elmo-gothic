@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { testBlockWorld } from '../src/data';
+import { ausschnittWorld, testBlockWorld } from '../src/data';
 import { worldSchema } from '../src/data/worldSchema';
 
 describe('Weltdaten aus Blender', () => {
@@ -26,5 +26,20 @@ describe('Weltdaten aus Blender', () => {
   it('lehnen ungültige IDs ab', () => {
     const invalid = { markers: [{ id: 'Marker Eins', position: [0, 0, 0] }], collision: [] };
     expect(worldSchema.safeParse(invalid).success).toBe(false);
+  });
+});
+
+describe('Ausschnitt v1', () => {
+  it('hat einen Startmarker vor der Tür und die Türmarke', () => {
+    const ids = ausschnittWorld.markers.map((marker) => marker.id);
+    expect(ids).toContain('marker_spawn_01');
+    expect(ids).toContain('marker_haus_tuer_01');
+  });
+
+  it('hat Kollision für Haus, Bäume und Felsen', () => {
+    const ids = ausschnittWorld.collision.map((box) => box.id);
+    expect(ids.some((id) => id.startsWith('haus_wand'))).toBe(true);
+    expect(ids.filter((id) => id.startsWith('baum_')).length).toBeGreaterThan(0);
+    expect(ids.filter((id) => id.startsWith('fels_')).length).toBeGreaterThan(0);
   });
 });

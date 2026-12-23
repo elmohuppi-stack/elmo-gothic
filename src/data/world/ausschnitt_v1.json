@@ -1,0 +1,498 @@
+{
+  "markers": [
+    {
+      "id": "marker_haus_tuer_01",
+      "position": [
+        1.0,
+        0.0,
+        0.6
+      ]
+    },
+    {
+      "id": "marker_spawn_01",
+      "position": [
+        1.0,
+        0.0,
+        34.0
+      ]
+    },
+    {
+      "id": "marker_weg_mitte_01",
+      "position": [
+        1.0,
+        0.0,
+        17.0
+      ]
+    }
+  ],
+  "collision": [
+    {
+      "id": "baum_01_kollision",
+      "position": [
+        10.353,
+        1.5,
+        -14.41
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_02_kollision",
+      "position": [
+        23.87,
+        1.5,
+        -11.682
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_03_kollision",
+      "position": [
+        -15.596,
+        1.5,
+        -17.537
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_04_kollision",
+      "position": [
+        -10.554,
+        1.5,
+        0.493
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_05_kollision",
+      "position": [
+        -9.155,
+        1.5,
+        -4.054
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_06_kollision",
+      "position": [
+        9.165,
+        1.5,
+        -5.874
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_07_kollision",
+      "position": [
+        9.501,
+        1.5,
+        18.122
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_08_kollision",
+      "position": [
+        2.066,
+        1.5,
+        -12.169
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_09_kollision",
+      "position": [
+        24.553,
+        1.5,
+        8.37
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_10_kollision",
+      "position": [
+        -19.581,
+        1.5,
+        -14.86
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_11_kollision",
+      "position": [
+        33.855,
+        1.5,
+        -10.202
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_12_kollision",
+      "position": [
+        -7.926,
+        1.5,
+        -31.187
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_13_kollision",
+      "position": [
+        -12.095,
+        1.5,
+        6.809
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_14_kollision",
+      "position": [
+        -24.587,
+        1.5,
+        -12.027
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_15_kollision",
+      "position": [
+        -15.016,
+        1.5,
+        8.952
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_16_kollision",
+      "position": [
+        -6.533,
+        1.5,
+        -20.206
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_17_kollision",
+      "position": [
+        -9.592,
+        1.5,
+        28.898
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_18_kollision",
+      "position": [
+        16.405,
+        1.5,
+        16.377
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_19_kollision",
+      "position": [
+        26.146,
+        1.5,
+        -23.961
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_20_kollision",
+      "position": [
+        -4.944,
+        1.5,
+        8.76
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_21_kollision",
+      "position": [
+        -26.577,
+        1.5,
+        13.129
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_22_kollision",
+      "position": [
+        -12.726,
+        1.5,
+        -30.055
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_23_kollision",
+      "position": [
+        -23.032,
+        1.5,
+        15.52
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "baum_24_kollision",
+      "position": [
+        -23.73,
+        1.5,
+        -6.7
+      ],
+      "size": [
+        0.7,
+        3.0,
+        0.7
+      ]
+    },
+    {
+      "id": "boden_kollision",
+      "position": [
+        0.0,
+        -0.5,
+        0.0
+      ],
+      "size": [
+        80.0,
+        1.0,
+        80.0
+      ]
+    },
+    {
+      "id": "fels_01_kollision",
+      "position": [
+        -10.44,
+        0.45,
+        17.441
+      ],
+      "size": [
+        2.4,
+        0.9,
+        2.0
+      ]
+    },
+    {
+      "id": "fels_02_kollision",
+      "position": [
+        24.802,
+        0.45,
+        1.077
+      ],
+      "size": [
+        2.4,
+        0.9,
+        2.0
+      ]
+    },
+    {
+      "id": "fels_03_kollision",
+      "position": [
+        12.552,
+        0.45,
+        13.13
+      ],
+      "size": [
+        2.4,
+        0.9,
+        2.0
+      ]
+    },
+    {
+      "id": "fels_04_kollision",
+      "position": [
+        19.237,
+        0.45,
+        22.102
+      ],
+      "size": [
+        2.4,
+        0.9,
+        2.0
+      ]
+    },
+    {
+      "id": "fels_05_kollision",
+      "position": [
+        -13.131,
+        0.45,
+        -7.733
+      ],
+      "size": [
+        2.4,
+        0.9,
+        2.0
+      ]
+    },
+    {
+      "id": "fels_06_kollision",
+      "position": [
+        19.184,
+        0.45,
+        -26.729
+      ],
+      "size": [
+        2.4,
+        0.9,
+        2.0
+      ]
+    },
+    {
+      "id": "haus_wand_hinten_kollision",
+      "position": [
+        0.0,
+        1.56,
+        -6.2
+      ],
+      "size": [
+        8.0,
+        3.12,
+        0.4
+      ]
+    },
+    {
+      "id": "haus_wand_ost_kollision",
+      "position": [
+        4.2,
+        1.56,
+        -3.0
+      ],
+      "size": [
+        0.4,
+        3.12,
+        6.0
+      ]
+    },
+    {
+      "id": "haus_wand_vorn_links_kollision",
+      "position": [
+        -1.78,
+        1.56,
+        -0.2
+      ],
+      "size": [
+        4.44,
+        3.12,
+        0.4
+      ]
+    },
+    {
+      "id": "haus_wand_vorn_rechts_kollision",
+      "position": [
+        2.78,
+        1.56,
+        -0.2
+      ],
+      "size": [
+        2.44,
+        3.12,
+        0.4
+      ]
+    },
+    {
+      "id": "haus_wand_west_kollision",
+      "position": [
+        -4.2,
+        1.56,
+        -3.0
+      ],
+      "size": [
+        0.4,
+        3.12,
+        6.0
+      ]
+    }
+  ]
+}
