@@ -6,4 +6,3 @@ dist/
 *.local
 __pycache__/
 assets-src/download/
-/public/_stilprobe
