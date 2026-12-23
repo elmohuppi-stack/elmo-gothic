@@ -40,3 +40,15 @@ Bildrate in Chrome und Safari weiterhin ungemessen.
 - Der Download enthält auch die Testwelt (GLB und Bodentextur, zusammen ca. 0,8 MB). Sie wird nur mit `?welt=test` im Entwicklungsmodus geladen, liegt aber im Build in `public/`. Bei der Veröffentlichung ist das zu prüfen.
 - Die Testwelt (`?welt=test`) gibt es nur im Entwicklungsmodus. Ihre Werte sind deshalb nicht im Produktions-Build gemessen. Im Entwicklungsmodus zeigte sie 12–13 Draw Calls und ca. 31.400 Dreiecke.
 - Bildrate: nicht gemessen. Die Anzeige des Browser-Panes ist dafür nicht verlässlich (siehe Phase 1). Messung in Chrome und Safari, direkt nach dem Start und nach 15 Minuten, steht noch aus.
+
+## Phase 3, Ausschnitt mit Tal, 23.12.2026 (Messung nach Schritt 5, Entwicklungsmodus `?welt=ausschnitt`)
+
+| Größe | Wert | Ziel |
+|---|---|---|
+| Draw Calls (mit Schatten) | 55 | ≤ 300 |
+| Dreiecke (Hauptansicht) | ca. 440.000 | ≤ 1,5 Mio. |
+| Download ohne Welt, komprimiert (`dist/`, Produktions-Build) | ca. 7,8 MB | ≤ 30 MB |
+| Welt-GLB, unkomprimiert | 14,3 MB | nur Entwicklung, wird im Produktions-Build nicht geladen |
+
+- Die Welt-GLB enthält 18 Bilder (JPEG und PNG, je bis 1024 Pixel). Sie ist schon verkleinert, Kompression mit KTX2 ist deshalb nicht nötig. Würde die Welt später im Produktions-Build geladen, läge der Download bei grob 21 MB, also im Budget.
+- Bildrate: weiterhin nicht gemessen. Die Vorschau zeigte 9 bis 41 FPS und ist dafür nicht verlässlich. Messung in Chrome und Safari steht noch aus.
