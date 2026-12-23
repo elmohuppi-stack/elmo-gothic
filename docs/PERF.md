@@ -27,3 +27,16 @@ In der Tauri-Test-App (Debug-Build, 1650 × 1077, Startansicht) zeigte die Anzei
 | Download, komprimiert (inkl. Figur und Texturen) | ca. 7,0 MB |
 
 Bildrate in Chrome und Safari weiterhin ungemessen.
+
+## Phase 3, 23.12.2026 (Produktions-Build, graues Testgelände, Stand mit Himmelskuppel und Spieluhr)
+
+| Größe | Wert | Ziel |
+|---|---|---|
+| Draw Calls (mit Schatten) | 42 | ≤ 300 |
+| Dreiecke (Hauptansicht) | ca. 32.600 | ≤ 1,5 Mio. |
+| Download, komprimiert (alle Dateien in `dist/`) | ca. 8,0 MB | ≤ 30 MB |
+
+- Die Draw Calls sind gegenüber Phase 2 (38–41) auf 42 gestiegen. Vermutlich kommt die Himmelskuppel dazu. Das ist nicht einzeln geprüft.
+- Der Download enthält auch die Testwelt (GLB und Bodentextur, zusammen ca. 0,8 MB). Sie wird nur mit `?welt=test` im Entwicklungsmodus geladen, liegt aber im Build in `public/`. Bei der Veröffentlichung ist das zu prüfen.
+- Die Testwelt (`?welt=test`) gibt es nur im Entwicklungsmodus. Ihre Werte sind deshalb nicht im Produktions-Build gemessen. Im Entwicklungsmodus zeigte sie 12–13 Draw Calls und ca. 31.400 Dreiecke.
+- Bildrate: nicht gemessen. Die Anzeige des Browser-Panes ist dafür nicht verlässlich (siehe Phase 1). Messung in Chrome und Safari, direkt nach dem Start und nach 15 Minuten, steht noch aus.
