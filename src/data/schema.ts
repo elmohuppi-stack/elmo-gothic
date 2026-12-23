@@ -1,0 +1,64 @@
+import { z } from 'zod';
+
+const vec3 = z.tuple([z.number(), z.number(), z.number()]);
+const positive = z.number().positive();
+
+export const playerSchema = z.strictObject({
+  height: positive,
+  radius: positive,
+  walkSpeed: positive,
+  sprintSpeed: positive,
+  acceleration: positive,
+  airAcceleration: positive,
+  turnSpeed: positive,
+  jumpHeight: positive,
+  gravity: positive,
+  maxFallSpeed: positive,
+  maxSlopeDegrees: z.number().min(0).max(89),
+  maxStepHeight: z.number().min(0),
+  stepClimbSpeed: positive,
+});
+
+export const cameraSchema = z.strictObject({
+  fieldOfView: positive,
+  distance: positive,
+  targetHeight: positive,
+  startPitch: z.number(),
+  minPitch: z.number(),
+  maxPitch: z.number(),
+  sensitivity: positive,
+  collisionRadius: positive,
+  returnSpeed: positive,
+  heightFollowSpeed: positive,
+  hidePlayerBelow: z.number().min(0),
+});
+
+export const renderSchema = z.strictObject({
+  maxPixelRatio: positive,
+  shadowMapSize: z.int().positive(),
+  shadowExtent: positive,
+});
+
+const boxSchema = z.union([
+  z.strictObject({ id: z.string(), position: vec3, size: vec3, color: z.string() }),
+  z.strictObject({
+    id: z.string(),
+    ramp: z.strictObject({ start: vec3, angle: z.number().min(1).max(89), length: positive, width: positive }),
+    color: z.string(),
+  }),
+]);
+
+export const levelSchema = z.strictObject({
+  spawn: z.strictObject({ position: vec3, yaw: z.number() }),
+  killHeight: z.number(),
+  boxes: z.array(boxSchema),
+  dummies: z.array(
+    z.strictObject({ id: z.string(), position: vec3, radius: positive, height: positive, color: z.string() }),
+  ),
+});
+
+export type PlayerConfig = z.infer<typeof playerSchema>;
+export type CameraConfig = z.infer<typeof cameraSchema>;
+export type RenderConfig = z.infer<typeof renderSchema>;
+export type LevelData = z.infer<typeof levelSchema>;
+export type LevelBox = LevelData['boxes'][number];

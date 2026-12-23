@@ -1,0 +1,13 @@
+{
+  "fieldOfView": 1.05,
+  "distance": 4.5,
+  "targetHeight": 1.5,
+  "startPitch": 0.3,
+  "minPitch": -0.55,
+  "maxPitch": 1.2,
+  "sensitivity": 0.0022,
+  "collisionRadius": 0.22,
+  "returnSpeed": 6,
+  "heightFollowSpeed": 14,
+  "hidePlayerBelow": 0.9
+}

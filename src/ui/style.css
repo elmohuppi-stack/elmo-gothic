@@ -1,0 +1,8 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #15171a; font-family: system-ui, sans-serif; }
+#game { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+#overlay { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; background: rgb(0 0 0 / 55%); color: #e8e2d6; text-align: center; cursor: pointer; }
+#overlay[hidden] { display: none; }
+#overlay h1 { margin: 0; font-weight: 600; font-size: 2rem; }
+#overlay p { margin: 0; opacity: 0.8; }
+#debug { position: fixed; top: 8px; left: 8px; margin: 0; padding: 8px 10px; background: rgb(0 0 0 / 55%); color: #cfe3c0; font: 12px/1.45 ui-monospace, monospace; pointer-events: none; }
+#debug[hidden] { display: none; }

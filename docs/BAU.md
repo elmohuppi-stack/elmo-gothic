@@ -29,13 +29,13 @@ Pakete kommen erst dazu, wenn ihre Phase beginnt.
 | A1 | WebGL 2, kein WebGPU | Zuverlässig in allen Zielbrowsern | Wenn die Budgets trotz Optimierung nicht reichen |
 | A2 | Spiellogik kennt Babylon.js nicht | Testbar ohne Browser, Regeln bleiben übersichtlich | – |
 | A3 | Simulation im festen Takt von 60 Hz | Gleiches Verhalten bei 60 und 120 Hz | – |
-| A4 | Spielerbewegung mit `PhysicsCharacterController` | In Babylon.js enthalten, mit Einstellungen für Hangneigung und Stufenhöhe | Wenn Paket 1.4 zeigt, dass er am Testparcours scheitert |
+| A4 | Spielerbewegung mit `PhysicsCharacterController` | In Babylon.js enthalten. In Phase 1 am Testparcours bestätigt, mit den Ergänzungen aus Abschnitt 4 | Wenn gebaute Welten neue Hängenbleiber zeigen |
 | A5 | Nahkampftreffer über eigene Formabfragen im Trefferfenster | Zuverlässiger als Physik-Zusammenstöße | – |
 | A6 | Einfache Klassen und typisierte Ereignisse, kein ECS | Wenige Dutzend Figuren, geringere Komplexität | Bei gemessenem Bedarf |
 | A7 | Inhalte als JSON in `src/data/` | Texte getrennt vom Code, Änderungen sofort sichtbar. Weicht vom Vorschlag `public/data/` ab. | Wenn Daten zu groß für den Build werden |
 | A8 | Welt in Blender, Marker mit IDs | Höhlen und Überhänge gehen mit Höhenkarten nicht | Wenn der Arbeitsablauf in Phase 3 zu umständlich ist |
 | A9 | Spielstände in IndexedDB, Export als Datei | Browser können lokale Daten löschen | In der Desktop-App: Dateien |
-| A10 | Rechtshändiges Koordinatensystem | Entspricht glTF, vermeidet gespiegelte Wurzelknoten | Wenn Paket 1.4 Probleme mit der Physik zeigt |
+| A10 | Rechtshändiges Koordinatensystem | Entspricht glTF, vermeidet gespiegelte Wurzelknoten | In Phase 1 ohne Probleme. Beim ersten glTF-Import prüfen |
 
 ## 3. Projektstruktur
 
@@ -66,25 +66,31 @@ elmo-gothic/
 
 ## 4. Spieltakt
 
-Babylon.js kann die Physik in festen Teilschritten rechnen. Im Quelltext von 9.40.0 löst jeder Teilschritt `onBeforePhysicsObservable` aus. Daran lässt sich die Simulation hängen:
+Das Spiel steuert die Schritte selbst (`core/FixedStepLoop.ts`). Die Szene rechnet keine Physik von sich aus (`scene.physicsEnabled = false`), jeder Schritt ruft die Physik-Engine direkt auf. So ist der Restanteil für die Interpolation bekannt und dieselbe Simulation läuft auch in Tests ohne Browser.
 
 ```text
-physicsEngine.setSubTimeStep(1000 / 60)
-
-vor jedem Physikschritt (1/60 s):
+je festem Schritt (1/60 s):
     Eingabe übernehmen
-    Spieler → NPCs und Gegner → Kampf → Interaktion → Quests
-    Ereignisse zustellen
+    Spieler → (später NPCs, Kampf, Interaktion, Quests)
+    Physik-Schritt
 
-in jedem Bild:
-    Darstellung zwischen den letzten zwei Zuständen interpolieren
-    Animationen, Kamera, Oberfläche
+je Bild:
+    Position und Blickrichtung zwischen den letzten zwei Zuständen interpolieren
+    Kamera, Schattenbereich, Oberfläche
 ```
 
 Regeln:
 - Keine Spielregeln im Bildtakt.
 - Bei verstecktem Tab oder verlorener Maussperre pausiert die Simulation. Lange Pausen werden nicht nachgerechnet.
-- Der Restanteil für die Interpolation ist in Babylon.js nicht öffentlich. Paket 1.3 prüft, ob ein eigener Zähler genügt. Sonst steuert das Spiel die Schritte selbst.
+
+### Character Controller: zwei Ergänzungen
+
+`engine/CharacterMotor.ts` gleicht zwei Schwächen des `PhysicsCharacterController` aus (Babylon 9.40.0):
+
+1. **Stufen.** Das eingebaute Stufensteigen greift bei runder Kapsel und 20-cm-Stufen nicht, weil die Kante als zu steiler Hang zählt. Ein Strahl knapp vor den Füßen erkennt flache Stufen bis `maxStepHeight` und hebt die Figur sanft an.
+2. **Schweben.** Nach Sprüngen bleibt die Figur sonst 10 cm über dem Boden stehen. Auf ebenem Boden wird die Lücke geschlossen.
+
+Beides ist durch `tests/character.test.ts` abgesichert.
 
 ## 5. Konventionen
 

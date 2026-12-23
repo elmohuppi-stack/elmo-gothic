@@ -2,7 +2,7 @@
 
 Ein eigenständiges 3D-Action-Rollenspiel im Browser, inspiriert von der Atmosphäre klassischer PC-Rollenspiele wie Gothic 1. Du wirst auf einer Insel ausgesetzt, die es offiziell nicht gibt, beginnst als Niemand in einem rauen Waldtal, findest dich ohne Questmarker zurecht und verdienst dir jede Stärke.
 
-> **Status (23.12.2026):** Planung steht, noch kein Code. Nächster Schritt ist Phase 1, der technische Grundprototyp.
+> **Status (23.12.2026):** Phase 1 (technischer Grundprototyp) ist gebaut: Eine Platzhalterfigur läuft, sprintet und springt durch einen grauen Testparcours. Offen sind die Prüfung in Chrome und Safari mit echter Maussteuerung und der Tauri-Test.
 
 *Elmo-Gothic ist ein interner Arbeitstitel und wird vor einer Veröffentlichung ersetzt.*
 
@@ -29,7 +29,7 @@ Ein eigenständiges 3D-Action-Rollenspiel im Browser, inspiriert von der Atmosph
 
 | # | Phase | Gate |
 |---|---|---|
-| 1 | Technischer Grundprototyp **← als Nächstes** | |
+| 1 | Technischer Grundprototyp (in Abnahme) | |
 | 2 | Figur und Spielgefühl | A |
 | 3 | Look des Tals | B |
 | 4 | Kampf | |
@@ -46,9 +46,46 @@ Im Waldtal starten, das Lager finden, einen Bewohner ansprechen, eine Aufgabe an
 
 ## Entwicklung
 
-Das Projekt ist noch nicht angelegt. Die Befehle für Start, Test und Build kommen mit Phase 1 hierher.
-
 Voraussetzungen: Node.js ab 22.12, aktuelles Chrome oder Safari, Blender ab Phase 3.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Dann http://localhost:5173 öffnen und in die Szene klicken.
+
+```bash
+npm test
+```
+
+```bash
+npm run lint
+```
+
+```bash
+npm run build
+```
+
+### Steuerung
+
+| Taste | Funktion |
+|---|---|
+| W A S D oder Pfeiltasten | Laufen |
+| Umschalt | Sprinten |
+| Leertaste | Springen |
+| Maus | Kamera |
+| Esc | Pause |
+| F3 oder ^ (Taste links oben) | Debug-Anzeige |
+
+Die Adresse mit `?res=1` senkt die Renderauflösung. Im Entwicklungsmodus startet `?nolock` ohne Maussperre.
+
+### Testparcours
+
+Vom Start aus: links drei Rampen (20°, 40°, 65°, die steile ist nicht begehbar), rechts Stufen und der Testgegner, geradeaus Wand, Engstelle und zwei Blöcke.
 
 ## Rechtliches
 
