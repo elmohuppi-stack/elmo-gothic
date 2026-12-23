@@ -6,7 +6,7 @@ import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
 import type { Scene } from '@babylonjs/core/scene';
 
 // Muss innerhalb der Ferngrenze der Kamera (maxZ 200) liegen, sonst wird die Kuppel abgeschnitten.
-const RADIUS = 120;
+const RADIUS = 190;
 
 const VERTEX_SHADER = `
 precision highp float;

@@ -1,6 +1,6 @@
 [
-  {"id": "morgen", "sunDirection": [-0.9, -0.35, -0.2], "sunColor": "#ffd2a1", "sunIntensity": 0.9, "ambientIntensity": 0.45, "groundColor": "#38332c", "fogColor": "#9aa3a6", "skyColor": "#7d93a6", "fogStart": 8, "fogEnd": 55},
-  {"id": "tag", "sunDirection": [-0.45, -1, -0.3], "sunColor": "#fff4e2", "sunIntensity": 0.9, "ambientIntensity": 0.55, "groundColor": "#40382e", "fogColor": "#8c99a3", "skyColor": "#5f86ad", "fogStart": 20, "fogEnd": 90},
-  {"id": "abend", "sunDirection": [0.9, -0.3, -0.35], "sunColor": "#ff9a55", "sunIntensity": 1.1, "ambientIntensity": 0.35, "groundColor": "#2f2624", "fogColor": "#6f5d5c", "skyColor": "#3f4a6e", "fogStart": 12, "fogEnd": 65},
-  {"id": "nacht", "sunDirection": [0.3, -0.8, 0.5], "sunColor": "#7f9bd1", "sunIntensity": 0.35, "ambientIntensity": 0.22, "groundColor": "#111419", "fogColor": "#141a24", "skyColor": "#070b14", "fogStart": 6, "fogEnd": 45}
+  {"id": "morgen", "sunDirection": [-0.9, -0.35, -0.2], "sunColor": "#ffd2a1", "sunIntensity": 1.6, "ambientIntensity": 0.7, "groundColor": "#38332c", "fogColor": "#9aa3a6", "skyColor": "#7d93a6", "fogStart": 14, "fogEnd": 110},
+  {"id": "tag", "sunDirection": [-0.6, -0.65, -0.35], "sunColor": "#fff4e2", "sunIntensity": 2.1, "ambientIntensity": 0.95, "groundColor": "#5a5142", "fogColor": "#a9bac6", "skyColor": "#5f86ad", "fogStart": 35, "fogEnd": 175},
+  {"id": "abend", "sunDirection": [0.9, -0.3, -0.35], "sunColor": "#ff9a55", "sunIntensity": 1.6, "ambientIntensity": 0.55, "groundColor": "#2f2624", "fogColor": "#6f5d5c", "skyColor": "#3f4a6e", "fogStart": 20, "fogEnd": 140},
+  {"id": "nacht", "sunDirection": [0.3, -0.8, 0.5], "sunColor": "#7f9bd1", "sunIntensity": 0.35, "ambientIntensity": 0.22, "groundColor": "#111419", "fogColor": "#141a24", "skyColor": "#070b14", "fogStart": 10, "fogEnd": 80}
 ]

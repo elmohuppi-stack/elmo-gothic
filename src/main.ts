@@ -71,14 +71,18 @@ async function start(overlay: Overlay): Promise<void> {
   const levelMeshes = [...buildLevel(scene, level), ...(world?.meshes ?? [])];
   const probe = probing ? await (await import('./debug/stilprobe')).buildStyleProbe(scene, params.get('stilprobe') === 'mix' ? 'mix' : 'all') : undefined;
 
-  const spawn = (chosen && world?.markers.get(chosen.spawn)) || Vector3.FromArray(levelData.spawn.position);
-  const motor = new CharacterMotor(scene, playerConfig, spawn, levelData.spawn.yaw);
+  const spawn = ((chosen && world?.markers.get(chosen.spawn)) || Vector3.FromArray(levelData.spawn.position)).clone();
+  // Nur beim Entwickeln: ?ort=x,y,z setzt die Figur um, ?blick=Grad dreht sie (0 = Norden, positiv = links).
+  const place = import.meta.env.DEV ? params.get('ort')?.split(',').map(Number) : undefined;
+  if (place?.length === 3 && place.every(Number.isFinite)) spawn.copyFromFloats(place[0] ?? 0, place[1] ?? 0, place[2] ?? 0);
+  const yaw = import.meta.env.DEV && params.has('blick') ? (Number(params.get('blick')) * Math.PI) / 180 : levelData.spawn.yaw;
+  const motor = new CharacterMotor(scene, playerConfig, spawn, yaw);
   const playerView = await CharacterView.load(scene, playerConfig.height);
-  const camera = new ThirdPersonCamera(scene, cameraConfig, levelData.spawn.yaw);
+  const camera = new ThirdPersonCamera(scene, cameraConfig, yaw);
   const lighting = createLighting(
     scene,
     renderConfig,
-    [...levelMeshes.slice(1), ...playerView.meshes, ...(probe?.casters ?? [])],
+    [...(world ? world.casters : levelMeshes.slice(1)), ...playerView.meshes, ...(probe?.casters ?? [])],
     [...levelMeshes, ...(probe?.receivers ?? [])],
   );
   // Die Spieluhr wählt die Stimmung nach Uhrzeit. ?mood= fixiert sie (nur Entwicklung).

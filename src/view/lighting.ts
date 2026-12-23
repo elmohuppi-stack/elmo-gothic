@@ -5,6 +5,7 @@ import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
 import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
 import '@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
+import { InstancedMesh } from '@babylonjs/core/Meshes/instancedMesh';
 import { Scene } from '@babylonjs/core/scene';
 import type { Mood, RenderConfig } from '../data';
 import { createSkyDome } from './skyDome';
@@ -30,7 +31,8 @@ export function createLighting(scene: Scene, config: RenderConfig, casters: Abst
   shadows.bias = 0.002;
   shadows.normalBias = 0.02;
   for (const mesh of casters) shadows.addShadowCaster(mesh);
-  for (const mesh of receivers) mesh.receiveShadows = true;
+  // Instanzen übernehmen die Einstellung ihres Quellmeshes.
+  for (const mesh of receivers) if (!(mesh instanceof InstancedMesh)) mesh.receiveShadows = true;
 
   return {
     apply(mood: Mood) {

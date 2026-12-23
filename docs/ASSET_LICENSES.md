@@ -13,8 +13,11 @@ Jedes Fremd-Asset steht hier, bevor es ins Projekt kommt.
 |---|---|---|---|---|---|
 | `forrest_ground_01_diff_512.jpg`, `forrest_ground_01_nor_512.jpg` | https://polyhaven.com/a/forrest_ground_01 | CC0 1.0 | Poly Haven | 23.12.2026, aus `assets-src/download/` | Farbtextur und OpenGL-Normalkarte, auf 512 px verkleinert, JPEG-Qualität 80 (142 KB und 172 KB statt 830 KB und 1,4 MB). Rauheitskarte nicht übernommen, der Boden hat keinen Glanz (Glanzfarbe schwarz). Gekachelt auf 4 m. |
 
-| `ausschnitt_v1.glb` (Teile daraus) | Medieval Village MegaKit [Standard]: `Wall_Plaster_Straight`, `Wall_UnevenBrick_Door_Round`, `Window_Wide_Round1` (https://quaternius.itch.io/medieval-village-megakit) | CC0 1.0 | Quaternius | 23.12.2026, aus `assets-src/download/` | Die Teile werden von `tools/blender/make_ausschnitt.py` gesetzt. Texturen auf 1024 px verkleinert. |
-| `ausschnitt_v1.glb` (Teile daraus) | Poly Haven: `fir_sapling`, `rock_moss_set_01` (1k), siehe oben | CC0 1.0 | Poly Haven | 23.12.2026, aus `assets-src/download/` | Vereinfacht (Tannen auf 2 %, Felsen auf 1 % der Dreiecke), Texturen auf 1024 px verkleinert. |
+| Teile in `public/assets/world/ausschnitt_v1.glb` | Quelle | Lizenz | Autor | Übernommen | Änderungen |
+|---|---|---|---|---|---|
+| Wände, Ecken, Dach, Giebel, Schornstein, Tür, Fenster, Wagen, Kisten, Zaun | [Medieval Village MegaKit, Standard](https://quaternius.itch.io/medieval-village-megakit) | CC0 1.0 | Quaternius | 23.12.2026, aus `assets-src/download/` | Von `make_ausschnitt.py` gesetzt. Texturen höchstens 1024 px, ohne Transparenz als JPEG. |
+| `Pine_1` bis `Pine_5`, `DeadTree_1` und `_2`, `Bush_Common`, Gräser, `Fern_1`, Kiesel | [Stylized Nature MegaKit, Standard](https://quaternius.itch.io/stylized-nature-megakit) | CC0 1.0 | Quaternius | 23.12.2026, aus `assets-src/download/` | Texturen höchstens 512 px. Die Büsche nutzen die grüne Laubtextur der Laubbäume. |
+| Felsen | Poly Haven: `rock_moss_set_01` (1k), siehe unten | CC0 1.0 | Poly Haven | 23.12.2026, aus `assets-src/download/` | Auf etwa 1 % der Dreiecke vereinfacht. |
 
 Umgebungsgeräusche (Wind) entstehen im Browser aus Rauschen (`src/engine/ambience.ts`). Es gibt keine Audiodatei und daher keinen Lizenzbedarf.
 

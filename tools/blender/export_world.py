@@ -5,7 +5,7 @@ Aufruf (Blender 5.x, ohne Oberfläche):
 
 Ergebnis:
 - public/assets/world/<name>.glb  nur die Sammlung „Sicht“
-- src/data/world/<name>.json      Marker und Kollisionsquader, Spielkoordinaten
+- src/data/world/<name>.json      Marker, Kollisionsquader und Name des Geländemeshes, Spielkoordinaten
 
 Koordinaten: Das Spiel nutzt Y nach oben, Z nach hinten (Babylon.js, rechtshändig).
 Blender-Punkt (x, y, z) wird zu (x, z, -y). Ein Quader gibt seine Größe in
@@ -78,6 +78,7 @@ def export_visible():
         export_format="GLB",
         use_selection=True,
         export_yup=True,
+        export_vertex_color="ACTIVE",
     )
 
 
@@ -89,10 +90,15 @@ def main():
     markers = export_markers()
     collision = export_collision()
     export_visible()
+    data = {"markers": markers, "collision": collision}
+    # Objekte mit der Eigenschaft „gelaende“ bekommen im Spiel eine Kollision aus ihrem Mesh.
+    terrain = [o.name for o in collection_objects("Sicht") if o.get("gelaende")]
+    if terrain:
+        data["terrain"] = terrain[0]
 
     os.makedirs(os.path.dirname(JSON_OUT), exist_ok=True)
     with open(JSON_OUT, "w", encoding="utf-8") as handle:
-        json.dump({"markers": markers, "collision": collision}, handle, ensure_ascii=False, indent=2)
+        json.dump(data, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     print("EXPORTIERT", GLB_OUT, JSON_OUT, len(markers), "Marker", len(collision), "Quader")
 

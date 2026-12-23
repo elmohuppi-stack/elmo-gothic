@@ -1,9 +1,10 @@
-import { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
+import { LoadAssetContainerAsync, type LoadAssetContainerOptions } from '@babylonjs/core/Loading/sceneLoader';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
+import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import { PhysicsAggregate } from '@babylonjs/core/Physics/v2/physicsAggregate';
 import { PhysicsShapeType } from '@babylonjs/core/Physics/v2/IPhysicsEnginePlugin';
@@ -11,20 +12,34 @@ import type { Scene } from '@babylonjs/core/scene';
 import '@babylonjs/loaders/glTF/2.0';
 import type { WorldData } from '../data';
 import { COLLISION } from './collision';
+import { mergeIntoThinInstances } from './vegetation';
+
+/** Kleinbewuchs, der ohne Einzelprüfung als Thin Instances gezeichnet wird. */
+const THIN_PREFIXES = ['gras_', 'stein_'];
+/** Diese Meshes werfen keine Schatten: Boden, Wasser, Kleinbewuchs und ferner Wald. */
+const NO_SHADOW = /^(boden|bach|gras_|stein_|baum_mittel|baum_fern)/;
 
 export interface LoadedWorld {
   /** Sichtbare Meshes aus der GLB-Datei. */
   meshes: AbstractMesh[];
+  /** Davon die Meshes, die Schatten werfen sollen. */
+  casters: AbstractMesh[];
   /** Marker nach ID, in Spielkoordinaten. */
   markers: Map<string, Vector3>;
 }
 
 /**
- * Lädt eine exportierte Welt: sichtbare Meshes aus der GLB-Datei, Kollision aus den Quadern.
- * Die Quader werden nicht gezeichnet, sie sind nur für die Physik da.
+ * Lädt eine exportierte Welt: sichtbare Meshes aus der GLB-Datei, Kollision aus den Quadern und
+ * beim Gelände aus dem Mesh selbst. Die Quader werden nicht gezeichnet, sie sind nur für die Physik da.
+ * `source` ist eine URL oder der Inhalt der Datei (Tests).
  */
-export async function loadWorld(scene: Scene, world: WorldData, glbUrl: string): Promise<LoadedWorld> {
-  const container = await LoadAssetContainerAsync(glbUrl, scene);
+export async function loadWorld(
+  scene: Scene,
+  world: WorldData,
+  source: string | Uint8Array,
+  options: LoadAssetContainerOptions = {},
+): Promise<LoadedWorld> {
+  const container = await LoadAssetContainerAsync(source, scene, options);
   container.addAllToScene();
 
   for (const box of world.collision) {
@@ -35,9 +50,22 @@ export async function loadWorld(scene: Scene, world: WorldData, glbUrl: string):
     const aggregate = new PhysicsAggregate(mesh, PhysicsShapeType.BOX, { mass: 0 }, scene);
     aggregate.shape.filterMembershipMask = COLLISION.world;
   }
+  if (world.terrain) addTerrainCollision(scene, container.meshes, world.terrain);
 
+  const meshes = mergeIntoThinInstances(container.meshes, THIN_PREFIXES);
+  // Nichts in der Welt bewegt sich.
+  for (const mesh of meshes) mesh.freezeWorldMatrix();
+  const casters = meshes.filter((mesh) => mesh.getTotalVertices() > 0 && !NO_SHADOW.test(mesh.name));
   const markers = new Map(world.markers.map((marker) => [marker.id, Vector3.FromArray(marker.position)]));
-  return { meshes: container.meshes, markers };
+  return { meshes, casters, markers };
+}
+
+function addTerrainCollision(scene: Scene, meshes: AbstractMesh[], name: string): void {
+  const terrain = meshes.find((mesh) => mesh.name === name);
+  if (!(terrain instanceof Mesh)) throw new Error(`Welt ohne Geländemesh „${name}“`);
+  terrain.computeWorldMatrix(true);
+  const aggregate = new PhysicsAggregate(terrain, PhysicsShapeType.MESH, { mass: 0 }, scene);
+  aggregate.shape.filterMembershipMask = COLLISION.world;
 }
 
 export interface GroundTextures {
@@ -54,7 +82,8 @@ export interface GroundTextures {
 export function applyGroundTexture(scene: Scene, world: LoadedWorld, urls: GroundTextures, metersPerTile: number): void {
   const ground = world.meshes.find((mesh) => mesh.name === 'boden_sicht');
   if (!ground) throw new Error('Welt ohne Boden „boden_sicht“');
-  const tiles = (ground.getBoundingInfo().boundingBox.extendSize.x * 2) / metersPerTile;
+  // Weltmaß: der Knoten aus der GLB-Datei kann skaliert sein.
+  const tiles = (ground.getBoundingInfo().boundingBox.extendSizeWorld.x * 2) / metersPerTile;
   const color = new Texture(urls.color, scene);
   const normal = new Texture(urls.normal, scene);
   for (const texture of [color, normal]) {

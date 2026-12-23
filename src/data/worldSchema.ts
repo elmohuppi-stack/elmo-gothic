@@ -5,11 +5,13 @@ const positive = z.number().positive();
 const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'Nur Kleinbuchstaben, Ziffern und Unterstrich');
 
 /**
- * Ausgabe von tools/blender/export_world.py: Marker und Kollisionsquader.
+ * Ausgabe von tools/blender/export_world.py: Marker, Kollisionsquader und Geländemesh.
  * Die sichtbaren Meshes stehen in der GLB-Datei daneben.
  */
 export const worldSchema = z
   .strictObject({
+    /** Name des Meshes, dessen Form als Kollision dient (Gelände). */
+    terrain: id.optional(),
     markers: z.array(z.strictObject({ id, position: vec3 })),
     collision: z.array(z.strictObject({ id, position: vec3, size: z.tuple([positive, positive, positive]) })),
   })

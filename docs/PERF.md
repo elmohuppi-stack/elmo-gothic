@@ -52,3 +52,14 @@ Bildrate in Chrome und Safari weiterhin ungemessen.
 
 - Die Welt-GLB enthält 18 Bilder (JPEG und PNG, je bis 1024 Pixel). Sie ist schon verkleinert, Kompression mit KTX2 ist deshalb nicht nötig. Würde die Welt später im Produktions-Build geladen, läge der Download bei grob 21 MB, also im Budget.
 - Bildrate: weiterhin nicht gemessen. Die Vorschau zeigte 9 bis 41 FPS und ist dafür nicht verlässlich. Messung in Chrome und Safari steht noch aus.
+
+## Phase 3, überarbeiteter Ausschnitt (Entwicklungsmodus `?welt=ausschnitt`, Vorschau der Claude-App, 1536 × 1152)
+
+| Größe | Wert | Ziel |
+|---|---|---|
+| Draw Calls (mit Schatten) | 51 bis 88 je nach Blick | ≤ 300 |
+| Dreiecke (Hauptansicht) | ca. 0,95 bis 1,38 Mio. | ≤ 1,5 Mio. einschließlich Schatten |
+| Welt-GLB | 7,7 MB (vorher 14,3 MB) | im Produktions-Build nicht geladen |
+
+- Die Anzeige zählt den Schattendurchlauf nicht mit. Beim Blick nach Norden vom Start (1,38 Mio.) liegt die Summe mit Schatten vermutlich über 1,5 Mio. Das ist nicht gemessen.
+- Bildrate: in der Vorschau nicht verlässlich (15 bis 60 FPS). In Chrome mit dem neuen Stand neu messen. Die 60 FPS aus der ersten Sichtung stammen von der alten, leeren Fassung.
