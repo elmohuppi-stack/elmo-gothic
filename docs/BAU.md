@@ -111,7 +111,7 @@ Beides ist durch `tests/character.test.ts` abgesichert.
 
 ### Steuerung (Startbelegung)
 
-Der Code kennt nur Aktionen, Tasten werden über `event.code` zugeordnet. So stimmen die Positionen auch auf anderen Tastaturen.
+Der Code kennt nur Aktionen, Tasten werden über `event.code` zugeordnet. So stimmen die Positionen auch auf anderen Tastaturen. Die Übersicht im Spiel steht in `data/controls.json` und zeigt nur, was schon gebaut ist. Menü und Tastenhilfe liegen in `ui/`.
 
 | Aktion | Tastatur und Maus | Hinweis |
 |---|---|---|
@@ -126,6 +126,7 @@ Der Code kennt nur Aktionen, Tasten werden über `event.code` zugeordnet. So sti
 | Interagieren | E | |
 | Inventar, Tagebuch | I, J | |
 | Menü | Esc | Esc löst zuerst die Maussperre. Das Menü reagiert deshalb auf `pointerlockchange`. |
+| Tastenhilfe | H | Im Spiel als Liste oben rechts, im Menü als Ansicht „Steuerung“ |
 
 ## 6. Datenformate (Entwurf)
 

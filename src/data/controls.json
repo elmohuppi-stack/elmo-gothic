@@ -1,0 +1,34 @@
+[
+  {
+    "title": "Laufen",
+    "entries": [
+      { "keys": "W / S", "action": "vor / zurück" },
+      { "keys": "A / D", "action": "nach links / rechts" },
+      { "keys": "Pfeiltasten", "action": "wie W A S D" },
+      { "keys": "Umschalt", "action": "sprinten" },
+      { "keys": "Alt", "action": "gehen" },
+      { "keys": "Leertaste", "action": "springen" },
+      { "keys": "Maus", "action": "Kamera drehen" }
+    ]
+  },
+  {
+    "title": "Ansicht und Hilfe",
+    "entries": [
+      { "keys": "Esc", "action": "Pause und Menü" },
+      { "keys": "H", "action": "Tastenhilfe ein / aus" },
+      { "keys": "N", "action": "nächste Stimmung" },
+      { "keys": "F3 / ^", "action": "Messwerte ein / aus" },
+      { "keys": "T", "action": "Werteregler ein / aus" }
+    ]
+  },
+  {
+    "title": "Gamepad",
+    "entries": [
+      { "keys": "Linker Stick", "action": "laufen" },
+      { "keys": "Rechter Stick", "action": "Kamera drehen" },
+      { "keys": "RT oder Stick drücken", "action": "sprinten" },
+      { "keys": "A", "action": "springen" },
+      { "keys": "Start", "action": "Pause" }
+    ]
+  }
+]

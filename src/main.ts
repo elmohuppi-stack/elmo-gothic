@@ -3,7 +3,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { ambienceConfig, animationConfig, ausschnittWorld, cameraConfig, clockConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
+import { ambienceConfig, animationConfig, ausschnittWorld, cameraConfig, clockConfig, controlGroups, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
 import type { WorldData } from './data';
 import { GameClock, entryAt, parseClockTime } from './core/GameClock';
 import { DebugOverlay } from './debug/DebugOverlay';
@@ -16,6 +16,7 @@ import { enablePhysics, loadHavok, stepPhysics } from './engine/physics';
 import { createAnimationState, updateAnimation } from './game/animation';
 import { follow } from './game/math';
 import { InputManager } from './input/InputManager';
+import { HelpPanel } from './ui/helpPanel';
 import { Overlay } from './ui/overlay';
 import './ui/style.css';
 import { createLighting } from './view/lighting';
@@ -181,7 +182,8 @@ async function start(overlay: Overlay): Promise<void> {
     input.clear();
     playerView.setPaused(true);
     ambience.hush();
-    overlay.show('Pause', 'Klicken zum Fortsetzen · T zeigt die Werteregler');
+    help.setAvailable(false);
+    overlay.showMenu('Pause', 'Weiterspielen');
   };
   const resume = () => {
     playing = true;
@@ -189,19 +191,28 @@ async function start(overlay: Overlay): Promise<void> {
     loop.reset();
     input.clear();
     overlay.hide();
+    help.setAvailable(true);
     playerView.setPaused(false);
     canvas.focus();
   };
 
-  overlay.onClick(() => {
+  const help = new HelpPanel(element('help'), controlGroups);
+  input.onToggleHelp = () => (playing ? help.toggle() : overlay.toggleControls());
+  overlay.onPlay(() => {
     // Erst die Klick-Geste erlaubt Audio, deshalb hier und nicht beim Fortsetzen.
     ambience.start();
     if (noLock) return resume();
     // Neuere Browser liefern ein Promise, ältere nichts.
     const request = canvas.requestPointerLock() as Promise<void> | undefined;
-    request?.catch(() => overlay.show('Maus nicht gesperrt', 'Kurz warten und noch einmal klicken.'));
+    request?.catch(() => overlay.showMenu('Maus nicht gesperrt', 'Weiterspielen', 'Kurz warten und noch einmal klicken.'));
   });
   document.addEventListener('pointerlockchange', () => (document.pointerLockElement === canvas ? resume() : pause()));
+  // Mit Maussperre behält der Browser Esc für sich. Ohne Sperre (Gamepad, ?nolock) kommt die Taste an.
+  window.addEventListener('keydown', (event) => {
+    if (event.code !== 'Escape' || event.repeat) return;
+    if (playing) pause();
+    else overlay.back();
+  });
   document.addEventListener('visibilitychange', () => document.hidden && pause());
 
   input.onPadPause = () => {
@@ -270,18 +281,14 @@ async function start(overlay: Overlay): Promise<void> {
     ]);
   });
 
-  overlay.show(
-    'Elmo-Gothic',
-    'Klicken zum Spielen',
-    'WASD laufen · Umschalt sprinten · Alt gehen · Leertaste springen · Maus Kamera · Esc Pause',
-  );
+  overlay.showMenu('Elmo-Gothic', 'Spielen');
   if (import.meta.env.DEV) {
     const game = { motor, camera, scene, engine, view: playerView, animation: () => animation };
     Object.assign(window, { game });
   }
 }
 
-const overlay = new Overlay(element('overlay'));
+const overlay = new Overlay(element('overlay'), controlGroups);
 overlay.show('Elmo-Gothic', 'Lädt …');
 start(overlay).catch((error: unknown) => {
   console.error(error);

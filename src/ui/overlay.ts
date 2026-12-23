@@ -1,27 +1,89 @@
+import type { ControlGroups } from '../data/schema';
+import { renderControls } from './controls';
+
+interface Menu {
+  title: string;
+  playLabel: string;
+  note: string | undefined;
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = ''): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+
+function button(text: string, onClick: () => void): HTMLButtonElement {
+  const node = element('button', text);
+  node.type = 'button';
+  node.addEventListener('click', onClick);
+  return node;
+}
+
+/** Startbild, Pausenmenü und Meldungen über dem Spielbild. */
 export class Overlay {
   private readonly root: HTMLElement;
+  private readonly groups: ControlGroups;
+  private menu: Menu | undefined;
+  private controlsOpen = false;
+  private play: () => void = () => undefined;
 
-  constructor(root: HTMLElement) {
+  constructor(root: HTMLElement, groups: ControlGroups) {
     this.root = root;
-  }
-
-  onClick(handler: () => void): void {
-    this.root.addEventListener('click', handler);
-  }
-
-  show(title: string, ...lines: string[]): void {
-    const heading = document.createElement('h1');
-    heading.textContent = title;
-    const paragraphs = lines.map((line) => {
-      const p = document.createElement('p');
-      p.textContent = line;
-      return p;
+    this.groups = groups;
+    // Ein Klick neben die Karte spielt weiter.
+    root.addEventListener('click', (event) => {
+      if (event.target === root && this.menu) this.play();
     });
-    this.root.replaceChildren(heading, ...paragraphs);
+  }
+
+  onPlay(handler: () => void): void {
+    this.play = handler;
+  }
+
+  /** Meldung ohne Bedienung: Laden und Fehler. */
+  show(title: string, ...lines: string[]): void {
+    this.menu = undefined;
+    this.root.replaceChildren(element('h1', title), ...lines.map((line) => element('p', line)));
     this.root.hidden = false;
+  }
+
+  showMenu(title: string, playLabel: string, note?: string): void {
+    this.menu = { title, playLabel, note };
+    this.controlsOpen = false;
+    this.render();
+  }
+
+  toggleControls(): void {
+    if (!this.menu || this.root.hidden) return;
+    this.controlsOpen = !this.controlsOpen;
+    this.render();
+  }
+
+  /** Esc im Menü: von der Steuerung zurück. */
+  back(): void {
+    if (this.controlsOpen) this.toggleControls();
   }
 
   hide(): void {
     this.root.hidden = true;
+  }
+
+  private render(): void {
+    if (!this.menu) return;
+    const { title, playLabel, note } = this.menu;
+    const card = element('div');
+    card.className = 'card';
+    card.append(element('h1', title));
+    if (note) card.append(element('p', note));
+    if (this.controlsOpen) {
+      card.append(button('‹ Zurück', () => this.toggleControls()), renderControls(this.groups));
+    } else {
+      const playButton = button(playLabel, () => this.play());
+      playButton.className = 'primary';
+      card.append(playButton, button('Steuerung (H)', () => this.toggleControls()));
+    }
+    this.root.replaceChildren(card);
+    this.root.hidden = false;
   }
 }

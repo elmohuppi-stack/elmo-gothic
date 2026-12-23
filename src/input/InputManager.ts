@@ -12,6 +12,7 @@ const KEYS = {
   tuning: ['KeyT'],
   mood: ['KeyN'],
   debug: ['F3', 'Backquote'],
+  help: ['KeyH'],
 } as const;
 
 const GAME_KEYS = new Set<string>(Object.values(KEYS).flat());
@@ -26,6 +27,7 @@ export class InputManager {
   onToggleTuning: () => void = () => undefined;
   onNextMood: () => void = () => undefined;
   onPadPause: () => void = () => undefined;
+  onToggleHelp: () => void = () => undefined;
   private pad: PadActions | undefined;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -37,6 +39,7 @@ export class InputManager {
       if (this.matches(KEYS.jump, event.code)) this.jumpPressed = true;
       if (this.matches(KEYS.debug, event.code)) this.onToggleDebug();
       if (this.matches(KEYS.tuning, event.code)) this.onToggleTuning();
+      if (this.matches(KEYS.help, event.code)) this.onToggleHelp();
       if (this.matches(KEYS.mood, event.code) && !event.repeat) this.onNextMood();
     });
     window.addEventListener('keyup', (event) => this.held.delete(event.code));

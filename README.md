@@ -79,7 +79,8 @@ npm run build
 | Alt (Option) | Gehen |
 | Leertaste | Springen |
 | Maus | Kamera |
-| Esc | Pause |
+| Esc | Pause und Menü mit Steuerungsübersicht |
+| H | Tastenhilfe ein und aus |
 | T | Werteregler (zum Anklicken erst Esc drücken) |
 | N | Nächste Lichtstimmung: Morgen, Tag, Abend, Nacht |
 | F3 oder ^ (Taste links oben) | Debug-Anzeige |

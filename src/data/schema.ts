@@ -129,3 +129,13 @@ export type AmbienceConfig = z.infer<typeof ambienceSchema>;
 export type ClockConfig = z.infer<typeof clockSchema>;
 export type LevelData = z.infer<typeof levelSchema>;
 export type LevelBox = LevelData['boxes'][number];
+
+/** Tastenübersicht für Menü und Tastenhilfe. */
+export const controlsSchema = z.array(
+  z.strictObject({
+    title: z.string().min(1),
+    entries: z.array(z.strictObject({ keys: z.string().min(1), action: z.string().min(1) })).min(1),
+  }),
+);
+
+export type ControlGroups = z.infer<typeof controlsSchema>;

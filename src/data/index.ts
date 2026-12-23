@@ -1,3 +1,4 @@
+import controls from './controls.json';
 import ambience from './ambience.json';
 import animation from './animation.json';
 import camera from './camera.json';
@@ -8,7 +9,7 @@ import player from './player.json';
 import render from './render.json';
 import ausschnittV1 from './world/ausschnitt_v1.json';
 import testBlock from './world/test_block.json';
-import { ambienceSchema, animationSchema, cameraSchema, clockSchema, levelSchema, moodsSchema, playerSchema, renderSchema } from './schema';
+import { controlsSchema, ambienceSchema, animationSchema, cameraSchema, clockSchema, levelSchema, moodsSchema, playerSchema, renderSchema } from './schema';
 import { worldSchema } from './worldSchema';
 
 export const animationConfig = animationSchema.parse(animation);
@@ -24,3 +25,4 @@ export const ausschnittWorld = worldSchema.parse(ausschnittV1);
 
 export type { AmbienceConfig, CameraConfig, ClockConfig, LevelBox, LevelData, Mood, PlayerConfig, RenderConfig } from './schema';
 export type { WorldData } from './worldSchema';
+export const controlGroups = controlsSchema.parse(controls);
