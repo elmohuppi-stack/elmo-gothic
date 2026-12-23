@@ -7,6 +7,7 @@ import '@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import { Scene } from '@babylonjs/core/scene';
 import type { Mood, RenderConfig } from '../data';
+import { createSkyDome } from './skyDome';
 
 const SUN_DISTANCE = 30;
 
@@ -16,6 +17,7 @@ export function createLighting(scene: Scene, config: RenderConfig, casters: Abst
   scene.fogMode = Scene.FOGMODE_LINEAR;
 
   const sky = new HemisphericLight('sky', Vector3.Up(), scene);
+  const dome = createSkyDome(scene);
   const sun = new DirectionalLight('sun', sunDirection, scene);
   sun.autoUpdateExtends = false;
   sun.orthoLeft = sun.orthoBottom = -config.shadowExtent / 2;
@@ -39,9 +41,10 @@ export function createLighting(scene: Scene, config: RenderConfig, casters: Abst
       sun.intensity = mood.sunIntensity;
       sky.intensity = mood.ambientIntensity;
       sky.groundColor = Color3.FromHexString(mood.groundColor);
-      // Der Himmel hat vorerst die Nebelfarbe, so verschwindet die Ferne ohne Kante.
       scene.fogColor = Color3.FromHexString(mood.fogColor);
       scene.clearColor = Color4.FromColor3(scene.fogColor);
+      // Der Horizont hat die Nebelfarbe, so verschwindet die Ferne ohne Kante.
+      dome.setColors(scene.fogColor, Color3.FromHexString(mood.skyColor));
       scene.fogStart = mood.fogStart;
       scene.fogEnd = mood.fogEnd;
     },

@@ -224,6 +224,8 @@ Begonnen am 23.12.2026 auf Wunsch des Entwicklers, obwohl Gate A noch offen ist.
    - Im Spiel mit `?welt=test` (nur Entwicklung). Geprüft: Startmarker liegt bei (0, 0, 10), die Figur läuft an der Hauswand bei z = 0,4 an. Das deckt sich mit Sicht und Kollision.
    - Die Testszene enthält nur eigene Formen, daher kein Eintrag in `ASSET_LICENSES.md`.
 3. Bodenmaterial, Nebel, Himmel, Tageslicht aus der Spieluhr.
+   - Stand 23.12.2026: Himmel als Kuppel mit Farbverlauf (`view/skyDome.ts`). Oben die Himmelsfarbe der Stimmung (`skyColor` in `data/moods.json`), am Horizont die Nebelfarbe, damit keine Kante entsteht. Die Kuppel nutzt einen eigenen Shader ohne Licht, weil das Standardmaterial die Eckfarben ohne Licht nicht übernimmt.
+   - Offen: Bodenmaterial. Es hängt an E2 und an der Lizenzprüfung der Bodentextur aus Poly Haven. Tageslicht aus der Spieluhr folgt mit Schritt 4.
 4. Vegetation als Instanzen in Zellen, mit Detailstufen.
 5. Texturen und Modelle komprimieren, Budgets messen.
 

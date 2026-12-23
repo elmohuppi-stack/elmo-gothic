@@ -67,6 +67,7 @@ export const moodsSchema = z
         ambientIntensity: positive,
         groundColor: hexColor,
         fogColor: hexColor,
+        skyColor: hexColor,
         fogStart: z.number().min(0),
         fogEnd: positive,
       })
