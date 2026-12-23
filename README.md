@@ -2,7 +2,7 @@
 
 Ein eigenständiges 3D-Action-Rollenspiel im Browser, inspiriert von der Atmosphäre klassischer PC-Rollenspiele wie Gothic 1. Du wirst auf einer Insel ausgesetzt, die es offiziell nicht gibt, beginnst als Niemand in einem rauen Waldtal, findest dich ohne Questmarker zurecht und verdienst dir jede Stärke.
 
-> **Status (23.12.2026):** Phase 2 ist gebaut: eine animierte Figur läuft, geht, sprintet und springt durch den grauen Testparcours. Offen sind Gate A (drei Personen testen die Steuerung), ein Test mit echtem Gamepad sowie Safari und die Bildrate aus Phase 1.
+> **Status (23.12.2026):** Phase 3 ist mit Gate B abgeschlossen (Ausschnitt des Tals unter `?welt=ausschnitt`, nur im Entwicklungsmodus). Offen sind Gate A (drei Personen testen die Steuerung), ein Test mit echtem Gamepad sowie Safari und die Bildrate aus Phase 1.
 
 *Elmo-Gothic ist ein interner Arbeitstitel und wird vor einer Veröffentlichung ersetzt.*
 
@@ -31,7 +31,7 @@ Ein eigenständiges 3D-Action-Rollenspiel im Browser, inspiriert von der Atmosph
 |---|---|---|
 | 1 | Technischer Grundprototyp ✅ | |
 | 2 | Figur und Spielgefühl (gebaut, Gate A offen) | A |
-| 3 | Look des Tals | B |
+| 3 | Look des Tals (Gate B bestanden) | B |
 | 4 | Kampf | |
 | 5 | Erster Durchstich: die erste kleine Geschichte | C |
 | 6 | Inventar und Charakter | |

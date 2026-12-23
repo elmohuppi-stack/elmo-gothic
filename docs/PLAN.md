@@ -100,6 +100,8 @@ Figur mit Skelett, Animationen für Stehen, Gehen, Laufen, Sprinten und Springen
 
 **Gate B:** Die Stimmung trifft die Vision, die Assets wirken wie aus einem Guss und die Budgets sind eingehalten. Andernfalls wird der Stil angepasst, solange nur ein kleiner Ausschnitt betroffen ist.
 
+**Stand 23.12.2026:** Gate B ist nach dem Urteil des Entwicklers bestanden. Die Bildrate in Chrome und Safari ist noch ungemessen und wird nachgetragen ([PERF.md](PERF.md)).
+
 ### Phase 4: Kampf
 
 Leichter und schwerer Angriff, Blocken, Ausweichen, Ausdauer, Treffererkennung, Trefferreaktion, Tod und Neustart. Ein Tier als Gegner: wahrnehmen, drohen, annähern, angreifen, erholen, zurückkehren.
@@ -171,7 +173,7 @@ Endgültiger Name, Optimierung, Desktop-App, Signierung und Notarisierung, Credi
 | # | Frage | Empfehlung | Spätestens |
 |---|---|---|---|
 | E1 | Gelten die Anpassungen in [STORY.md](STORY.md), Abschnitt 11? | Ja | vor Phase 5 |
-| E2 | Welche Asset-Familie? | **Vorläufig (23.12.2026): Mischung.** Haus, Bäume, Kleidung aus Familie A, Felsen und Waldboden aus B (`?stilprobe=mix`). Bis Gate B revidierbar. | in Phase 3 |
+| E2 | Welche Asset-Familie? | **Entschieden mit Gate B (23.12.2026): Mischung.** Haus, Bäume, Kleidung aus Familie A, Felsen und Waldboden aus B (`?stilprobe=mix`). | in Phase 3 |
 | E3 | Sind Mixamo-Animationen erlaubt? | Nur als Notlösung, nie im öffentlichen Repository | vor Phase 4 |
 | E4 | Gibt es eine Zielsperre im Kampf? | Ja, weich und abschaltbar | in Phase 4 |
 | E5 | Sind besiegte Menschen tot oder nur am Boden? | Am Boden. Das gibt Niederlagen Folgen, ohne Quests zu zerstören. | vor Phase 7 |

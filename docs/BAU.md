@@ -243,6 +243,9 @@ Begonnen am 23.12.2026 auf Wunsch des Entwicklers, obwohl Gate A noch offen ist.
    - Stand 23.12.2026: Budgets gemessen, siehe [PERF.md](PERF.md). Kompression mit KTX2 ist zurückgestellt, weil der Download ohne Welt bei 7,8 MB liegt und die Welt grob 21 MB im Produktions-Build ergäbe, beides im Budget. Entscheidung, falls die Welt ausgeliefert wird.
 
 **Phase 4: Kampf**
+
+Gate B ist seit dem 23.12.2026 bestanden. Vorher zu klären: Kampfanimationen (PLAN.md, Risiken) und E3 (Mixamo).
+
 1. Angriff als Ablauf aus Ausholen, Treffen und Erholen, mit Zeiten aus Daten. Zuerst als reine Logik mit Tests.
 2. Formabfrage im Trefferfenster, Liste bereits getroffener Ziele pro Schlag.
 3. Ausdauer, Block mit Winkel, Ausweichen, Trefferreaktion.
