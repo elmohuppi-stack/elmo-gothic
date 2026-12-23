@@ -220,6 +220,9 @@ Begonnen am 23.12.2026 auf Wunsch des Entwicklers, obwohl Gate A noch offen ist.
 
 1. Stilprobe, Entscheidung E2, `ASSET_LICENSES.md`.
 2. Weg von Blender ins Spiel: Export per Skript, Marker als leere Objekte mit ID, einfache Kollisionsformen getrennt vom sichtbaren Modell.
+   - Stand 23.12.2026: Erster Durchstich mit einer kleinen Testszene (Boden, Haus, Fels). `tools/blender/make_test_block.py` erzeugt `assets-src/world/test_block.blend` (Sammlungen Sicht, Kollision, Marker). `tools/blender/export_world.py` schreibt `public/assets/world/test_block.glb` und `src/data/world/test_block.json`. Koordinaten: Blender (x, y, z) wird zu Spiel (x, z, −y), Quaderlänge (dx, dz, dy).
+   - Im Spiel mit `?welt=test` (nur Entwicklung). Geprüft: Startmarker liegt bei (0, 0, 10), die Figur läuft an der Hauswand bei z = 0,4 an. Das deckt sich mit Sicht und Kollision.
+   - Die Testszene enthält nur eigene Formen, daher kein Eintrag in `ASSET_LICENSES.md`.
 3. Bodenmaterial, Nebel, Himmel, Tageslicht aus der Spieluhr.
 4. Vegetation als Instanzen in Zellen, mit Detailstufen.
 5. Texturen und Modelle komprimieren, Budgets messen.

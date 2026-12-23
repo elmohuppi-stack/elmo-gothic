@@ -3,11 +3,12 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { animationConfig, cameraConfig, levelData, moodData, playerConfig, renderConfig } from './data';
+import { animationConfig, cameraConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { TuningPanel } from './debug/TuningPanel';
 import { CharacterMotor } from './engine/CharacterMotor';
 import { buildLevel } from './engine/level';
+import { loadWorld } from './engine/world';
 import { enablePhysics, loadHavok, stepPhysics } from './engine/physics';
 import { createAnimationState, updateAnimation } from './game/animation';
 import { follow } from './game/math';
@@ -49,11 +50,15 @@ async function start(overlay: Overlay): Promise<void> {
   enablePhysics(scene, havok, playerConfig.gravity);
   // Nur beim Entwickeln: Stilprobe auf leerem Boden statt Testparcours.
   const probing = import.meta.env.DEV && params.has('stilprobe');
-  const level = probing ? { ...levelData, boxes: levelData.boxes.slice(0, 1), dummies: [] } : levelData;
-  const levelMeshes = buildLevel(scene, level);
+  // Nur beim Entwickeln: die Testwelt aus Blender (?welt=test) statt des grauen Parcours.
+  const world = import.meta.env.DEV && params.get('welt') === 'test'
+    ? await loadWorld(scene, testBlockWorld, `${import.meta.env.BASE_URL}assets/world/test_block.glb`)
+    : undefined;
+  const level = probing ? { ...levelData, boxes: levelData.boxes.slice(0, 1), dummies: [] } : world ? { ...levelData, boxes: [], dummies: [] } : levelData;
+  const levelMeshes = [...buildLevel(scene, level), ...(world?.meshes ?? [])];
   const probe = probing ? await (await import('./debug/stilprobe')).buildStyleProbe(scene, params.get('stilprobe') === 'mix' ? 'mix' : 'all') : undefined;
 
-  const spawn = Vector3.FromArray(levelData.spawn.position);
+  const spawn = world?.markers.get('marker_spawn_test_01') ?? Vector3.FromArray(levelData.spawn.position);
   const motor = new CharacterMotor(scene, playerConfig, spawn, levelData.spawn.yaw);
   const playerView = await CharacterView.load(scene, playerConfig.height);
   const camera = new ThirdPersonCamera(scene, cameraConfig, levelData.spawn.yaw);
