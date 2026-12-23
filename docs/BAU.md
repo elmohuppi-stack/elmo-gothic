@@ -37,6 +37,8 @@ Pakete kommen erst dazu, wenn ihre Phase beginnt.
 | A9 | Spielstände in IndexedDB, Export als Datei | Browser können lokale Daten löschen | In der Desktop-App: Dateien |
 | A10 | Rechtshändiges Koordinatensystem | Entspricht glTF, vermeidet gespiegelte Wurzelknoten | In Phase 1 ohne Probleme. Beim ersten glTF-Import prüfen |
 
+**Tauri-Test (Paket 1.9, 23.12.2026, macOS 27.3, Tauri 2.12.7, wry 0.57.4):** Die Szene läuft in der App mit WebGL 2, Havok und 60 FPS. Die Maussperre **funktioniert nicht**: `requestPointerLock` ist vorhanden, jeder Klick endet aber in `pointerlockerror`. Noch nicht geprüft ist der Umweg, die Maus über Tauri selbst festzuhalten. Die Entscheidung zwischen diesem Umweg, einer anderen Desktop-Hülle und „nur Browser“ ist offen.
+
 ## 3. Projektstruktur
 
 Ordner entstehen erst, wenn sie gebraucht werden.

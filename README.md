@@ -2,7 +2,7 @@
 
 Ein eigenständiges 3D-Action-Rollenspiel im Browser, inspiriert von der Atmosphäre klassischer PC-Rollenspiele wie Gothic 1. Du wirst auf einer Insel ausgesetzt, die es offiziell nicht gibt, beginnst als Niemand in einem rauen Waldtal, findest dich ohne Questmarker zurecht und verdienst dir jede Stärke.
 
-> **Status (23.12.2026):** Phase 1 (technischer Grundprototyp) ist gebaut: Eine Platzhalterfigur läuft, sprintet und springt durch einen grauen Testparcours. Offen sind die Prüfung in Chrome und Safari mit echter Maussteuerung und der Tauri-Test.
+> **Status (23.12.2026):** Phase 1 (technischer Grundprototyp) ist gebaut: Eine Platzhalterfigur läuft, sprintet und springt durch einen grauen Testparcours. Maus und Kamera sind in Chrome bestätigt. In einer Tauri-App funktioniert die Maussperre nicht ([docs/BAU.md](docs/BAU.md)). Offen sind Safari und die Messung der Bildrate.
 
 *Elmo-Gothic ist ein interner Arbeitstitel und wird vor einer Veröffentlichung ersetzt.*
 

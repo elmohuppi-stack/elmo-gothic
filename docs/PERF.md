@@ -14,4 +14,6 @@ Ziele stehen in [PLAN.md](PLAN.md), Abschnitt 3.
 
 Renderzeit gemessen auf einem Apple M2 bei 1536 × 1152 in der eingebetteten Vorschau der Claude-App.
 
+In der Tauri-Test-App (Debug-Build, 1650 × 1077, Startansicht) zeigte die Anzeige 60 FPS.
+
 **Noch offen:** echte Bildrate in Chrome und Safari, direkt nach dem Start und nach 15 Minuten. Die eingebettete Vorschau drosselt die Bildsignale (angezeigt 30–45 FPS, auch ohne Rendern sehr wenige), ihre FPS-Werte sind deshalb nicht verwendbar.
