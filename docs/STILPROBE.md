@@ -1,6 +1,8 @@
 # Stilprobe (Entscheidung E2)
 
-*Stand: 23.12.2026. Noch nichts davon ist heruntergeladen.*
+*Stand: 23.12.2026. Alle vier Pakete sind heruntergeladen und in `?stilprobe` zu sehen.*
+
+**Beobachtung:** Die Szene hat 161 Draw Calls und etwa 1,9 Mio. Dreiecke in der Hauptansicht. Das liegt über dem Budget (300 Draw Calls, 1,5 Mio. Dreiecke), ist aber bei zwei Figuren, Haus, Bäumen und Waldboden kein Endwert. Der Vergleich der Stile ist davon nicht betroffen.
 
 Figur, Haus, Baum, Fels und Boden kommen nebeneinander in eine Szene und werden in den vier Lichtstimmungen (Taste N) beurteilt.
 

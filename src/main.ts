@@ -47,13 +47,22 @@ async function start(overlay: Overlay): Promise<void> {
 
   const havok = await loadHavok({ locateFile: () => havokWasmUrl });
   enablePhysics(scene, havok, playerConfig.gravity);
-  const levelMeshes = buildLevel(scene, levelData);
+  // Nur beim Entwickeln: Stilprobe auf leerem Boden statt Testparcours.
+  const probing = import.meta.env.DEV && params.has('stilprobe');
+  const level = probing ? { ...levelData, boxes: levelData.boxes.slice(0, 1), dummies: [] } : levelData;
+  const levelMeshes = buildLevel(scene, level);
+  const probe = probing ? await (await import('./debug/stilprobe')).buildStyleProbe(scene) : undefined;
 
   const spawn = Vector3.FromArray(levelData.spawn.position);
   const motor = new CharacterMotor(scene, playerConfig, spawn, levelData.spawn.yaw);
   const playerView = await CharacterView.load(scene, playerConfig.height);
   const camera = new ThirdPersonCamera(scene, cameraConfig, levelData.spawn.yaw);
-  const lighting = createLighting(scene, renderConfig, [...levelMeshes.slice(1), ...playerView.meshes], levelMeshes);
+  const lighting = createLighting(
+    scene,
+    renderConfig,
+    [...levelMeshes.slice(1), ...playerView.meshes, ...(probe?.casters ?? [])],
+    [...levelMeshes, ...(probe?.receivers ?? [])],
+  );
   let moodIndex = Math.max(
     moodData.findIndex((mood) => mood.id === (params.get('mood') ?? 'tag')),
     0,

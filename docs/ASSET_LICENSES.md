@@ -6,3 +6,14 @@ Jedes Fremd-Asset steht hier, bevor es ins Projekt kommt.
 |---|---|---|---|---|---|
 | `Superhero_Male_FullBody.gltf`, `.bin`, `T_*.png` | [Universal Base Characters, Standard](https://quaternius.itch.io/universal-base-characters) | CC0 1.0 | Quaternius | 23.12.2026, aus `elmo-zelda` | Texturen auf 1024 px verkleinert, Kleidung wird im Spiel eingefärbt |
 | `animations.glb` | [Universal Animation Library, Standard](https://quaternius.itch.io/universal-animation-library) | CC0 1.0 | Quaternius | 23.12.2026, aus `elmo-zelda` | Mit `tools/prune_animations.py` auf 6 Clips und Drehungen reduziert |
+
+## Stilprobe (nur Entwicklung, nicht ausgeliefert)
+
+Liegen unter `assets-src/download/` (nicht versioniert) und werden über `public/_stilprobe` (Verknüpfung, nicht versioniert) nur mit `?stilprobe` geladen. Stand 23.12.2026.
+
+| Paket | Quelle | Lizenz | Autor | Anmerkung |
+|---|---|---|---|---|
+| Medieval Village MegaKit [Standard] | https://quaternius.itch.io/medieval-village-megakit | CC0 1.0 | Quaternius | Haus, Wagen, Kisten |
+| Stylized Nature MegaKit [Standard] | https://quaternius.itch.io/stylized-nature-megakit | CC0 1.0 | Quaternius | Bäume, Fels, Gras |
+| Modular Character Outfits - Fantasy [Standard] | https://quaternius.itch.io/modular-character-outfits-fantasy | CC0 1.0 | Quaternius | Kleidung, nur A-Pose |
+| Poly Haven: rock_moss_set_01, forrest_ground_01, fir_sapling (1k) | https://polyhaven.com | CC0 (Poly Haven Standard, im Abruf nicht einzeln geprüft) | Poly Haven | Fels, Waldboden, Tanne |
