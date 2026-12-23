@@ -24,3 +24,8 @@ export function turnTowards(angle: number, target: number, maxDelta: number): nu
   if (Math.abs(difference) <= maxDelta) return target;
   return angle + Math.sign(difference) * maxDelta;
 }
+
+/** Nähert einen Wert weich an, unabhängig von der Bildrate. */
+export function follow(current: number, target: number, rate: number, dt: number): number {
+  return target + (current - target) * Math.exp(-rate * dt);
+}

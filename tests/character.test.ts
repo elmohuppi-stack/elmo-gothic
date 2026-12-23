@@ -92,6 +92,23 @@ describe('Testparcours', () => {
     expect(run(2.4, { forward: 1 }).y).toBeGreaterThan(0.75);
   });
 
+  it('läuft die Stufen ohne Hüpfen und Stocken hinauf', () => {
+    for (const pace of [{ walk: true }, {}, { sprint: true }]) {
+      const { run, max } = setup(10, 1);
+      let previous = run(0.2, { forward: 1, ...pace }).z;
+      let stalled = 0;
+      for (let i = 0; i < 400 && previous > -5.5; i++) {
+        const z = run(DT, { forward: 1, ...pace }).z;
+        if (previous - z < 0.005) stalled++;
+        previous = z;
+      }
+      expect(previous).toBeLessThanOrEqual(-5.5);
+      // Oberkante 0,8 m: höher heißt, die Figur wurde hochgeschleudert.
+      expect(max()).toBeLessThan(1);
+      expect(stalled).toBeLessThanOrEqual(2);
+    }
+  });
+
   it('kommt die flache und die mittlere Rampe hinauf', () => {
     for (const x of [-12, -18]) {
       const { run, max } = setup(x, 2);

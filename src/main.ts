@@ -10,6 +10,7 @@ import { CharacterMotor } from './engine/CharacterMotor';
 import { buildLevel } from './engine/level';
 import { enablePhysics, loadHavok, stepPhysics } from './engine/physics';
 import { createAnimationState, updateAnimation } from './game/animation';
+import { follow } from './game/math';
 import { InputManager } from './input/InputManager';
 import { Overlay } from './ui/overlay';
 import './ui/style.css';
@@ -166,7 +167,11 @@ async function start(overlay: Overlay): Promise<void> {
     const frameSeconds = engine.getDeltaTime() / 1000;
     input.pollGamepad();
     const alpha = playing ? loop.advance(frameSeconds, simulate) : 1;
+    const shownHeight = feet.y;
     Vector3.LerpToRef(previous, current, alpha, feet);
+    // Am Boden die Höhe glätten, damit Stufen nicht wackeln; Sprünge und Stürze bleiben direkt.
+    const { onGround, coyote } = motor.state;
+    if (onGround || coyote > 0) feet.y = follow(shownHeight, feet.y, renderConfig.stepSmoothing, Math.min(frameSeconds, 0.1));
 
     const mouse = input.takeMouseDelta();
     if (playing) {

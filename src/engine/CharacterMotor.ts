@@ -10,7 +10,7 @@ import { COLLISION } from './collision';
 
 const DOWN = Vector3.Down();
 /** Abstand vor der Kapsel, in dem nach einer Stufe getastet wird */
-const STEP_PROBE_AHEAD = 0.05;
+const STEP_PROBE_AHEAD = 0.25;
 /** größte Lücke zum Boden, die nach der Landung noch geschlossen wird */
 const MAX_SNAP = 0.15;
 const SNAP_SPEED = 1.5;
@@ -26,6 +26,7 @@ export class CharacterMotor {
   private readonly probeFrom = new Vector3();
   private readonly probeTo = new Vector3();
   private readonly probeHit = new PhysicsRaycastResult();
+  private readonly normal = new Vector3();
 
   /** @param feet Startpunkt der Füße */
   constructor(scene: Scene, config: PlayerConfig, feet: Vector3, facing: number) {
@@ -56,7 +57,7 @@ export class CharacterMotor {
           : support.supportedState === CharacterSupportedState.SLIDING
             ? 'sliding'
             : 'air',
-      normal: support.averageSurfaceNormal,
+      normal: this.groundNormal(support.averageSurfaceNormal),
       step: this.stepAhead(input),
     };
     this.state = updateMovement(this.state, input, ground, this.config, dt);
@@ -68,6 +69,20 @@ export class CharacterMotor {
     const actual = this.controller.getVelocity();
     if (!this.state.onGround) this.state.velocity.y = Math.min(this.state.velocity.y, actual.y);
     else if (!ground.step && ground.normal.y > 0.999) this.settle(dt);
+  }
+
+  /**
+   * An einer Stufenkante meldet die runde Kapsel eine schräge Fläche. Würde die Bewegung
+   * ihr folgen, flöge die Figur hoch. Darum zählt die Fläche senkrecht unter den Füßen.
+   */
+  private groundNormal(contact: Vector3): Vector3 {
+    this.getFeetToRef(this.probeFrom);
+    this.probeTo.copyFrom(this.probeFrom).y -= this.config.maxStepHeight;
+    this.probeFrom.y += this.config.radius;
+    this.physics.raycast(this.probeFrom, this.probeTo, this.probeHit, { collideWith: COLLISION.world });
+    const below = this.probeHit.hitNormalWorld;
+    // Kopie: der nächste Strahl überschreibt das Ergebnis.
+    return this.normal.copyFrom(this.probeHit.hasHit && below.y >= this.controller.maxSlopeCosine ? below : contact);
   }
 
   /**

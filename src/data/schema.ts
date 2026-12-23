@@ -49,6 +49,7 @@ export const animationSchema = z.strictObject({
 });
 
 export const renderSchema = z.strictObject({
+  stepSmoothing: positive,
   maxPixelRatio: positive,
   shadowMapSize: z.int().positive(),
   shadowExtent: positive,

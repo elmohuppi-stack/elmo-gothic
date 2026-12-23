@@ -95,7 +95,7 @@ Regeln:
 
 `engine/CharacterMotor.ts` gleicht zwei Schwächen des `PhysicsCharacterController` aus (Babylon 9.40.0):
 
-1. **Stufen.** Das eingebaute Stufensteigen greift bei runder Kapsel und 20-cm-Stufen nicht, weil die Kante als zu steiler Hang zählt. Ein Strahl knapp vor den Füßen erkennt flache Stufen bis `maxStepHeight` und hebt die Figur sanft an.
+1. **Stufen.** Das eingebaute Stufensteigen greift bei runder Kapsel und 20-cm-Stufen nicht, weil die Kante als zu steiler Hang zählt. Ein Strahl knapp vor den Füßen erkennt flache Stufen bis `maxStepHeight` und hebt die Figur sanft an. Für das Gefälle zählt die Fläche unter den Füßen, nicht der schräge Kontakt an der Kante, sonst wird die Figur hochgeschleudert. Die angezeigte Höhe wird am Boden zusätzlich geglättet (`stepSmoothing`).
 2. **Schweben.** Nach Sprüngen bleibt die Figur sonst 10 cm über dem Boden stehen. Auf ebenem Boden wird die Lücke geschlossen.
 
 Beides ist durch `tests/character.test.ts` abgesichert.
