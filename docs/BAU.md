@@ -1,0 +1,265 @@
+# Bau: Architektur und Arbeitspakete
+
+*Stand: 23.12.2026. Ziele und Abnahme der Phasen stehen in [PLAN.md](PLAN.md). Weicht die Umsetzung von diesem Dokument ab, wird es im selben Commit angepasst.*
+
+## 1. Technik
+
+Versionen am 23.12.2026 in der npm-Registry geprüft, vor dem Anlegen kurz bestätigen.
+
+| Bereich | Wahl | Version | Hinweis |
+|---|---|---|---|
+| 3D-Engine | `@babylonjs/core`, `@babylonjs/loaders` | 9.40.0 | Gezielt aus Unterpfaden importieren, sonst wächst der Build |
+| Physik | `@babylonjs/havok` | 1.3.14 | WASM, rund 4 MB unkomprimiertes Paket |
+| Sprache | TypeScript, `strict` | **6.0.3** | Nicht 7.x: `typescript-eslint` 8.77 verlangt eine Version unter 6.1 |
+| Build | Vite | 8.4.5 | Braucht Node ab 22.12 (oder 20.19) |
+| Tests | Vitest | 5.1.2 | Für die Spiellogik |
+| Browsertest | Playwright | 1.66.1 | Ab Phase 5, ein kurzer Starttest |
+| Datenprüfung | Zod | 4.6.7 | Ab dem ersten Datenformat |
+| Navigation | `@babylonjs/addons`, `@recast-navigation/core` | 9.40.0 / 0.44.0 | Erst Phase 7 |
+| Oberfläche | HTML und CSS | – | Kein Framework, kein Babylon GUI |
+| Modelle | Blender, GLB | – | Bereits installiert |
+| Desktop | Tauri | 2.13.1 | Nur Test nach Phase 1, sonst Phase 10 |
+
+Pakete kommen erst dazu, wenn ihre Phase beginnt.
+
+## 2. Architekturentscheidungen
+
+| ID | Entscheidung | Grund | Wann überdenken |
+|---|---|---|---|
+| A1 | WebGL 2, kein WebGPU | Zuverlässig in allen Zielbrowsern | Wenn die Budgets trotz Optimierung nicht reichen |
+| A2 | Spiellogik kennt Babylon.js nicht | Testbar ohne Browser, Regeln bleiben übersichtlich | – |
+| A3 | Simulation im festen Takt von 60 Hz | Gleiches Verhalten bei 60 und 120 Hz | – |
+| A4 | Spielerbewegung mit `PhysicsCharacterController` | In Babylon.js enthalten, mit Einstellungen für Hangneigung und Stufenhöhe | Wenn Paket 1.4 zeigt, dass er am Testparcours scheitert |
+| A5 | Nahkampftreffer über eigene Formabfragen im Trefferfenster | Zuverlässiger als Physik-Zusammenstöße | – |
+| A6 | Einfache Klassen und typisierte Ereignisse, kein ECS | Wenige Dutzend Figuren, geringere Komplexität | Bei gemessenem Bedarf |
+| A7 | Inhalte als JSON in `src/data/` | Texte getrennt vom Code, Änderungen sofort sichtbar. Weicht vom Vorschlag `public/data/` ab. | Wenn Daten zu groß für den Build werden |
+| A8 | Welt in Blender, Marker mit IDs | Höhlen und Überhänge gehen mit Höhenkarten nicht | Wenn der Arbeitsablauf in Phase 3 zu umständlich ist |
+| A9 | Spielstände in IndexedDB, Export als Datei | Browser können lokale Daten löschen | In der Desktop-App: Dateien |
+| A10 | Rechtshändiges Koordinatensystem | Entspricht glTF, vermeidet gespiegelte Wurzelknoten | Wenn Paket 1.4 Probleme mit der Physik zeigt |
+
+## 3. Projektstruktur
+
+Ordner entstehen erst, wenn sie gebraucht werden.
+
+```text
+elmo-gothic/
+├── assets-src/          Blender-Dateien und Originale, nicht ausgeliefert
+├── public/assets/       models/ textures/ animations/ audio/
+├── src/
+│   ├── main.ts          Start, verbindet die Teile
+│   ├── core/            Takt, Ereignisse, Spieluhr, Zufall      (ohne Babylon)
+│   ├── game/            Regeln und Zustand                      (ohne Babylon)
+│   │   ├── combat/  character/  inventory/
+│   │   ├── dialogue/  quest/  npc/  factions/
+│   │   └── savegame/
+│   ├── engine/          Babylon: Szene, Laden, Physik, Audio, Navigation
+│   ├── view/            Babylon: Spieler, Kamera, Figuren, Welt, Licht
+│   ├── input/           Tastatur, Maus, Gamepad → Aktionen
+│   ├── ui/              HTML-Oberfläche
+│   ├── debug/           Anzeige, Regler, Testbefehle
+│   └── data/            JSON-Inhalte und Zod-Schemas
+├── tests/
+└── docs/
+```
+
+**Abhängigkeitsregel:** `core` und `game` importieren weder `@babylonjs/*` noch `view`, `engine` oder `ui`. Eine ESLint-Regel prüft das ab Paket 1.1. Braucht die Logik etwas aus der Welt, etwa „Ist die Sicht frei?“, bekommt sie es über eine kleine Schnittstelle.
+
+## 4. Spieltakt
+
+Babylon.js kann die Physik in festen Teilschritten rechnen. Im Quelltext von 9.40.0 löst jeder Teilschritt `onBeforePhysicsObservable` aus. Daran lässt sich die Simulation hängen:
+
+```text
+physicsEngine.setSubTimeStep(1000 / 60)
+
+vor jedem Physikschritt (1/60 s):
+    Eingabe übernehmen
+    Spieler → NPCs und Gegner → Kampf → Interaktion → Quests
+    Ereignisse zustellen
+
+in jedem Bild:
+    Darstellung zwischen den letzten zwei Zuständen interpolieren
+    Animationen, Kamera, Oberfläche
+```
+
+Regeln:
+- Keine Spielregeln im Bildtakt.
+- Bei verstecktem Tab oder verlorener Maussperre pausiert die Simulation. Lange Pausen werden nicht nachgerechnet.
+- Der Restanteil für die Interpolation ist in Babylon.js nicht öffentlich. Paket 1.3 prüft, ob ein eigener Zähler genügt. Sonst steuert das Spiel die Schritte selbst.
+
+## 5. Konventionen
+
+- **Maße:** 1 Einheit = 1 Meter, +Y zeigt nach oben. Figur etwa 1,8 m.
+- **IDs:** Alles Speicherbare hat eine feste, sprechende ID, zum Beispiel `npc_koehler_01`. IDs werden nie umbenannt oder wiederverwendet.
+- **Sprache:** Code und IDs ohne Umlaute, Bezeichner im Code englisch. Texte auf Deutsch in Datendateien.
+- **Werte:** Schaden, Tempo, Reichweiten und Zeiten stehen in `src/data/`.
+- **Dateien:** eine Aufgabe pro Datei, Richtwert höchstens 400 Zeilen.
+- **Assets:** `kategorie_name_variante.glb`. Kein Import ohne Eintrag in `docs/ASSET_LICENSES.md` mit Quelle, Lizenz, Autor und Datum.
+
+### Steuerung (Startbelegung)
+
+Der Code kennt nur Aktionen, Tasten werden über `event.code` zugeordnet. So stimmen die Positionen auch auf anderen Tastaturen.
+
+| Aktion | Tastatur und Maus | Hinweis |
+|---|---|---|
+| Bewegen, Kamera | WASD, Maus | |
+| Sprinten | Umschalt links | |
+| Springen | Leertaste | Ohne gezogene Waffe |
+| Ausweichen | Leertaste und Richtung | Mit gezogener Waffe |
+| Waffe ziehen, wegstecken | 1 | |
+| Leichter, schwerer Angriff | Linke Maustaste kurz, lang | |
+| Blocken | Rechte Maustaste oder Q | Q hilft am Trackpad |
+| Interagieren | E | |
+| Inventar, Tagebuch | I, J | |
+| Menü | Esc | Esc löst zuerst die Maussperre. Das Menü reagiert deshalb auf `pointerlockchange`. |
+
+## 6. Datenformate (Entwurf)
+
+Jede Datei wird beim Laden mit Zod geprüft. Ein Test prüft zusätzlich alle Verweise zwischen Dateien.
+
+```jsonc
+// src/data/quests/missing_burner.json
+{
+  "id": "quest_missing_burner",
+  "title": "Zwei Nächte fort",
+  "steps": [
+    { "id": "search", "journal": "Ich soll am Weg zur Höhle suchen.",
+      "completeWhen": { "type": "hasItem", "item": "item_burner_axe" } },
+    { "id": "report", "journal": "Die Axt gehört ihm. Ich sollte zurückgehen.",
+      "completeWhen": { "type": "flag", "flag": "burner_axe_reported" } }
+  ],
+  "rewards": { "xp": 50, "items": [{ "id": "item_bread", "count": 2 }] }
+}
+```
+
+```jsonc
+// src/data/dialogues/foreman.json
+{
+  "id": "dialogue_foreman",
+  "nodes": {
+    "start": {
+      "text": "Du schon wieder. Was gefunden?",
+      "options": [
+        { "text": "Seine Axt lag vor der Höhle.",
+          "conditions": [{ "type": "hasItem", "item": "item_burner_axe" }],
+          "effects": [{ "type": "setFlag", "flag": "burner_axe_reported" }],
+          "next": "thanks" },
+        { "text": "Noch nicht.", "next": null }
+      ]
+    },
+    "thanks": { "text": "Dann lebt er vielleicht noch. Setz dich ans Feuer.", "options": [] }
+  }
+}
+```
+
+```jsonc
+// Spielstand
+{
+  "schemaVersion": 1,
+  "worldTimeMinutes": 1130,
+  "player": { "position": [12.4, 3.1, -40.2], "yaw": 1.57, "hp": 34, "stats": {}, "inventory": [] },
+  "npcs": { "npc_foreman": { "alive": true, "attitude": 5 } },
+  "quests": { "quest_missing_burner": { "state": "active", "step": "search" } },
+  "flags": ["met_foreman"],
+  "removedWorldObjects": ["pickup_axe_01"]
+}
+```
+
+Bedingungen und Wirkungen sind für Dialoge und Quests **dieselben** Bausteine. Gespeichert wird nur der Zustand, nie eine Babylon-Instanz oder ein Text. Der Aufenthaltsort der NPCs ergibt sich beim Laden aus Uhrzeit und Tagesplan.
+
+## 7. Arbeitspakete Phase 1 (erste Session: 1.1 bis 1.8)
+
+| # | Paket | Fertig, wenn … |
+|---|---|---|
+| 1.1 | Git, Vite, TypeScript, ESLint, Vitest, `.gitignore`, `CLAUDE.md` und `AGENTS.md` mit den Regeln aus Abschnitt 11 | Start, Build, Lint und ein Test laufen; die Abhängigkeitsregel schlägt bei einem Verstoß an |
+| 1.2 | Babylon-Szene, Licht, Schatten, Debug-Anzeige | FPS, Draw Calls und Dreiecke sind sichtbar, Größenänderung funktioniert |
+| 1.3 | Havok und fester Takt | Ein Testkörper verhält sich bei 60 und 120 Hz gleich, Interpolation ruckelt nicht |
+| 1.4 | Testparcours und Spielerkapsel: Hänge, Stufen, Wand, Engstelle | Gehen, Sprinten, Springen ohne Durchfallen oder Hängenbleiben; A4 und A10 sind bestätigt oder ersetzt |
+| 1.5 | Aktionen, Maussperre, Pause | Klick startet, Esc und Tabwechsel pausieren, keine Taste bleibt hängen |
+| 1.6 | Verfolgerkamera mit Kollision | Keine Sicht durch Wände, ruhige Bewegung bei Sprüngen und an Kanten |
+| 1.7 | Testgegner als stehender Platzhalter | Sichtbar und fest, hat eine ID |
+| 1.8 | Prüfung und README | In Chrome und Safari gespielt, Messwerte notiert, README stimmt |
+| 1.9 | Tauri-Test in einem Wegwerf-Projekt | Maussperre, WebGL 2 und Havok geprüft, Ergebnis steht hier in Abschnitt 2 |
+
+## 8. Bauschritte der weiteren Phasen
+
+Die Pakete werden zu Beginn jeder Phase verfeinert.
+
+**Phase 2: Figur**
+1. Figur und Skelett laden. Startkandidat ist die CC0-Figur von Quaternius samt Animationspaket, beides liegt geprüft in `elmo-zelda`.
+2. Zustandsautomat für Animationen mit Überblendung. Der Spielzustand bestimmt die Animation, nie umgekehrt.
+3. Abspieltempo an die Laufgeschwindigkeit koppeln.
+4. Kurze Eingabetoleranz an Kanten und vor der Landung, Regler für alle Werte.
+5. Gamepad über dieselben Aktionen.
+
+**Phase 3: Look**
+1. Stilprobe, Entscheidung E2, `ASSET_LICENSES.md`.
+2. Weg von Blender ins Spiel: Export per Skript, Marker als leere Objekte mit ID, einfache Kollisionsformen getrennt vom sichtbaren Modell.
+3. Bodenmaterial, Nebel, Himmel, Tageslicht aus der Spieluhr.
+4. Vegetation als Instanzen in Zellen, mit Detailstufen.
+5. Texturen und Modelle komprimieren, Budgets messen.
+
+**Phase 4: Kampf**
+1. Angriff als Ablauf aus Ausholen, Treffen und Erholen, mit Zeiten aus Daten. Zuerst als reine Logik mit Tests.
+2. Formabfrage im Trefferfenster, Liste bereits getroffener Ziele pro Schlag.
+3. Ausdauer, Block mit Winkel, Ausweichen, Trefferreaktion.
+4. Gegner als Zustandsautomat. Direkte Annäherung mit Hindernisprüfung genügt hier.
+5. Tod und Neustart ohne Sackgassen.
+
+**Phase 5: Durchstich**
+1. Interaktion: genau ein Ziel, nach Abstand, Blickrichtung und freier Sicht.
+2. Gemeinsame Bedingungen und Wirkungen, darauf Dialog und Quest.
+3. Einfache Gegenstandsliste und Tagebuch.
+4. Speichern und Laden mit `schemaVersion`, Test für den Hin- und Rückweg.
+
+**Phase 6: Inventar und Charakter**
+1. Gegenstände, Stapel, Ausrüstungsplätze als getestete Logik.
+2. Eine einzige Stelle berechnet abgeleitete Werte wie Schaden und Schutz.
+3. Waffe und Rüstung sichtbar an der Figur.
+4. Erfahrung, Lernpunkte, Lehrer als Dialogwirkung.
+
+**Phase 7: Lager**
+1. Navigationsnetz aus der Welt, wenn möglich vorab berechnet.
+2. Tagesplan als Daten: Uhrzeit, Ort, Tätigkeit.
+3. Entfernte NPCs nur vereinfacht berechnen.
+4. Rückfall, wenn ein NPC feststeckt. Zeitraffer-Test über einen Tag.
+
+**Phase 8: Abschluss des Ausschnitts:** Menüs, Einstellungen, mehrere Speicherstände, Musik, Balancing, verständliche Fehlermeldungen bei Ladefehlern und beschädigten Ständen.
+
+## 9. Tests
+
+| Ebene | Was |
+|---|---|
+| Vitest | Kampfregeln, Quests, Dialogbedingungen, Inventar, Speichern, Tagesplan, Datenverweise |
+| Playwright | Spiel startet ohne Konsolenfehler, später Laden eines Spielstands |
+| Debug-Befehle | Teleport, Uhrzeit setzen, Gegenstand geben, Questschritt setzen |
+| Menschen | Steuerung, Fairness, Stimmung, Verständlichkeit an den Gates |
+
+Ein grüner Test ersetzt nie das Ausprobieren im Browser.
+
+## 10. Leistungsregeln
+
+1. Wiederkehrende Objekte als Instanzen, Materialien gemeinsam nutzen.
+2. Unbewegtes einfrieren (`freezeWorldMatrix`, `material.freeze`).
+3. Ein Licht mit Schatten und begrenzter Reichweite. Fackeln leuchten ohne Schatten.
+4. Auflösung begrenzen: Das Retina-Display liefert sonst sehr viele Pixel. Einstellbare Renderauflösung ab Phase 1.
+5. Im Takt keine neuen Vektoren anlegen, Babylon-Methoden mit `ToRef` nutzen.
+6. Erst messen, dann optimieren.
+
+## 11. Regeln für die Arbeit mit KI
+
+1. Vor größeren Änderungen Architektur und betroffene Dateien lesen.
+2. Ein abgegrenztes Arbeitspaket zur Zeit, danach ein Commit.
+3. Nur Pakete und Systeme der laufenden Phase. Neue Abhängigkeiten werden begründet.
+4. Bestehendes nicht ohne Grund umbauen.
+5. Fehler zuerst nachstellen, dann beheben, wenn möglich mit Test.
+6. Babylon-Schnittstellen in der installierten Version nachsehen, nicht aus dem Gedächtnis schreiben.
+7. Ehrlich berichten, was im Browser geprüft wurde und was nicht.
+8. Nie mit zwei KI-Werkzeugen gleichzeitig an denselben Dateien arbeiten.
+
+| Rolle | Aufgabe |
+|---|---|
+| Entwickler | Anforderungen, Entscheidungen, Spieltests, Urteil über Grafik und Spielgefühl |
+| Claude Code, Codex | Umsetzung, Tests, Fehlerbehebung, Dokumentation |
+| ChatGPT | Sparringspartner für Konzept, Quests, Dialoge und Balancing |
+
+**Fertig ist ein Paket, wenn** sein Kriterium erfüllt ist, Lint, Tests und Build laufen, die Konsole fehlerfrei bleibt, es im Browser ausprobiert wurde und die Dokumente stimmen.
