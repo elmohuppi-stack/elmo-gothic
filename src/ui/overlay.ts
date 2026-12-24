@@ -126,7 +126,9 @@ export class Overlay {
       sound.setAttribute('aria-pressed', String(this.soundOn));
       card.append(playButton);
       for (const action of actions) card.append(this.actionButton(action));
-      card.append(button('Steuerung (H)', () => this.toggleControls()), sound, this.sliders(), hub);
+      const voiceNote = element('p', 'Die Stimmen sind KI-erzeugt (Google Gemini).');
+      voiceNote.className = 'voice-note';
+      card.append(button('Steuerung (H)', () => this.toggleControls()), sound, this.sliders(), voiceNote, hub);
     }
     this.root.replaceChildren(card);
     this.root.hidden = false;

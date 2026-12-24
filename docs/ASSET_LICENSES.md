@@ -26,7 +26,7 @@ Umgebungsgeräusche (Wind) entstehen im Browser aus Rauschen (`src/engine/ambien
 
 ## Sprachaufnahmen
 
-`public/assets/audio/dialog/*.mp3`: eigene Texte, am 24.12.2026 mit Gemini-TTS (`gemini-3.1-flash-tts-preview`, Vertex AI, Stimmen „Charon“ und „Algenib“) von `tools/vertonen.mjs` erzeugt, Lautheit auf −18 LUFS, Wenzel um 15 % beschleunigt. KI-erzeugte Stimmen; die Nutzungsbedingungen von Google sind vor einer Veröffentlichung zu prüfen und die Stimmen dort als KI-erzeugt zu nennen.
+`public/assets/audio/dialog/*.mp3`: eigene Texte, am 24.12.2026 mit Gemini-TTS (`gemini-3.1-flash-tts-preview`, Vertex AI, Stimmen „Charon“ und „Algenib“) von `tools/vertonen.mjs` erzeugt, Lautheit auf −18 LUFS, Wenzel um 15 % beschleunigt. KI-erzeugte Stimmen; die Nutzungsbedingungen von Google sind vor einer Veröffentlichung zu prüfen und die Stimmen dort als KI-erzeugt zu nennen. Der Hinweis steht seit dem 24.12.2026 im Startmenü (`ui/overlay.ts`).
 
 ## Stilprobe (nur Entwicklung, nicht ausgeliefert)
 

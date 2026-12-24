@@ -23,6 +23,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #15171a; fon
 .card .volumes { display: grid; gap: 6px; font-size: 14px; }
 .card .volumes label { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 10px; }
 .card .volumes input { width: 100%; accent-color: #c9a86a; }
+.card .voice-note { margin: 0; font-size: 12px; text-align: center; opacity: 0.65; }
 .card a.hub-link { padding: 10px 14px; border: 1px solid #57523f; border-radius: 6px; color: #c9a86a; text-align: center; text-decoration: none; }
 .card a.hub-link:hover, .card a.hub-link:focus-visible { border-color: #c9a86a; }
 .controls { text-align: left; }
