@@ -56,6 +56,9 @@ export function createLighting(scene: Scene, config: RenderConfig, casters: Abst
       scene.fogStart = mood.fogStart;
       scene.fogEnd = mood.fogEnd;
     },
+    drift(seconds: number) {
+      dome.setTime(seconds);
+    },
     follow(position: Vector3) {
       sun.position.copyFrom(sunDirection).scaleInPlace(-SUN_DISTANCE).addInPlace(position);
     },

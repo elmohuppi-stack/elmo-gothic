@@ -1,0 +1,6 @@
+{
+  "sway": { "Grass": 0.18, "Leaves": 0.05, "Leaves_Pine": 0.012, "Leaves_TwistedTree": 0.012 },
+  "birds": { "count": 14, "center": [0, 0], "radius": 26, "height": 17 },
+  "butterflies": { "count": 14, "colors": ["#ffd23f", "#ff8a3d", "#f4f1ff", "#6fb4ff"] },
+  "smokePuffs": 14
+}

@@ -30,6 +30,7 @@ import { createSession } from './session';
 import './ui/style.css';
 import { CameraShake } from './view/CameraShake';
 import { screenPoint } from './view/screenPoint';
+import { createNature } from './view/nature';
 import { createLighting } from './view/lighting';
 import { CharacterView } from './view/CharacterView';
 import { ThirdPersonCamera } from './view/ThirdPersonCamera';
@@ -107,6 +108,7 @@ async function start(overlay: Overlay): Promise<void> {
     moodData.findIndex((mood) => mood.id === (fixedMood ? params.get('mood') : scheduledMood)),
     0,
   );
+  const nature = createNature(scene, world?.meshes ?? []);
   const { ambience, sounds } = createSound(overlay);
   const applyMood = () => {
     const mood = moodData[moodIndex];
@@ -355,6 +357,7 @@ async function start(overlay: Overlay): Promise<void> {
     if (hud.textContent !== status) hud.textContent = status;
     defeat.update(combat.defeated, combat.canRetry);
     lighting.follow(feet);
+    lighting.drift(nature.update(playing ? Math.min(frameSeconds, 0.1) : 0, moodData[moodIndex]?.id === 'nacht'));
     syncMood();
 
     scene.render();
