@@ -1,6 +1,9 @@
 import type { ControlGroups } from '../data/schema';
 import { renderControls } from './controls';
 
+/** Die Spieleübersicht auf games.elmarhepp.de (Hub). */
+const HUB_URL = 'https://games.elmarhepp.de/';
+
 interface Menu {
   title: string;
   playLabel: string;
@@ -81,7 +84,10 @@ export class Overlay {
     } else {
       const playButton = button(playLabel, () => this.play());
       playButton.className = 'primary';
-      card.append(playButton, button('Steuerung (H)', () => this.toggleControls()));
+      const hub = element('a', 'Zur Spieleübersicht ↗');
+      hub.href = HUB_URL;
+      hub.className = 'hub-link';
+      card.append(playButton, button('Steuerung (H)', () => this.toggleControls()), hub);
     }
     this.root.replaceChildren(card);
     this.root.hidden = false;

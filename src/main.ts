@@ -55,8 +55,8 @@ async function start(overlay: Overlay): Promise<void> {
   enablePhysics(scene, havok, playerConfig.gravity);
   // Nur beim Entwickeln: Stilprobe auf leerem Boden statt Testparcours.
   const probing = import.meta.env.DEV && params.has('stilprobe');
-  // Nur beim Entwickeln: eine Welt aus Blender statt des grauen Parcours (?welt=test oder ?welt=ausschnitt).
-  const worldName = import.meta.env.DEV ? params.get('welt') : null;
+  // Standard ist der Ausschnitt aus Blender (auch im Live-Build). ?welt=test gibt es nur beim Entwickeln.
+  const worldName = probing ? null : (import.meta.env.DEV ? params.get('welt') : null) ?? 'ausschnitt';
   const worlds: Record<string, { data: WorldData; file: string; spawn: string }> = {
     test: { data: testBlockWorld, file: 'test_block', spawn: 'marker_spawn_test_01' },
     ausschnitt: { data: ausschnittWorld, file: 'ausschnitt_v1', spawn: 'marker_spawn_01' },
