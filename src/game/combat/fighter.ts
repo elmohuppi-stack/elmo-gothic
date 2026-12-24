@@ -1,7 +1,6 @@
 /** Kampfzustand der Spielfigur: Waffe, Schlag, Ausdauer, Block, Ausweichen und Trefferreaktion. */
 import type { Vec3 } from '../math';
 import { createAttackState, updateAttack, type AttackConfig, type AttackKind, type AttackState } from './attack';
-import { damage, recover, type Health } from './health';
 import { idlePress, updatePress, type PressState } from './press';
 import { withinAngle } from './reach';
 import { regenerate, spend, type Stamina, type StaminaConfig } from './stamina';
@@ -14,8 +13,8 @@ export interface Flat {
 export interface FighterConfig extends AttackConfig {
   holdTime: number;
   playerHp: number;
-  /** so lange liegt die Figur nach einer Niederlage, in s */
-  playerDownTime: number;
+  /** so lange nach einer Niederlage wird noch kein Neustart angenommen, in s */
+  retryDelay: number;
   stamina: StaminaConfig;
   /** halber Winkel vor der Figur, in dem der Block schützt, in Grad */
   blockHalfAngle: number;
@@ -43,7 +42,9 @@ export interface FighterState {
   drawn: boolean;
   press: PressState;
   attack: AttackState;
-  health: Health;
+  hp: number;
+  /** Zeit seit der Niederlage in s, sonst null. Von selbst steht die Figur nicht wieder auf. */
+  fallen: number | null;
   stamina: Stamina;
   blocking: boolean;
   /** Restzeit des Rucks nach einem abgewehrten Treffer, in s */
@@ -74,7 +75,8 @@ export function createFighterState(config: FighterConfig): FighterState {
     drawn: false,
     press: idlePress,
     attack: createAttackState(),
-    health: { hp: config.playerHp, down: 0 },
+    hp: config.playerHp,
+    fallen: null,
     stamina: { value: config.stamina.max, wait: 0 },
     blocking: false,
     jolt: 0,
@@ -90,9 +92,8 @@ function interrupted(state: FighterState): FighterState {
 }
 
 export function updateFighter(state: FighterState, input: FighterInput, config: FighterConfig, dt: number): FighterState {
-  const health = recover(state.health, config.playerHp, dt);
+  if (state.fallen !== null) return { ...interrupted(state), fallen: state.fallen + dt };
   const rested = () => regenerate(state.stamina, false, config.stamina, dt);
-  if (health.down > 0) return { ...interrupted(state), health, stamina: rested() };
 
   let stagger = state.stagger && { ...state.stagger, left: state.stagger.left - dt };
   if (stagger && stagger.left <= EPSILON) stagger = null;
@@ -100,7 +101,7 @@ export function updateFighter(state: FighterState, input: FighterInput, config: 
   const idle = state.attack.phase === 'idle' && !state.dodge && !stagger;
   // Mitten in einer Aktion lässt sich die Waffe nicht wegstecken.
   const drawn = input.toggle && idle ? !state.drawn : state.drawn;
-  if (!drawn) return { ...interrupted(state), drawn, health, stagger, stamina: rested() };
+  if (!drawn) return { ...interrupted(state), drawn, stagger, stamina: rested() };
 
   let stamina = state.stamina;
   let dodge = state.dodge && { ...state.dodge, time: state.dodge.time + dt };
@@ -127,7 +128,12 @@ export function updateFighter(state: FighterState, input: FighterInput, config: 
   const blocking = input.blockDown && attack.phase === 'idle' && !dodge && !stagger && input.onGround;
   stamina = regenerate(stamina, blocking || attack.phase !== 'idle' || dodge !== null, config.stamina, dt);
   const jolt = blocking ? Math.max(state.jolt - dt, 0) : 0;
-  return { drawn, press: press.state, attack, health, stamina, blocking, jolt, dodge, dodgeWish, stagger };
+  return { ...state, drawn, press: press.state, attack, stamina, blocking, jolt, dodge, dodgeWish, stagger };
+}
+
+/** Der Sturz ist zu sehen gewesen, jetzt darf die Eingabe den Neustart auslösen. */
+export function canRetry(state: FighterState, config: FighterConfig): boolean {
+  return state.fallen !== null && state.fallen >= config.retryDelay;
 }
 
 /** Ein gegnerischer Schlag kommt an. `from` ist der Fußpunkt des Angreifers. */
@@ -139,7 +145,7 @@ export function receiveHit(
   facing: number,
   config: FighterConfig,
 ): { state: FighterState; result: HitResult } {
-  if (state.health.down > 0) return { state, result: 'ignored' };
+  if (state.fallen !== null) return { state, result: 'ignored' };
   if (state.dodge && state.dodge.time < config.dodge.safe) return { state, result: 'dodged' };
 
   const guarded = state.blocking && withinAngle(feet, facing, from, config.blockHalfAngle);
@@ -148,10 +154,10 @@ export function receiveHit(
     return { state: { ...state, stamina: spend(state.stamina, cost, config.stamina), jolt: config.blockJolt }, result: 'blocked' };
   }
 
-  const health = damage(state.health, amount, config.playerDownTime);
+  const hp = Math.max(state.hp - amount, 0);
   const stamina = guarded ? spend(state.stamina, cost, config.stamina) : state.stamina;
-  const next = { ...interrupted(state), health, stamina };
-  if (health.down > 0) return { state: next, result: 'down' };
+  const next = { ...interrupted(state), hp, stamina };
+  if (hp === 0) return { state: { ...next, fallen: 0 }, result: 'down' };
   const x = feet.x - from.x;
   const z = feet.z - from.z;
   const scale = config.stagger.push / Math.max(Math.hypot(x, z), 0.01);

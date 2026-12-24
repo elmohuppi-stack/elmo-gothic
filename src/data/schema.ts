@@ -67,7 +67,6 @@ export const animationSchema = z.strictObject({
     brokenClip: positive,
     downClip: positive,
     fallTime: positive,
-    riseTime: positive,
     dodgeLift: z.number().min(0),
     dodgeLean: z.number().min(0),
   }),
@@ -153,7 +152,7 @@ export const combatSchema = z.strictObject({
   dummyHp: positive,
   dummyDownTime: positive,
   playerHp: positive,
-  playerDownTime: positive,
+  retryDelay: positive,
   stamina: z.strictObject({
     max: positive,
     light: positive,

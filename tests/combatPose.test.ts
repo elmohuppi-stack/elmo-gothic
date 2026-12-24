@@ -82,11 +82,11 @@ describe('Kampfhaltung', () => {
     expect(step(createCombatPose(), state).times.block).toBe(0);
   });
 
-  it('fällt bei einer Niederlage und steht am Ende wieder auf', () => {
-    const down = (left: number) => step(createCombatPose(), { ...armed, health: { hp: 0, down: left } }).times.down;
-    expect(down(rules.playerDownTime)).toBeCloseTo(0);
-    expect(down(rules.playerDownTime / 2)).toBeCloseTo(clips.downClip);
-    expect(down(0.01)).toBeLessThan(0.1);
+  it('fällt bei einer Niederlage und bleibt liegen', () => {
+    const down = (fallen: number) => step(createCombatPose(), { ...armed, hp: 0, fallen }).times.down;
+    expect(down(0)).toBe(0);
+    expect(down(clips.fallTime / 2)).toBeCloseTo(clips.downClip / 2);
+    expect(down(60)).toBeCloseTo(clips.downClip);
   });
 
   it('neigt sich beim Ausweichen in die Richtung des Sprungs', () => {

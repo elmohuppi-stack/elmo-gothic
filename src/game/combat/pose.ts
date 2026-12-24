@@ -29,9 +29,8 @@ export interface CombatPoseConfig {
   hurtClip: number;
   brokenClip: number;
   downClip: number;
-  /** Dauer von Sturz und Aufstehen in s */
+  /** Dauer des Sturzes in s, danach bleibt die Figur liegen */
   fallTime: number;
-  riseTime: number;
   /** Höhe des Ausweichsprungs in m und Neigung in Grad */
   dodgeLift: number;
   dodgeLean: number;
@@ -59,11 +58,8 @@ const between = (from: number, to: number, share: number) => from + (to - from) 
 
 /** Aktion und Zeitpunkt im Clip. Bei `ready` läuft die Zeit frei weiter. */
 function current(state: FighterState, rules: FighterConfig, clips: CombatPoseConfig): { action: Action; time?: number } | null {
-  const { health, stagger, dodge, attack } = state;
-  if (health.down > 0) {
-    const fallen = (rules.playerDownTime - health.down) / clips.fallTime;
-    return { action: 'down', time: clips.downClip * clamp01(Math.min(fallen, health.down / clips.riseTime)) };
-  }
+  const { fallen, stagger, dodge, attack } = state;
+  if (fallen !== null) return { action: 'down', time: clips.downClip * clamp01(fallen / clips.fallTime) };
   if (stagger) {
     const action = stagger.total === rules.stagger.guardBroken ? 'broken' : 'hurt';
     return { action, time: clips[`${action}Clip`] * clamp01(1 - stagger.left / stagger.total) };

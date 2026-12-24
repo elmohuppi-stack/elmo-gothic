@@ -132,9 +132,9 @@ export class CharacterMotor {
     return result;
   }
 
-  teleport(feet: Vector3): void {
+  teleport(feet: Vector3, facing = this.state.facing): void {
     this.controller.setPosition(feet.add(new Vector3(0, this.config.height / 2, 0)));
     this.controller.setVelocity(Vector3.Zero());
-    this.state = createMovementState(this.state.facing);
+    this.state = createMovementState(facing);
   }
 }

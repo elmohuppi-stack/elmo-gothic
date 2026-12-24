@@ -18,6 +18,7 @@ import { createAnimationState, headingOf, updateAnimation } from './game/animati
 import { createCombatPose, updateCombatPose } from './game/combat/pose';
 import { follow } from './game/math';
 import { InputManager } from './input/InputManager';
+import { DefeatScreen } from './ui/defeatScreen';
 import { HelpPanel } from './ui/helpPanel';
 import { Overlay } from './ui/overlay';
 import './ui/style.css';
@@ -201,6 +202,7 @@ async function start(overlay: Overlay): Promise<void> {
     height: playerConfig.height,
   });
   const hud = element('combat');
+  const defeat = new DefeatScreen(element('defeat'));
   const loop = new FixedStepLoop();
   const previous = motor.getFeetToRef(new Vector3());
   const current = previous.clone();
@@ -222,7 +224,7 @@ async function start(overlay: Overlay): Promise<void> {
     playerView.setPaused(true);
     ambience.hush();
     help.setAvailable(false);
-    overlay.showMenu('Pause', 'Weiterspielen');
+    overlay.showMenu('Pause', 'Weiterspielen', undefined, true);
   };
   const resume = () => {
     playing = true;
@@ -261,13 +263,31 @@ async function start(overlay: Overlay): Promise<void> {
     } else resume();
   };
 
+  /** Neuer Versuch am Startpunkt, nach einer Niederlage oder aus dem Pausenmenü. */
+  const restart = () => {
+    combat.restart();
+    input.clear();
+    motor.teleport(spawn, yaw);
+    motor.getFeetToRef(current);
+    previous.copyFrom(current);
+    feet.copyFrom(current);
+    previousFacing = yaw;
+    camera.reset(yaw);
+    animation = createAnimationState();
+    pose = createCombatPose();
+  };
+  overlay.onRestart(restart);
+
   const simulate = (dt: number) => {
     previous.copyFrom(current);
     previousFacing = motor.state.facing;
     clock.advance(dt);
     input.stance = combat.state.drawn;
     const move = input.takeMoveInput(camera.yaw);
-    motor.update(combat.restrict(move, input.takeFightInput(), motor.state.onGround), dt);
+    const keys = input.takeFightInput();
+    // Tastendrücke aus dem Sturz sind hier schon verbraucht, sie lösen nichts aus.
+    if (combat.canRetry && (move.jump || keys.attackPressed)) return restart();
+    motor.update(combat.restrict(move, keys, motor.state.onGround), dt);
     stepPhysics(scene, dt);
     motor.getFeetToRef(current);
     motor.state.facing = combat.update({
@@ -323,6 +343,7 @@ async function start(overlay: Overlay): Promise<void> {
     const status = playing ? combat.status() : '';
     hud.hidden = !status;
     if (hud.textContent !== status) hud.textContent = status;
+    defeat.update(combat.defeated, combat.canRetry);
     lighting.follow(feet);
     syncMood();
 

@@ -6,7 +6,7 @@
   "dummyHp": 100,
   "dummyDownTime": 3,
   "playerHp": 100,
-  "playerDownTime": 3,
+  "retryDelay": 1.8,
   "stamina": { "max": 100, "light": 14, "heavy": 28, "dodge": 24, "blockPerDamage": 1.4, "regen": 26, "delay": 0.7 },
   "blockHalfAngle": 70,
   "blockJolt": 0.3,

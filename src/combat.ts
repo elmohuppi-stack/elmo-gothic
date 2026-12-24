@@ -12,7 +12,7 @@ import { createBeast, hurtBeast, perceive, updateBeast, type BeastState } from '
 import { registerHit } from './game/combat/attack';
 import type { Vec3 } from './game/math';
 import { restrictMove, dodgeDirection } from './game/combat/control';
-import { createFighterState, receiveHit, updateFighter, type Flat, type FighterInput, type FighterState, type HitResult } from './game/combat/fighter';
+import { canRetry, createFighterState, receiveHit, updateFighter, type Flat, type FighterInput, type FighterState, type HitResult } from './game/combat/fighter';
 import { damage, recover, type Health } from './game/combat/health';
 import { inReach } from './game/combat/reach';
 import type { MoveInput } from './game/movement';
@@ -89,7 +89,8 @@ export function createCombat(
   // Das Tier: ein Schlag pro Angriff, Treffer nur über Sicht und Reichweite.
   const beastConfig = beastData;
   const beastView = createBeastView(scene, 'taubwolf');
-  let beast: BeastState = createBeast({ x: beastData.spawn.position[0], z: beastData.spawn.position[2] }, beastData.spawn.yaw, beastConfig);
+  const newBeast = () => createBeast({ x: beastData.spawn.position[0], z: beastData.spawn.position[2] }, beastData.spawn.yaw, beastConfig);
+  let beast: BeastState = newBeast();
   let beastY = beastData.spawn.position[1];
   let beastFlash = 0;
   const beastId = 'taubwolf';
@@ -99,7 +100,8 @@ export function createCombat(
 
   /** Das Tier denkt, bewegt sich und schlägt zu. Trifft ein Schlag, nimmt die Figur Schaden. */
   function stepBeast(feet: Vector3, speed: number, facing: number, dt: number): void {
-    const sees = perceive(beast, feet, speed, beastConfig, sightFrom);
+    // Wer am Boden liegt, ist keine Beute mehr: Das Tier lässt ab und kehrt zurück.
+    const sees = fighter.fallen === null && perceive(beast, feet, speed, beastConfig, sightFrom);
     const free = (a: Flat, b: Flat) => sightAt(at(a, beastY + 0.4), at(b, beastY + 0.4));
     const step = updateBeast(beast, sees, { x: feet.x, z: feet.z }, beastConfig, dt, free);
     beast = step.state;
@@ -177,6 +179,27 @@ export function createCombat(
       }
       return next;
     },
+    get defeated() {
+      return fighter.fallen !== null;
+    },
+    /** Darf die Eingabe jetzt den Neustart auslösen? */
+    get canRetry() {
+      return canRetry(fighter, config);
+    },
+    /** Neuer Versuch: Figur, Tier und Testziele wie am Anfang, nichts vom alten Kampf bleibt. */
+    restart() {
+      fighter = createFighterState(config);
+      keys = { toggle: false, attackPressed: false, attackDown: false, blockDown: false };
+      dodge = null;
+      message = { text: '', left: 0 };
+      beast = newBeast();
+      beastY = beastData.spawn.position[1];
+      beastFlash = 0;
+      for (const target of targets) {
+        target.health = { hp: config.dummyHp, down: 0 };
+        target.flash = 0;
+      }
+    },
     /** Beim Pausieren: ein offener Tastendruck verfällt. */
     interrupt() {
       fighter = { ...fighter, press: { held: null }, blocking: false };
@@ -193,7 +216,8 @@ export function createCombat(
       }
     },
     status(): string {
-      const parts = [fighter.drawn ? 'Waffe gezogen' : ''];
+      if (fighter.fallen !== null) return '';
+      const parts = [fighter.drawn || fighter.hp < config.playerHp ? `Leben ${fighter.hp}` : ''];
       if (fighter.drawn) parts.push(`Ausdauer ${Math.round(fighter.stamina.value)}`);
       if (fighter.blocking) parts.push('Block');
       if (message.left > 0 && message.text) parts.push(message.text);

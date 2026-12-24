@@ -23,7 +23,6 @@
     "brokenClip": 0.43,
     "downClip": 2.4,
     "fallTime": 1.3,
-    "riseTime": 0.8,
     "dodgeLift": 0.16,
     "dodgeLean": 14
   }

@@ -8,6 +8,7 @@ interface Menu {
   title: string;
   playLabel: string;
   note: string | undefined;
+  restart: boolean;
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = ''): HTMLElementTagNameMap[K] {
@@ -30,6 +31,7 @@ export class Overlay {
   private menu: Menu | undefined;
   private controlsOpen = false;
   private play: () => void = () => undefined;
+  private restart: () => void = () => undefined;
   private toggleSound: () => void = () => undefined;
   private soundOn = true;
 
@@ -44,6 +46,11 @@ export class Overlay {
 
   onPlay(handler: () => void): void {
     this.play = handler;
+  }
+
+  /** „Von vorn beginnen“ im Pausenmenü, danach geht das Spiel weiter. */
+  onRestart(handler: () => void): void {
+    this.restart = handler;
   }
 
   /** Der Umschalter im Menü. Der Zustand wird von außen gesetzt und gespeichert. */
@@ -63,8 +70,8 @@ export class Overlay {
     this.root.hidden = false;
   }
 
-  showMenu(title: string, playLabel: string, note?: string): void {
-    this.menu = { title, playLabel, note };
+  showMenu(title: string, playLabel: string, note?: string, restart = false): void {
+    this.menu = { title, playLabel, note, restart };
     this.controlsOpen = false;
     this.render();
   }
@@ -86,7 +93,7 @@ export class Overlay {
 
   private render(): void {
     if (!this.menu) return;
-    const { title, playLabel, note } = this.menu;
+    const { title, playLabel, note, restart } = this.menu;
     const card = element('div');
     card.className = 'card';
     card.append(element('h1', title));
@@ -101,7 +108,15 @@ export class Overlay {
       hub.className = 'hub-link';
       const sound = button(this.soundOn ? 'Ton: an' : 'Ton: aus', () => this.toggleSound());
       sound.setAttribute('aria-pressed', String(this.soundOn));
-      card.append(playButton, button('Steuerung (H)', () => this.toggleControls()), sound, hub);
+      card.append(playButton);
+      if (restart) {
+        const again = () => {
+          this.restart();
+          this.play();
+        };
+        card.append(button('Von vorn beginnen', again));
+      }
+      card.append(button('Steuerung (H)', () => this.toggleControls()), sound, hub);
     }
     this.root.replaceChildren(card);
     this.root.hidden = false;

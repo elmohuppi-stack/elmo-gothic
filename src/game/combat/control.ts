@@ -28,7 +28,7 @@ export function forcedMotion(state: FighterState, config: FighterConfig): Flat |
 
 export function restrictMove(state: FighterState, input: MoveInput, config: FighterConfig): MoveInput {
   const still = { ...input, forward: 0, right: 0, jump: false, stance: false };
-  if (state.health.down > 0) return still;
+  if (state.fallen !== null) return still;
   if (state.dodge || state.stagger) return { ...still, push: forcedMotion(state, config) };
   // Beim Ausholen dreht sich die Figur noch zum Ziel, danach liegt die Richtung fest.
   if (state.attack.phase !== 'idle') return { ...still, stance: state.attack.phase === 'windup' };

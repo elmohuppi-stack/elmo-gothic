@@ -39,6 +39,14 @@ export class ThirdPersonCamera {
     this.probe.filterCollideMask = COLLISION.world;
   }
 
+  /** Springt ohne Nachlauf hinter die Figur, nach dem Versetzen. */
+  reset(yaw: number): void {
+    this.yaw = yaw;
+    this.pitch = this.config.startPitch;
+    this.distance = this.config.distance;
+    this.initialised = false;
+  }
+
   rotate(mouseX: number, mouseY: number): void {
     this.turn(mouseX * this.config.sensitivity, mouseY * this.config.sensitivity);
   }

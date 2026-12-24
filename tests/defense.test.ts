@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { combatConfig as config, playerConfig, animationConfig } from '../src/data';
+import { animationConfig, ausschnittWorld, beastData, combatConfig as config, combatPoseConfig, playerConfig } from '../src/data';
 import { updateMovement, createMovementState, type Ground, type MoveInput } from '../src/game/movement';
-import { createFighterState, receiveHit, updateFighter, type FighterInput, type FighterState } from '../src/game/combat/fighter';
+import { canRetry, createFighterState, receiveHit, updateFighter, type FighterInput, type FighterState } from '../src/game/combat/fighter';
 import { restrictMove, dodgeDirection } from '../src/game/combat/control';
 import { regenerate, spend } from '../src/game/combat/stamina';
 import { updateAnimation, createAnimationState, strideOf, type Motion } from '../src/game/animation';
@@ -61,7 +61,7 @@ describe('Block', () => {
     const guard = run(drawn(), { blockDown: true }, DT);
     const { state, result } = receiveHit(guard, 10, front, ahead, 0, config);
     expect(result).toBe('blocked');
-    expect(state.health.hp).toBe(config.playerHp);
+    expect(state.hp).toBe(config.playerHp);
     expect(state.stamina.value).toBeCloseTo(config.stamina.max - 10 * config.stamina.blockPerDamage);
   });
 
@@ -69,14 +69,14 @@ describe('Block', () => {
     const guard = run(drawn(), { blockDown: true }, DT);
     const { state, result } = receiveHit(guard, 10, behind, ahead, 0, config);
     expect(result).toBe('hurt');
-    expect(state.health.hp).toBe(config.playerHp - 10);
+    expect(state.hp).toBe(config.playerHp - 10);
   });
 
   it('bricht bei leerer Ausdauer, der Schlag geht durch', () => {
     const guard = { ...run(drawn(), { blockDown: true }, DT), stamina: { value: 0, wait: 0 } };
     const { state, result } = receiveHit(guard, 10, front, ahead, 0, config);
     expect(result).toBe('broken');
-    expect(state.health.hp).toBe(config.playerHp - 10);
+    expect(state.hp).toBe(config.playerHp - 10);
     expect(state.stagger).not.toBeNull();
   });
 });
@@ -122,13 +122,56 @@ describe('Trefferreaktion', () => {
     expect(run(state, {}, config.stagger.time + DT).stagger).toBeNull();
   });
 
-  it('geht bei null Lebenspunkten zu Boden und steht wieder auf', () => {
-    const { state, result } = receiveHit(drawn(), 999, front, ahead, 0, config);
+});
+
+describe('Niederlage', () => {
+  const fallen = () => receiveHit(drawn(), 999, front, ahead, 0, config);
+
+  it('beginnt bei null Lebenspunkten und endet nicht von selbst', () => {
+    const { state, result } = fallen();
     expect(result).toBe('down');
-    expect(state.health.down).toBe(config.playerDownTime);
-    expect(receiveHit(state, 10, front, ahead, 0, config).result).toBe('ignored');
-    const up = run(state, {}, config.playerDownTime + DT);
-    expect(up.health).toEqual({ hp: config.playerHp, down: 0 });
+    expect(state.hp).toBe(0);
+    const later = run(state, {}, 30);
+    expect(later.hp).toBe(0);
+    expect(later.fallen).toBeCloseTo(30);
+  });
+
+  it('nimmt weder Treffer noch Eingaben an', () => {
+    const { state } = fallen();
+    expect(receiveHit(state, 10, front, ahead, 0, config)).toEqual({ state, result: 'ignored' });
+    const pushed = run(state, { toggle: true, attackPressed: true, attackDown: true, blockDown: true, dodge: { x: 1, z: 0 } }, 1);
+    expect(pushed).toMatchObject({ drawn: true, blocking: false, dodge: null, dodgeWish: null, stagger: null });
+    expect(pushed.attack).toMatchObject({ phase: 'idle', buffered: null });
+    const move = restrictMove(state, { forward: 1, right: 1, sprint: true, walk: false, jump: true, cameraYaw: 0 }, config);
+    expect(move).toMatchObject({ forward: 0, right: 0, jump: false });
+  });
+
+  it('bricht einen laufenden Schlag, Block und Ausweichschritt ab', () => {
+    for (const input of [{ attackPressed: true }, { blockDown: true }]) {
+      const { state } = receiveHit(run(drawn(), input, DT), 999, behind, ahead, 0, config);
+      expect(state).toMatchObject({ blocking: false, attack: { phase: 'idle' }, dodge: null });
+    }
+  });
+
+  it('erlaubt den Neustart erst nach dem Sturz, dann jederzeit', () => {
+    expect(canRetry(drawn(), config)).toBe(false);
+    const { state } = fallen();
+    expect(canRetry(state, config)).toBe(false);
+    expect(canRetry(run(state, {}, config.retryDelay - 0.1), config)).toBe(false);
+    expect(canRetry(run(state, {}, config.retryDelay + DT), config)).toBe(true);
+    expect(canRetry(run(state, {}, 600), config)).toBe(true);
+  });
+
+  it('zeigt den ganzen Sturz, bevor der Neustart möglich ist', () => {
+    expect(combatPoseConfig.fallTime).toBeLessThan(config.retryDelay);
+  });
+});
+
+describe('Startpunkt', () => {
+  it('liegt außerhalb der Sicht des Tiers, auch wenn man rennt', () => {
+    const spawn = ausschnittWorld.markers.find((marker) => marker.id === 'marker_spawn_01')?.position ?? [0, 0, 0];
+    const distance = Math.hypot(spawn[0] - beastData.spawn.position[0], spawn[2] - beastData.spawn.position[2]);
+    expect(distance).toBeGreaterThan(beastData.sight + beastData.movingSight);
   });
 });
 
