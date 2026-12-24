@@ -17,11 +17,12 @@ const KEYS = {
   mood: ['KeyN'],
   debug: ['F3', 'Backquote'],
   help: ['KeyH'],
-  weapon: ['Digit1'],
+  weapon: ['KeyR'],
   block: ['KeyQ'],
   attack: ['KeyF'],
-  spin: ['KeyR'],
-  thrust: ['KeyC'],
+  spin: ['KeyX'],
+  thrust: ['KeyV'],
+  heavy: ['KeyG'],
   interact: ['KeyE'],
   journal: ['KeyJ'],
   inventory: ['KeyI'],
@@ -48,7 +49,7 @@ export class InputManager {
   onToggleHelp: () => void = () => undefined;
   /** In Kampfhaltung gehen A und D zur Seite, sonst drehen sie die Kamera. Die Pfeile drehen immer. */
   stance = false;
-  /** Im Gespräch wählen die Ziffern Antworten, die Taste 1 zieht dann keine Waffe. */
+  /** Im Gespräch wählen die Ziffern Antworten, sie lösen dann nichts anderes aus. */
   talking = false;
   onInteract: () => void = () => undefined;
   onChoice: (index: number) => void = () => undefined;
@@ -71,6 +72,7 @@ export class InputManager {
       if (this.matches(KEYS.attack, event.code)) this.attackPressed = true;
       if (this.matches(KEYS.spin, event.code)) this.special = 'spin';
       if (this.matches(KEYS.thrust, event.code)) this.special = 'thrust';
+      if (this.matches(KEYS.heavy, event.code)) this.special = 'heavy';
       if (this.matches(KEYS.debug, event.code)) this.onToggleDebug();
       if (this.matches(KEYS.tuning, event.code)) this.onToggleTuning();
       if (this.matches(KEYS.help, event.code)) this.onToggleHelp();

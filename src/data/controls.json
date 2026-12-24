@@ -14,11 +14,11 @@
   {
     "title": "Kampf",
     "entries": [
-      { "keys": "1", "action": "Waffe ziehen / wegstecken (Schlagen und Blocken ziehen sie von selbst)" },
+      { "keys": "R", "action": "Waffe ziehen / wegstecken (Schlagen und Blocken ziehen sie von selbst)" },
       { "keys": "F oder Linksklick", "action": "leichter Angriff" },
-      { "keys": "F oder Linksklick halten", "action": "schwerer Angriff" },
-      { "keys": "C", "action": "Ausfallstoß: springt vor, bringt den Gegner aus dem Tritt" },
-      { "keys": "R", "action": "Wirbelschlag: trifft rundum, bringt den Gegner aus dem Tritt" },
+      { "keys": "F oder Linksklick halten, G", "action": "schwerer Angriff" },
+      { "keys": "V", "action": "Ausfallstoß: springt vor, bringt den Gegner aus dem Tritt" },
+      { "keys": "X", "action": "Wirbelschlag: trifft rundum, bringt den Gegner aus dem Tritt" },
       { "keys": "Q oder Rechtsklick", "action": "blocken, auch mitten im Ausholen" },
       { "keys": "Block im letzten Moment", "action": "Parade: der Gegner taumelt" },
       { "keys": "Schlag nach dem Block", "action": "Konter: schneller und stärker" },
