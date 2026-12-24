@@ -1,17 +1,15 @@
-/** Ein stehender Bewohner: dieselbe Figur wie der Spieler, andere Kleiderfarbe, atmet im Stand. */
+/** Ein stehender Bewohner: eigene Figur mit demselben Skelett wie der Spieler, atmet im Stand. */
 import '@babylonjs/core/Animations/animatable';
 import { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
-import type { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
-import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Scene } from '@babylonjs/core/scene';
 import '@babylonjs/loaders/glTF/2.0';
 import { assetUrl } from '../engine/assetUrl';
 
-export async function createNpcView(scene: Scene, id: string, position: Vector3, yaw: number, height: number, tint: string) {
+export async function createNpcView(scene: Scene, id: string, position: Vector3, yaw: number, height: number, figure: string) {
   const [model, library] = await Promise.all([
-    LoadAssetContainerAsync(assetUrl('models/character/player.glb'), scene),
+    LoadAssetContainerAsync(assetUrl(`models/character/${figure}.glb`), scene),
     LoadAssetContainerAsync(assetUrl('models/character/animations.glb'), scene, { pluginOptions: { gltf: { animationStartMode: 0 } } }),
   ]);
   model.addAllToScene();
@@ -26,11 +24,6 @@ export async function createNpcView(scene: Scene, id: string, position: Vector3,
   for (const node of model.rootNodes) node.parent = turn;
   const { min, max } = turn.getHierarchyBoundingVectors(true, (mesh) => mesh.name !== 'hair');
   turn.scaling.setAll(height / (max.y - min.y));
-
-  for (const material of model.materials) {
-    // Der Loader lädt sein PBR-Material selbst nach; ein fester Import vergrößerte das Hauptpaket um 200 KB.
-    if (material.name.startsWith('MI_Peasant')) (material as PBRMaterial).albedoColor = Color3.FromHexString(tint).toLinearSpace().scale(2);
-  }
 
   const nodes = new Map(model.transformNodes.map((node) => [node.name, node]));
   const idle = library.animationGroups.find((group) => group.name === 'Idle_Loop');

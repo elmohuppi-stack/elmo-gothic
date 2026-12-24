@@ -43,7 +43,7 @@ export async function createStory(
   const npcs = await Promise.all(
     placeData.npcs.map(async (npc) => {
       const position = at(npc.marker);
-      const view = await createNpcView(scene, npc.id, position, npc.yaw, playerHeight, npc.tint);
+      const view = await createNpcView(scene, npc.id, position, npc.yaw, playerHeight, npc.model);
       casters.push(...view.meshes);
       // Fest, aber kein Sichthindernis: eigene Kollisionsgruppe.
       const body = CreateCylinder(`${npc.id}_body`, { height: playerHeight, diameter: NPC_RADIUS * 2 }, scene);

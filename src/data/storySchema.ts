@@ -51,7 +51,7 @@ export const dialogueSchema = z.strictObject({
 
 /** Wo in der Welt jemand steht oder etwas liegt. Orte kommen als Marker aus Blender. */
 export const placesSchema = z.strictObject({
-  npcs: z.array(z.strictObject({ id, name: text, marker: id, yaw: z.number(), dialogue: id, tint: z.string() })),
+  npcs: z.array(z.strictObject({ id, name: text, marker: id, yaw: z.number(), dialogue: id, model: id })),
   pickups: z.array(z.strictObject({ id, item: id, marker: id })),
   campfire: z.strictObject({ marker: id }),
   /** Stille am Taubstein: ab `outer` wird es leiser, ab `inner` ist es stumm (m). */

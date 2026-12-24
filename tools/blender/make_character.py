@@ -1,18 +1,20 @@
 """Baut die Spielfigur aus Basisfigur und Kleidung.
 
 Aufruf (Blender 5.x, ohne Oberfläche):
-    /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/make_character.py
+    /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/make_character.py -- player
+    (ebenso „-- npc_foreman“; die Figuren stehen unten in CHARACTERS)
 
 Quellen:
 - assets-src/character/            Basisfigur (Universal Base Characters)
 - assets-src/download/…/Legacy/    Bauernkleidung. Nur die Legacy-Fassung passt zum Skelett dieser Basisfigur.
 - assets-src/download/universal-base-characters/  Frisur und Bart (Universal Base Characters, Standard)
 
-Ergebnis: public/assets/models/character/player.glb mit einem Skelett, ohne Animationen.
+Ergebnis: public/assets/models/character/<Name>.glb mit einem Skelett, ohne Animationen.
 Von der Basisfigur bleibt nur der Kopf. Arme und Hände bringt die Kleidung mit.
-Dazu kommen Scheitel und Bart.
+Dazu kommen Frisur und Bart. Figuren unterscheiden sich in Kleiderfarbe, Frisur und Haarfarbe.
 """
 import os
+import sys
 
 import bmesh
 import bpy
@@ -26,20 +28,29 @@ PACK = os.path.join(
 OUTFIT = os.path.join(PACK, "Legacy", "Exports", "glTF (Godot-Unreal)", "Outfits", "Male_Peasant.gltf")
 # Die Legacy-Datei nennt Texturen, die nicht neben ihr liegen.
 TEXTURE_DIRS = [os.path.join(PACK, "Textures", folder) for folder in ("Peasant", "Base")]
-# Zweite Farbe der Bauernkleidung (braun).
-REPLACE = {"T_Peasant_BaseColor.png": "T_Peasant_2_BaseColor.png"}
 HAIR_DIR = os.path.join(
     ROOT, "assets-src", "download", "universal-base-characters", "x", "Universal Base Characters[Standard]",
     "Hairstyles", "Rigged to Head Bone", "glTF (Godot -Unreal)",
 )
+# Haarfarben linear, werden mit der grauen Haartextur multipliziert.
+BROWN = ((0.17, 0.095, 0.05, 1.0), (0.05, 0.028, 0.015, 1.0))  # Haare, Brauen
+GREY = ((0.55, 0.53, 0.5, 1.0), (0.22, 0.21, 0.2, 1.0))
+# Je Figur: Farbfassung der Bauernkleidung, Frisur aus dem Paket, Haarfarbe.
+CHARACTERS = {
+    "player": {"cloth": "T_Peasant_2_BaseColor.png", "hair": "Hair_SimpleParted", "color": BROWN},
+    # Wenzel: älter, grau und kurz geschoren, im hellen Hemd. Von weitem nicht mit dem Spieler zu verwechseln.
+    "npc_foreman": {"cloth": "T_Peasant_BaseColor.png", "hair": "Hair_Buzzed", "color": GREY},
+}
+NAME = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "player"
+LOOK = CHARACTERS[NAME]
+REPLACE = {"T_Peasant_BaseColor.png": LOOK["cloth"]}
 # Meshname im Spiel: Datei im Frisurenpaket. CharacterView rechnet "hair" nicht zur Körpergröße.
-HAIR = {"hair": "Hair_SimpleParted", "beard": "Hair_Beard"}
-OUT = os.path.join(ROOT, "public", "assets", "models", "character", "player.glb")
+HAIR = {"hair": LOOK["hair"], "beard": "Hair_Beard"}
+HAIR_TINT, BROW_COLOR = LOOK["color"]
+OUT = os.path.join(ROOT, "public", "assets", "models", "character", f"{NAME}.glb")
 
 HEAD_BONES = ("head", "neck_01")
 TEXTURE_SIZE = 1024
-BROW_COLOR = (0.05, 0.028, 0.015, 1.0)  # linear
-HAIR_TINT = (0.17, 0.095, 0.05, 1.0)  # linear, wird mit der grauen Haartextur multipliziert
 
 
 def load(path):
