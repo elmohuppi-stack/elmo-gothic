@@ -26,6 +26,15 @@
     ]
   },
   {
+    "title": "Lager und Aufgaben",
+    "entries": [
+      { "keys": "E", "action": "ansprechen, aufheben, im Gespräch weiter" },
+      { "keys": "1 bis 4", "action": "im Gespräch: Antwort wählen" },
+      { "keys": "J", "action": "Tagebuch ein / aus" },
+      { "keys": "I", "action": "Inventar ein / aus" }
+    ]
+  },
+  {
     "title": "Ansicht und Hilfe",
     "entries": [
       { "keys": "Esc", "action": "Pause und Menü" },

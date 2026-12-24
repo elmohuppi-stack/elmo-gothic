@@ -1,5 +1,5 @@
 {
-  "npcs": [{ "id": "npc_foreman", "name": "Wenzel", "marker": "marker_npc_foreman_01", "yaw": 3.6, "dialogue": "dialogue_foreman", "tint": "#8d9486" }],
+  "npcs": [{ "id": "npc_foreman", "name": "Wenzel", "marker": "marker_npc_foreman_01", "yaw": 3.6, "dialogue": "dialogue_foreman", "tint": "#a8c0b0" }],
   "pickups": [{ "id": "pickup_axe_01", "item": "item_burner_axe", "marker": "marker_axe_01" }],
   "campfire": { "marker": "marker_camp_fire_01" },
   "silence": { "marker": "marker_cave_01", "inner": 14, "outer": 30 },

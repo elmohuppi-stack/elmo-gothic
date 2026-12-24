@@ -8,7 +8,8 @@ import { ambienceConfig, animationConfig, ausschnittWorld, beastData, cameraConf
 import type { WorldData } from './data';
 import { GameClock, entryAt, parseClockTime } from './core/GameClock';
 import { DebugOverlay } from './debug/DebugOverlay';
-import { TuningPanel } from './debug/TuningPanel';
+import { createTuning } from './debug/tuning';
+import { createStory } from './story';
 import { CharacterMotor } from './engine/CharacterMotor';
 import { buildLevel } from './engine/level';
 import { Ambience } from './engine/ambience';
@@ -164,45 +165,7 @@ async function start(overlay: Overlay): Promise<void> {
     moodIndex = (moodIndex + 1) % moodData.length;
     applyMood();
   };
-  const tuning = new TuningPanel(element('tuning'), [
-    {
-      title: 'player',
-      target: playerConfig,
-      ranges: {
-        walkSpeed: [0.5, 3, 0.1],
-        runSpeed: [2, 7, 0.1],
-        sprintSpeed: [4, 10, 0.1],
-        acceleration: [5, 80, 1],
-        airAcceleration: [0, 30, 1],
-        turnSpeed: [3, 30, 0.5],
-        jumpHeight: [0.4, 2, 0.05],
-        gravity: [8, 40, 0.5],
-        coyoteTime: [0, 0.3, 0.01],
-        jumpBufferTime: [0, 0.3, 0.01],
-      },
-    },
-    {
-      title: 'camera',
-      target: cameraConfig,
-      ranges: {
-        distance: [2, 8, 0.1],
-        targetHeight: [0.8, 2.2, 0.05],
-        sensitivity: [0.0005, 0.006, 0.0001],
-        gamepadSpeed: [1, 5, 0.1],
-        keyTurnSpeed: [0.5, 5, 0.1],
-      },
-    },
-    {
-      title: 'animation',
-      target: animationConfig,
-      ranges: {
-        walkCycle: [0.7, 1.4, 0.02],
-        runCycle: [0.5, 1, 0.02],
-        sprintCycle: [0.4, 1, 0.02],
-        fadeTime: [0.05, 0.5, 0.01],
-      },
-    },
-  ]);
+  const tuning = createTuning(element('tuning'), playerConfig, cameraConfig, animationConfig);
   input.onToggleTuning = () => tuning.toggle();
 
   const shake = new CameraShake(feedbackConfig.shakeTime);
@@ -215,8 +178,17 @@ async function start(overlay: Overlay): Promise<void> {
   }, feedbackConfig, (strength, hurt) => {
     if (!calmCamera.matches) shake.trigger(strength);
     if (hurt) fightHud.flashHurt();
-  }, (cue) => sounds.play(cue));
+  }, (cue) => sounds.play(cue), () => story?.armed() ?? true);
   lighting.addCasters(combat.casters);
+  // Die Geschichte braucht die Orte aus dem Ausschnitt.
+  const story = worldName === 'ausschnitt' && world ? await createStory(scene, world.markers, element('story'), playerConfig.height, () => undefined) : undefined;
+  if (story) {
+    lighting.addCasters(story.casters);
+    input.onInteract = () => playing && story.interact();
+    input.onChoice = (index) => playing && story.select(index);
+    input.onToggleJournal = () => playing && story.toggle('journal');
+    input.onToggleInventory = () => playing && story.toggle('inventory');
+  }
   const hud = element('combat');
   const defeat = new DefeatScreen(element('defeat'));
   const loop = new FixedStepLoop();
@@ -302,8 +274,14 @@ async function start(overlay: Overlay): Promise<void> {
     if (combat.frozen(dt)) return;
     clock.advance(dt);
     input.stance = combat.state.drawn;
-    const move = input.takeMoveInput(camera.yaw);
-    const keys = input.takeFightInput();
+    let move = input.takeMoveInput(camera.yaw);
+    let keys = input.takeFightInput();
+    // Im Gespräch steht die Figur still.
+    input.talking = story?.talking ?? false;
+    if (input.talking) {
+      move = { ...move, forward: 0, right: 0, jump: false };
+      keys = { toggle: false, attackPressed: false, attackDown: false, special: null, blockDown: false };
+    }
     // Tastendrücke aus dem Sturz sind hier schon verbraucht, sie lösen nichts aus.
     if (combat.canRetry && (move.jump || keys.attackPressed)) return restart();
     motor.update(combat.restrict(move, keys, motor.state.onGround, current, motor.state.facing), dt);
@@ -350,6 +328,8 @@ async function start(overlay: Overlay): Promise<void> {
       camera.rotateStick(input.look.x, input.look.y, Math.min(frameSeconds, 0.1));
       playerView.animate(animation, pose, animationConfig.landClipRatio);
     }
+    input.talking = story?.talking ?? false;
+    story?.update(feet, camera.yaw, playing, Math.min(frameSeconds, 0.1));
     camera.update(feet, Math.min(frameSeconds, 0.1), combat.state.drawn || combat.enemy !== null, shake.next(frameSeconds));
 
     playerView.root.position.copyFrom(feet);
@@ -382,7 +362,7 @@ async function start(overlay: Overlay): Promise<void> {
 
   overlay.showMenu('Elmo-Gothic', 'Spielen');
   if (import.meta.env.DEV) {
-    const game = { motor, camera, scene, engine, view: playerView, animation: () => animation, combat };
+    const game = { motor, camera, scene, engine, view: playerView, animation: () => animation, combat, story };
     Object.assign(window, { game });
   }
 }

@@ -84,7 +84,7 @@ def campfire():
     stone = nature("Pebble_Round_2")
     for i in range(11):
         a = i / 11 * 2 * math.pi
-        place(stone, (CAMP[0] + 0.55 * math.cos(a), CAMP[1] + 0.55 * math.sin(a), z), rng.uniform(0, 360), rng.uniform(1.8, 2.6), "stein")
+        place(stone, (CAMP[0] + 0.5 * math.cos(a), CAMP[1] + 0.5 * math.sin(a), z), rng.uniform(0, 360), rng.uniform(0.55, 0.8), "stein")
     wood = material("scheit", (0.09, 0.05, 0.025))
     for i in range(4):
         log(f"feuer_scheit_{i + 1}", (CAMP[0], CAMP[1], z + 0.08 + 0.04 * i), i * math.pi / 4 + 0.3, wood)

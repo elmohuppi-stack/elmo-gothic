@@ -318,6 +318,8 @@ Stand 5.1 (24.12.2026): Logik in `game/story/` und `game/savegame/`, Inhalte in 
 
 Stand 5.2 (24.12.2026): Höhleneingang am Hang im Nordwesten, Feuerstelle vor dem Haus und ein ausgetretener Pfad dazwischen (`tools/blender/ausschnitt_orte.py`, `ausschnitt_hoehle.py`). Die Plätze werden nachträglich freigeräumt, der übrige Wald bleibt wie zuvor. Grauer Staub am Boden ist das sichtbare Zeichen der Stille. Der Wolf steht vor der Höhle und schaut am Hang entlang: Vom Dorf aus sieht er einen kommen, von Nordosten her liegt die Axt in seinem Rücken. Ein Test läuft mit Havok den Weg vom Start zur Höhle.
 
+Stand 5.3 (24.12.2026): `src/story.ts` verbindet Ansprechen (E), Gespräch (Ziffern 1 bis 4, E für „Weiter“), Aufheben, Tagebuch (J) und Inventar (I). Gezielt wird mit der Kamerarichtung (Reichweite und Winkel in `places.json`). Wenzel ist die Spielerfigur mit anderer Kleiderfarbe. Im Gespräch steht die Figur still. Ohne Schürstange gibt es weder Schlag noch Block; sie ersetzt das Schwert, die Kampfwerte sind dieselben. Ein erschlagener Wolf bleibt liegen und steht nicht wieder auf. Am Gamepad gibt es noch kein Ansprechen.
+
 **Phase 6: Inventar und Charakter**
 1. Gegenstände, Stapel, Ausrüstungsplätze als getestete Logik.
 2. Eine einzige Stelle berechnet abgeleitete Werte wie Schaden und Schutz.

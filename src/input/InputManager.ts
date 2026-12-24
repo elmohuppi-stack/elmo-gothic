@@ -22,9 +22,14 @@ const KEYS = {
   attack: ['KeyF'],
   spin: ['KeyR'],
   thrust: ['KeyC'],
+  interact: ['KeyE'],
+  journal: ['KeyJ'],
+  inventory: ['KeyI'],
 } as const;
+/** Antworten im Gespräch */
+const CHOICES = ['Digit1', 'Digit2', 'Digit3', 'Digit4'];
 
-const GAME_KEYS = new Set<string>(Object.values(KEYS).flat());
+const GAME_KEYS = new Set<string>([...Object.values(KEYS).flat(), ...CHOICES]);
 
 /** Übersetzt Tasten und Maus in Aktionen. Spiellogik sieht nie Tastencodes. */
 export class InputManager {
@@ -43,6 +48,12 @@ export class InputManager {
   onToggleHelp: () => void = () => undefined;
   /** In Kampfhaltung gehen A und D zur Seite, sonst drehen sie die Kamera. Die Pfeile drehen immer. */
   stance = false;
+  /** Im Gespräch wählen die Ziffern Antworten, die Taste 1 zieht dann keine Waffe. */
+  talking = false;
+  onInteract: () => void = () => undefined;
+  onChoice: (index: number) => void = () => undefined;
+  onToggleJournal: () => void = () => undefined;
+  onToggleInventory: () => void = () => undefined;
   private pad: PadActions | undefined;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -50,7 +61,11 @@ export class InputManager {
       if (!GAME_KEYS.has(event.code) || event.metaKey || event.ctrlKey) return;
       event.preventDefault();
       if (event.repeat) return;
+      if (this.talking && CHOICES.includes(event.code)) return this.onChoice(CHOICES.indexOf(event.code));
       this.held.add(event.code);
+      if (this.matches(KEYS.interact, event.code)) this.onInteract();
+      if (this.matches(KEYS.journal, event.code)) this.onToggleJournal();
+      if (this.matches(KEYS.inventory, event.code)) this.onToggleInventory();
       if (this.matches(KEYS.jump, event.code)) this.jumpPressed = true;
       if (this.matches(KEYS.weapon, event.code)) this.weaponPressed = true;
       if (this.matches(KEYS.attack, event.code)) this.attackPressed = true;

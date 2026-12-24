@@ -65,6 +65,8 @@ export function createCombat(
   /** Kamera-Ruck in m, `hurt`: der Treffer hat Leben gekostet */
   onImpact: (shake: number, hurt: boolean) => void,
   onSound: (cue: SoundCue) => void,
+  /** Ohne Waffe gibt es weder Schlag noch Block */
+  armed: () => boolean,
 ) {
   let fighter: FighterState = createFighterState(config);
   const weapon = createWeaponView(scene, attachWeapon);
@@ -125,6 +127,12 @@ export function createCombat(
 
   /** Das Tier denkt, bewegt sich und schlägt zu. Trifft ein Schlag, nimmt die Figur Schaden. */
   function stepBeast(feet: Vector3, speed: number, facing: number, dt: number): void {
+    // Ein erschlagenes Tier bleibt liegen, es steht nicht wieder auf.
+    if (beast.phase === 'down') {
+      beast = { ...beast, time: beast.time + dt };
+      beastPose = updateBeastPose(beastPose, beast, 0, Math.hypot(feet.x - beast.x, feet.z - beast.z), beastConfig, feedback, dt);
+      return;
+    }
     // Wer am Boden liegt, ist keine Beute mehr: Das Tier lässt ab und kehrt zurück.
     const sees = fighter.fallen === null && perceive(beast, feet, speed, beastConfig, sightFrom);
     const free = (a: Flat, b: Flat) => sightAt(at(a, beastY + 0.4), at(b, beastY + 0.4));
@@ -172,7 +180,7 @@ export function createCombat(
      * Mit gezogener Waffe ist die Sprungtaste das Ausweichen.
      */
     restrict(move: MoveInput, keyState: FightKeys, onGround: boolean, feet: Vec3, facing: number): MoveInput {
-      keys = keyState;
+      keys = armed() ? keyState : NO_KEYS;
       dodge = fighter.drawn && move.jump && onGround ? dodgeDirection(move) : null;
       const target = beast.phase === 'down' ? null : { x: beast.x, y: beastY, z: beast.z };
       const face = faceTarget(fighter, move, config, feet, target, beastConfig.hurtRadius);
@@ -259,13 +267,24 @@ export function createCombat(
     get canRetry() {
       return canRetry(fighter, config);
     },
-    /** Neuer Versuch: Figur, Tier und Testziele wie am Anfang, nichts vom alten Kampf bleibt. */
-    restart() {
+    /** Lebenspunkte und ob das Tier noch lebt, für den Spielstand */
+    get snapshot() {
+      return { hp: fighter.hp, beastAlive: beast.phase !== 'down' };
+    },
+    /** Das Tier hat die Figur bemerkt: jetzt wird nicht gespeichert. */
+    get engaged() {
+      return fighter.fallen !== null || (beast.phase !== 'down' && beast.phase !== 'rest' && beast.phase !== 'return');
+    },
+    /** Neuer Versuch: Figur, Tier und Testziele wie am Anfang oder wie im Spielstand, nichts vom alten Kampf bleibt. */
+    restart(saved?: { hp: number; beastAlive: boolean }) {
       fighter = createFighterState(config);
+      if (saved) fighter = { ...fighter, hp: Math.min(saved.hp, config.playerHp) };
       keys = NO_KEYS;
       dodge = null;
       message = { text: '', left: 0 };
       beast = newBeast();
+      // Zeit weit nach dem Sturz: Er liegt schon, die Leiste ist fort.
+      if (saved && !saved.beastAlive) beast = { ...beast, hp: 0, phase: 'down', time: 60 };
       beastY = beastData.spawn.position[1];
       beastFlash = 0;
       beastPose = createBeastPose();
@@ -298,7 +317,7 @@ export function createCombat(
     status(): string {
       if (fighter.fallen !== null) return '';
       const parts: string[] = [];
-      if (beast.phase === 'warn') parts.push(HINT);
+      if (beast.phase === 'warn') parts.push(armed() ? HINT : 'Keine Waffe! Bleib aus seinem Blick.');
       if (fighter.blocking) parts.push('Block');
       if (message.left > 0 && message.text) parts.push(message.text);
       for (const target of targets) {
