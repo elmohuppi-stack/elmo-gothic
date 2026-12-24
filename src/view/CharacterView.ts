@@ -8,10 +8,9 @@ import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Scene } from '@babylonjs/core/scene';
 import '@babylonjs/loaders/glTF/2.0';
+import { assetUrl } from '../engine/assetUrl';
 import { CLIPS, type AnimationState, type Clip } from '../game/animation';
 import { clipShare, COMBAT_CLIPS, motionShare, type BodyPart, type CombatClip, type CombatPose } from '../game/combat/pose';
-
-const BASE = `${import.meta.env.BASE_URL}assets/models/character/`;
 
 const CLIP_NAMES: Record<Clip, string> = {
   idle: 'Idle_Loop',
@@ -83,8 +82,8 @@ export class CharacterView {
 
   static async load(scene: Scene, height: number): Promise<CharacterView> {
     const [model, library] = await Promise.all([
-      LoadAssetContainerAsync(`${BASE}player.glb`, scene),
-      LoadAssetContainerAsync(`${BASE}animations.glb`, scene, { pluginOptions: { gltf: { animationStartMode: 0 } } }),
+      LoadAssetContainerAsync(assetUrl('models/character/player.glb'), scene),
+      LoadAssetContainerAsync(assetUrl('models/character/animations.glb'), scene, { pluginOptions: { gltf: { animationStartMode: 0 } } }),
     ]);
     model.addAllToScene();
 

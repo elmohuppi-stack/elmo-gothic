@@ -107,6 +107,7 @@ Beides ist durch `tests/character.test.ts` abgesichert.
 - **Sprache:** Code und IDs ohne Umlaute, Bezeichner im Code englisch. Texte auf Deutsch in Datendateien.
 - **Werte:** Schaden, Tempo, Reichweiten und Zeiten stehen in `src/data/`.
 - **Dateien:** eine Aufgabe pro Datei, Richtwert höchstens 400 Zeilen.
+- **Asset-Adressen:** immer über `assetUrl` (`engine/assetUrl.ts`). Sie hängt eine Version aus dem Inhalt von `public/assets` an, sonst hält ein Browser nach einem Deploy alte Dateien.
 - **Assets:** `kategorie_name_variante.glb`. Kein Import ohne Eintrag in `docs/ASSET_LICENSES.md` mit Quelle, Lizenz, Autor und Datum.
 
 ### Steuerung (Startbelegung)

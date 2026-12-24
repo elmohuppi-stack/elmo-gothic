@@ -12,6 +12,7 @@ import { TuningPanel } from './debug/TuningPanel';
 import { CharacterMotor } from './engine/CharacterMotor';
 import { buildLevel } from './engine/level';
 import { Ambience } from './engine/ambience';
+import { assetUrl } from './engine/assetUrl';
 import { applyGroundTexture, loadWorld } from './engine/world';
 import { enablePhysics, loadHavok, stepPhysics } from './engine/physics';
 import { createAnimationState, headingOf, updateAnimation } from './game/animation';
@@ -84,11 +85,11 @@ async function start(overlay: Overlay): Promise<void> {
   };
   const chosen = worldName ? worlds[worldName] : undefined;
   const world = chosen
-    ? await loadWorld(scene, chosen.data, `${import.meta.env.BASE_URL}assets/world/${chosen.file}.glb`)
+    ? await loadWorld(scene, chosen.data, assetUrl(`world/${chosen.file}.glb`))
     : undefined;
   if (world) {
-    const groundUrl = `${import.meta.env.BASE_URL}assets/textures/ground/forrest_ground_01_`;
-    applyGroundTexture(scene, world, { color: `${groundUrl}diff_512.jpg`, normal: `${groundUrl}nor_512.jpg` }, 4);
+    const ground = (map: string): string => assetUrl(`textures/ground/forrest_ground_01_${map}_512.jpg`);
+    applyGroundTexture(scene, world, { color: ground('diff'), normal: ground('nor') }, 4);
   }
   const level = probing ? { ...levelData, boxes: levelData.boxes.slice(0, 1), dummies: [] } : world ? { ...levelData, boxes: [], dummies: [] } : levelData;
   const levelMeshes = [...buildLevel(scene, level), ...(world?.meshes ?? [])];
