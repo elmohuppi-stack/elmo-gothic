@@ -2,5 +2,6 @@
   "filterHz": 500,
   "gustRateHz": 0.12,
   "gustDepth": 0.35,
-  "windLevel": { "morgen": 0.05, "tag": 0.04, "abend": 0.07, "nacht": 0.09 }
+  "windLevel": { "morgen": 0.05, "tag": 0.04, "abend": 0.07, "nacht": 0.09 },
+  "birds": { "level": { "morgen": 0.05, "tag": 0.03, "abend": 0.015, "nacht": 0 }, "gap": [0.8, 4.5], "hz": [2200, 4200] }
 }

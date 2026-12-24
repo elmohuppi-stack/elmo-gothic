@@ -12,6 +12,7 @@ import { changes } from './game/story/changes';
 import { choose, nodeOf, startNode, visibleOptions } from './game/story/dialogue';
 import { pickTarget } from './game/story/interaction';
 import { advanceQuests, journal } from './game/story/quest';
+import { audibility } from './game/story/silence';
 import { createStoryState, pickUp, type StoryState } from './game/story/state';
 import { StoryHud, type PanelShown } from './ui/storyHud';
 import { createNpcView } from './view/NpcView';
@@ -58,6 +59,9 @@ export async function createStory(
     return { ...pickup, position, view: createAxeView(scene, pickup.id, position) };
   });
   const fire = createFireView(scene, at(placeData.campfire.marker));
+
+  const silence = at(placeData.silence.marker);
+  let hushed = false;
 
   let state: StoryState = createStoryState();
   let talk: { npc: (typeof npcs)[number]; node: string } | null = null;
@@ -164,10 +168,15 @@ export async function createStory(
       open = open === which ? null : which;
       refresh();
     },
-    /** Je Bild: Ziel suchen, Feuer und Bewohner bewegen. */
-    update(feet: Vector3, lookYaw: number, playing: boolean, dt: number): void {
+    /** Je Bild: Ziel suchen, Feuer und Bewohner bewegen. Liefert, wie viel noch zu hören ist. */
+    update(feet: Vector3, lookYaw: number, playing: boolean, dt: number): number {
+      const audible = audibility(Math.hypot(feet.x - silence.x, feet.z - silence.z), placeData.silence.inner, placeData.silence.outer);
       hud.setVisible(playing);
-      if (!playing) return;
+      if (!playing) return audible;
+      // Auch ohne Ton zu merken: Die Stille wird einmal je Annäherung gesagt.
+      if (audible === 0 && !hushed) hud.notify('Die Vögel sind verstummt.');
+      if (audible === 0) hushed = true;
+      else if (audible > 0.8) hushed = false;
       fire.update(dt);
       for (const npc of npcs) npc.view.face(talk?.npc.id === npc.id ? feet : null, dt);
       const targets = [
@@ -193,6 +202,7 @@ export async function createStory(
       ];
       target = talk ? null : pickTarget(targets, feet, lookYaw, placeData.interact, (a, b) => clear(new Vector3(a.x, a.y, a.z), new Vector3(b.x, b.y, b.z)));
       hud.setPrompt(target ? `E  ${target.label}` : '');
+      return audible;
     },
     /** Neuer Versuch oder geladener Stand: ohne Meldungen. */
     load(saved: StoryState): void {

@@ -322,6 +322,10 @@ Stand 5.3 (24.12.2026): `src/story.ts` verbindet Ansprechen (E), Gespräch (Ziff
 
 Stand 5.4 (24.12.2026): Ein Speicherstand in IndexedDB (`src/session.ts`, `engine/saveStore.ts`). Selbst gespeichert wird nach jeder Änderung der Geschichte und wenn der Wolf stirbt, von Hand im Pausenmenü; nicht im Kampf, im Gespräch oder in der Luft, dann wird nachgeholt. Gespeichert werden Uhrzeit, Ort, Blickrichtung, Lebenspunkte, ob der Wolf lebt, und der Stand der Geschichte, nicht Ausdauer oder die Verletzung eines lebenden Wolfs. Nach einer Niederlage geht es beim letzten Stand weiter. Ein unlesbarer Stand wird gemeldet. Der Export als Datei (A9) fehlt noch.
 
+Stand 5.5 (24.12.2026): Vogelrufe als kurze Töne (`engine/ambience.ts`, `data/ambience.json`), nachts keine. Zur Höhle hin werden Vögel und Wind leiser und sind ab 14 m stumm (`places.json`, `game/story/silence.ts`), dazu die Meldung „Die Vögel sind verstummt.“ und der graue Staub. Kampfgeräusche bleiben hörbar. Nicht angehört.
+
+Prüfung Phase 5 (24.12.2026), im Entwicklungsmodus mit simulierten Tasten und versetzter Figur: Auftrag annehmen, Axt hinter dem Rücken des Wolfs aufheben, Tagebuch, Abgabe, Belohnung, Inventar, Laden nach Neuladen mit totem Wolf, „Neues Spiel“, Niederlage und Fortsetzen beim letzten Stand. Der Produktions-Build startet ohne Konsolenfehler. Draw Calls 133 bis 152, bis 1,17 Mio. Dreiecke (Hauptansicht). **Offen:** ein Durchlauf von Hand in Echtzeit mit Maussperre, Laufwege und Auffindbarkeit der Höhle für Menschen, Klang, Bildrate, Safari, der Playwright-Starttest (braucht einen Browser-Download) und Gate C.
+
 **Phase 6: Inventar und Charakter**
 1. Gegenstände, Stapel, Ausrüstungsplätze als getestete Logik.
 2. Eine einzige Stelle berechnet abgeleitete Werte wie Schaden und Schutz.

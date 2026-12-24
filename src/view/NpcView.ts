@@ -1,7 +1,7 @@
 /** Ein stehender Bewohner: dieselbe Figur wie der Spieler, andere Kleiderfarbe, atmet im Stand. */
 import '@babylonjs/core/Animations/animatable';
 import { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
-import { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
+import type { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
@@ -28,7 +28,8 @@ export async function createNpcView(scene: Scene, id: string, position: Vector3,
   turn.scaling.setAll(height / (max.y - min.y));
 
   for (const material of model.materials) {
-    if (material instanceof PBRMaterial && material.name.startsWith('MI_Peasant')) material.albedoColor = Color3.FromHexString(tint).toLinearSpace().scale(2);
+    // Der Loader lädt sein PBR-Material selbst nach; ein fester Import vergrößerte das Hauptpaket um 200 KB.
+    if (material.name.startsWith('MI_Peasant')) (material as PBRMaterial).albedoColor = Color3.FromHexString(tint).toLinearSpace().scale(2);
   }
 
   const nodes = new Map(model.transformNodes.map((node) => [node.name, node]));

@@ -5,6 +5,7 @@ import { parseSave, serializeSave } from '../src/game/savegame/savegame';
 import { choose, startNode, visibleOptions } from '../src/game/story/dialogue';
 import { pickTarget } from '../src/game/story/interaction';
 import { advanceQuests, journal } from '../src/game/story/quest';
+import { audibility } from '../src/game/story/silence';
 import { createStoryState, itemCount, pickUp, type StoryState } from '../src/game/story/state';
 
 const foreman = dialogueData[0]!;
@@ -132,5 +133,13 @@ describe('Spielstand', () => {
     expect(parseSave('{')).toBeNull();
     expect(parseSave(JSON.stringify({ ...save(), schemaVersion: 2 }))).toBeNull();
     expect(parseSave(JSON.stringify({ ...save(), player: {} }))).toBeNull();
+  });
+});
+
+describe('Stille an der Höhle', () => {
+  it('nimmt zum Eingang hin ab und ist dort vollkommen', () => {
+    expect(audibility(40, 14, 30)).toBe(1);
+    expect(audibility(22, 14, 30)).toBeCloseTo(0.5);
+    expect(audibility(5, 14, 30)).toBe(0);
   });
 });

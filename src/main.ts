@@ -352,7 +352,7 @@ async function start(overlay: Overlay): Promise<void> {
       playerView.animate(animation, pose, animationConfig.landClipRatio);
     }
     input.talking = story?.talking ?? false;
-    story?.update(feet, camera.yaw, playing, Math.min(frameSeconds, 0.1));
+    ambience.update(story?.update(feet, camera.yaw, playing, Math.min(frameSeconds, 0.1)) ?? 1);
     camera.update(feet, Math.min(frameSeconds, 0.1), combat.state.drawn || combat.enemy !== null, shake.next(frameSeconds));
 
     playerView.root.position.copyFrom(feet);

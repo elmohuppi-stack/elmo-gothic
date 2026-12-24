@@ -144,6 +144,12 @@ export const ambienceSchema = z.strictObject({
   gustRateHz: positive,
   gustDepth: z.number().min(0).max(1),
   windLevel: z.record(z.string(), z.number().min(0).max(1)),
+  /** Vogelrufe: Lautstärke je Stimmung, Pause zwischen den Rufen in s, Tonhöhe von bis */
+  birds: z.strictObject({
+    level: z.record(z.string(), z.number().min(0).max(1)),
+    gap: z.tuple([positive, positive]),
+    hz: z.tuple([positive, positive]),
+  }),
 });
 
 const attackTiming = z.strictObject({

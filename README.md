@@ -2,7 +2,7 @@
 
 Ein eigenständiges 3D-Action-Rollenspiel im Browser, inspiriert von der Atmosphäre klassischer PC-Rollenspiele wie Gothic 1. Du wirst auf einer Insel ausgesetzt, die es offiziell nicht gibt, beginnst als Niemand in einem rauen Waldtal, findest dich ohne Questmarker zurecht und verdienst dir jede Stärke.
 
-> **Status (23.12.2026):** Phase 3 ist mit Gate B abgeschlossen (Ausschnitt des Tals unter `?welt=ausschnitt`, nur im Entwicklungsmodus). Offen sind Gate A (drei Personen testen die Steuerung), ein Test mit echtem Gamepad sowie Safari und die Bildrate aus Phase 1.
+> **Status (24.12.2026):** Phase 5 ist gebaut: Die erste kleine Geschichte ist spielbar, mit Speichern und Laden. Offen ist Gate C (drei Personen spielen sie ohne Hilfe durch), außerdem Gate A, ein Test mit echtem Gamepad sowie Safari und die Bildrate.
 
 *Elmo-Gothic ist ein interner Arbeitstitel und wird vor einer Veröffentlichung ersetzt.*
 
@@ -32,8 +32,8 @@ Ein eigenständiges 3D-Action-Rollenspiel im Browser, inspiriert von der Atmosph
 | 1 | Technischer Grundprototyp ✅ | |
 | 2 | Figur und Spielgefühl (gebaut, Gate A offen) | A |
 | 3 | Look des Tals (Gate B bestanden) | B |
-| 4 | Kampf (gebaut, Abnahme offen) | |
-| 5 | Erster Durchstich: die erste kleine Geschichte | C |
+| 4 | Kampf ✅ | |
+| 5 | Erster Durchstich (gebaut, Gate C offen) | C |
 | 6 | Inventar und Charakter | |
 | 7 | Bewohntes Lager | |
 | 8 | Spielausschnitt | D |
@@ -79,6 +79,9 @@ npm run build
 | Alt (Option) | Gehen |
 | Leertaste | Springen |
 | Maus | Kamera |
+| E | Ansprechen, aufheben, im Gespräch weiter |
+| 1 bis 4 | Im Gespräch: Antwort wählen |
+| J, I | Tagebuch, Inventar |
 | 1 | Waffe ziehen oder wegstecken (Schlagen und Blocken ziehen sie von selbst) |
 | F oder Linksklick | Leichter Angriff, gehalten schwerer |
 | C | Ausfallstoß |
@@ -86,7 +89,7 @@ npm run build
 | Q oder Rechtsklick | Blocken, im letzten Moment Parade, ein Schlag direkt danach ist ein Konter |
 | Leertaste | Ausweichen, mit Richtungstaste (mit gezogener Waffe) |
 | Klick, F oder Leertaste | Nach einer Niederlage neu versuchen |
-| Esc | Pause und Menü mit Steuerungsübersicht, „Von vorn beginnen“ |
+| Esc | Pause und Menü mit Steuerungsübersicht, Speichern, Laden, „Neues Spiel“ |
 | H | Tastenhilfe ein und aus |
 | T | Werteregler (zum Anklicken erst Esc drücken) |
 | N | Nächste Lichtstimmung: Morgen, Tag, Abend, Nacht |
