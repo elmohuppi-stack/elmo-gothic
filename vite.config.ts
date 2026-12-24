@@ -32,6 +32,8 @@ function styleProbeFiles(): Plugin {
 }
 
 export default defineConfig({
+  // Läuft unter games.elmarhepp.de/games/elmo-gothic/: relative Pfade, sonst fehlen die Dateien.
+  base: './',
   plugins: [styleProbeFiles()],
   // Havok lädt seine WASM-Datei selbst; Vorab-Bündeln würde den Pfad brechen.
   optimizeDeps: { exclude: ['@babylonjs/havok'] },
