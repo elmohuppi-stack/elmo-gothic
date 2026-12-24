@@ -4,7 +4,7 @@ import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { createCombat } from './combat';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { ambienceConfig, animationConfig, ausschnittWorld, cameraConfig, clockConfig, combatConfig, controlGroups, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
+import { ambienceConfig, animationConfig, ausschnittWorld, beastData, cameraConfig, clockConfig, combatConfig, controlGroups, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
 import type { WorldData } from './data';
 import { GameClock, entryAt, parseClockTime } from './core/GameClock';
 import { DebugOverlay } from './debug/DebugOverlay';
@@ -195,7 +195,10 @@ async function start(overlay: Overlay): Promise<void> {
   ]);
   input.onToggleTuning = () => tuning.toggle();
 
-  const combat = createCombat(scene, playerView.root, level.dummies, levelMeshes, combatConfig, playerConfig.turnSpeed);
+  const combat = createCombat(scene, playerView.root, level.dummies, levelMeshes, combatConfig, playerConfig.turnSpeed, beastData, {
+    radius: playerConfig.radius,
+    height: playerConfig.height,
+  });
   const hud = element('combat');
   const loop = new FixedStepLoop();
   const previous = motor.getFeetToRef(new Vector3());
@@ -265,7 +268,14 @@ async function start(overlay: Overlay): Promise<void> {
     motor.update(combat.restrict(move, input.takeFightInput(), motor.state.onGround), dt);
     stepPhysics(scene, dt);
     motor.getFeetToRef(current);
-    motor.state.facing = combat.update(current, motor.state.facing, camera.yaw, motor.state.onGround, dt);
+    motor.state.facing = combat.update({
+      feet: current,
+      facing: motor.state.facing,
+      cameraYaw: camera.yaw,
+      onGround: motor.state.onGround,
+      speed: Math.hypot(motor.state.velocity.x, motor.state.velocity.z),
+      dt,
+    });
     if (current.y < levelData.killHeight) {
       motor.teleport(spawn);
       motor.getFeetToRef(current);

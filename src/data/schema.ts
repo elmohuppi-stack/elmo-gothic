@@ -154,7 +154,33 @@ export const combatSchema = z.strictObject({
   heavy: attackTiming,
 });
 
+/** Das Tier: Werte für Sicht, Tempo und Angriff; Zeiten in Sekunden, Winkel in Grad. */
+export const beastSchema = z.strictObject({
+  hp: positive,
+  radius: positive,
+  height: positive,
+  spawn: z.strictObject({ position: vec3, yaw: z.number() }),
+  walkSpeed: positive,
+  chaseSpeed: positive,
+  turnSpeed: positive,
+  sight: positive,
+  movingSight: z.number().min(0),
+  sightCone: z.number().min(1).max(180),
+  senseRange: z.number().min(0),
+  loseTime: positive,
+  warnTime: z.number().min(0),
+  returnRange: positive,
+  attackRange: positive,
+  attackHalfAngle: z.number().min(1).max(180),
+  damage: positive,
+  windup: positive,
+  strike: positive,
+  recover: positive,
+  downTime: positive,
+});
+
 export type CombatConfig = z.infer<typeof combatSchema>;
+export type BeastData = z.infer<typeof beastSchema>;
 export type PlayerConfig = z.infer<typeof playerSchema>;
 export type CameraConfig = z.infer<typeof cameraSchema>;
 export type RenderConfig = z.infer<typeof renderSchema>;

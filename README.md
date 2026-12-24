@@ -32,7 +32,7 @@ Ein eigenständiges 3D-Action-Rollenspiel im Browser, inspiriert von der Atmosph
 | 1 | Technischer Grundprototyp ✅ | |
 | 2 | Figur und Spielgefühl (gebaut, Gate A offen) | A |
 | 3 | Look des Tals (Gate B bestanden) | B |
-| 4 | Kampf | |
+| 4 | Kampf (4.1 bis 4.4 gebaut, Abnahme offen) | |
 | 5 | Erster Durchstich: die erste kleine Geschichte | C |
 | 6 | Inventar und Charakter | |
 | 7 | Bewohntes Lager | |
@@ -79,6 +79,9 @@ npm run build
 | Alt (Option) | Gehen |
 | Leertaste | Springen |
 | Maus | Kamera |
+| Linksklick | Leichter Angriff, gehalten schwerer (mit gezogener Waffe, Taste 1) |
+| Rechtsklick oder Q | Blocken (mit gezogener Waffe) |
+| Leertaste | Ausweichen, mit Richtungstaste (mit gezogener Waffe) |
 | Esc | Pause und Menü mit Steuerungsübersicht |
 | H | Tastenhilfe ein und aus |
 | T | Werteregler (zum Anklicken erst Esc drücken) |

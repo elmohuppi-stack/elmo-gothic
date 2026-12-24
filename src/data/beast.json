@@ -1,0 +1,23 @@
+{
+  "hp": 60,
+  "radius": 0.4,
+  "height": 0.9,
+  "spawn": { "position": [-2, 0, 14], "yaw": 3.1416 },
+  "walkSpeed": 1.4,
+  "chaseSpeed": 3.4,
+  "turnSpeed": 5,
+  "sight": 14,
+  "movingSight": 6,
+  "sightCone": 100,
+  "senseRange": 2,
+  "loseTime": 4,
+  "warnTime": 0.9,
+  "returnRange": 30,
+  "attackRange": 1.5,
+  "attackHalfAngle": 60,
+  "damage": 12,
+  "windup": 0.6,
+  "strike": 0.2,
+  "recover": 0.9,
+  "downTime": 4
+}
