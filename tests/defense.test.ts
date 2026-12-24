@@ -275,3 +275,30 @@ describe('Gehrichtung der Beine', () => {
     expect(state.weights.walk).toBeGreaterThan(0);
   });
 });
+
+describe('Selbstheilung', () => {
+  const hurt = () => receiveHit(drawn(), 40, front, ahead, 0, config).state;
+
+  it('beginnt erst eine Weile nach dem letzten Treffer und heilt langsam', () => {
+    const waiting = run(hurt(), {}, config.heal.delay - 0.1);
+    expect(waiting.hp).toBe(config.playerHp - 40);
+    const healing = run(waiting, {}, 2.1);
+    expect(healing.hp).toBeCloseTo(config.playerHp - 40 + 2 * config.heal.regen);
+  });
+
+  it('wartet nach neuem Schaden von vorn', () => {
+    const again = receiveHit(run(hurt(), {}, config.heal.delay + 1), 10, front, ahead, 0, config).state;
+    expect(run(again, {}, config.heal.delay - 0.1).hp).toBe(again.hp);
+  });
+
+  it('geht auch mit weggesteckter Waffe und endet beim Höchstwert', () => {
+    const away = run(run(hurt(), {}, 1), { toggle: true }, DT);
+    expect(away.drawn).toBe(false);
+    expect(run(away, {}, 60).hp).toBe(config.playerHp);
+  });
+
+  it('weckt keine besiegte Figur', () => {
+    const down = receiveHit(drawn(), 999, front, ahead, 0, config).state;
+    expect(run(down, {}, 60).hp).toBe(0);
+  });
+});

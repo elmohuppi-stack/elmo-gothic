@@ -6,6 +6,7 @@
   "dummyHp": 100,
   "dummyDownTime": 3,
   "playerHp": 100,
+  "heal": { "regen": 3, "delay": 5 },
   "retryDelay": 1.8,
   "stamina": { "max": 100, "light": 14, "heavy": 28, "thrust": 32, "spin": 38, "counter": 10, "dodge": 24, "blockPerDamage": 0.45, "regen": 26, "blockRegen": 0.4, "delay": 0.4 },
   "blockHalfAngle": 90,

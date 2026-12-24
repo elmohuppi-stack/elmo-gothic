@@ -13,6 +13,8 @@ export interface Flat {
 export interface FighterConfig extends AttackConfig {
   holdTime: number;
   playerHp: number;
+  /** Selbstheilung: Lebenspunkte je Sekunde, sobald so lange kein Schaden kam (in s) */
+  heal: { regen: number; delay: number };
   /** so lange nach einer Niederlage wird noch kein Neustart angenommen, in s */
   retryDelay: number;
   stamina: StaminaConfig;
@@ -49,6 +51,8 @@ export interface FighterState {
   press: PressState;
   attack: AttackState;
   hp: number;
+  /** Restzeit in s, bis die Selbstheilung beginnt */
+  healWait: number;
   /** Zeit seit der Niederlage in s, sonst null. Von selbst steht die Figur nicht wieder auf. */
   fallen: number | null;
   stamina: Stamina;
@@ -94,6 +98,7 @@ export function createFighterState(config: FighterConfig): FighterState {
     press: idlePress,
     attack: createAttackState(),
     hp: config.playerHp,
+    healWait: 0,
     fallen: null,
     stamina: { value: config.stamina.max, wait: 0 },
     blocking: false,
@@ -115,6 +120,8 @@ function interrupted(state: FighterState): FighterState {
 
 export function updateFighter(state: FighterState, input: FighterInput, config: FighterConfig, dt: number): FighterState {
   if (state.fallen !== null) return { ...interrupted(state), fallen: state.fallen + dt };
+  const healed = regenerate({ value: state.hp, wait: state.healWait }, 1, { max: config.playerHp, regen: config.heal.regen }, dt);
+  state = { ...state, hp: healed.value, healWait: healed.wait };
   const rested = () => regenerate(state.stamina, 1, config.stamina, dt);
 
   let stagger = state.stagger && { ...state.stagger, left: state.stagger.left - dt };
@@ -201,7 +208,7 @@ export function receiveHit(
   const absorbed = guarded ? state.stamina.value / config.stamina.blockPerDamage : 0;
   const hp = Math.max(state.hp - Math.max(amount - absorbed, 0), 0);
   const stamina = guarded ? spend(state.stamina, cost, config.stamina) : state.stamina;
-  const next = { ...interrupted(state), hp, stamina };
+  const next = { ...interrupted(state), hp, stamina, healWait: config.heal.delay };
   if (hp === 0) return { state: { ...next, fallen: 0 }, result: 'down' };
   const x = feet.x - from.x;
   const z = feet.z - from.z;

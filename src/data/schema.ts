@@ -169,6 +169,7 @@ export const combatSchema = z.strictObject({
   dummyHp: positive,
   dummyDownTime: positive,
   playerHp: positive,
+  heal: z.strictObject({ regen: z.number().min(0), delay: z.number().min(0) }),
   retryDelay: positive,
   stamina: z.strictObject({
     max: positive,

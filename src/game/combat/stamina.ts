@@ -28,7 +28,7 @@ export function spend(stamina: Stamina, cost: number, config: StaminaConfig): St
 }
 
 /** Ein Schritt Erholung. `rate` von 0 bis 1 bremst sie, etwa beim Blocken; mitten im Schlag ist sie 0. */
-export function regenerate(stamina: Stamina, rate: number, config: StaminaConfig, dt: number): Stamina {
+export function regenerate(stamina: Stamina, rate: number, config: Pick<StaminaConfig, 'max' | 'regen'>, dt: number): Stamina {
   if (rate <= 0) return stamina;
   // Überschüssige Zeit zählt schon als Erholung, damit die Schrittweite keine Rolle spielt.
   const rest = dt - stamina.wait;

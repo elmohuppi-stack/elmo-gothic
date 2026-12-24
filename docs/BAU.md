@@ -302,6 +302,8 @@ Kampf überarbeitet (24.12.2026, nach dem Urteil des Entwicklers „bei 5 Versuc
 - **Wolf:** holt 0,7 statt 0,6 s aus. Lebenspunkte und Biss sind unverändert. Dauerklicken, gehaltene Taste und das Wiederholen einer Spezialattacke verlieren weiter in mindestens 90 % der Lagen.
 - **Geprüft im Browser**, Bild für Bild angetrieben und mit simulierten Tasten: vier Kämpfe mit Block gewonnen (12 bis 20 s, 51 bis 100 Leben übrig), Dauerklicken verloren, alle neuen Animationen als Bildfolge. Offen: Spielgefühl in Echtzeit, echte Maussperre, Klang der neuen Geräusche. Am Gamepad gibt es weiterhin keinen Kampf.
 
+Selbstheilung (24.12.2026, Wunsch des Entwicklers, statt eines Tranks): Nach `heal.delay` (5 s) ohne Schaden kommen `heal.regen` (3) Lebenspunkte je Sekunde zurück, auch mit weggesteckter Waffe, nicht nach einer Niederlage (`fighter.ts`, Werte in `combat.json`). Im laufenden Kampf greift sie kaum, weil der Wolf öfter zubeißt. Der Wolf selbst heilt nicht. Mit Tests und im Browser geprüft.
+
 **Phase 5: Durchstich**
 1. Interaktion: genau ein Ziel, nach Abstand, Blickrichtung und freier Sicht.
 2. Gemeinsame Bedingungen und Wirkungen, darauf Dialog und Quest.
