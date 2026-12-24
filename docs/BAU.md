@@ -305,10 +305,16 @@ Kampf überarbeitet (24.12.2026, nach dem Urteil des Entwicklers „bei 5 Versuc
 Selbstheilung (24.12.2026, Wunsch des Entwicklers, statt eines Tranks): Nach `heal.delay` (5 s) ohne Schaden kommen `heal.regen` (3) Lebenspunkte je Sekunde zurück, auch mit weggesteckter Waffe, nicht nach einer Niederlage (`fighter.ts`, Werte in `combat.json`). Im laufenden Kampf greift sie kaum, weil der Wolf öfter zubeißt. Der Wolf selbst heilt nicht. Mit Tests und im Browser geprüft.
 
 **Phase 5: Durchstich**
-1. Interaktion: genau ein Ziel, nach Abstand, Blickrichtung und freier Sicht.
-2. Gemeinsame Bedingungen und Wirkungen, darauf Dialog und Quest.
-3. Einfache Gegenstandsliste und Tagebuch.
-4. Speichern und Laden mit `schemaVersion`, Test für den Hin- und Rückweg.
+
+| # | Paket | Fertig, wenn … |
+|---|---|---|
+| 5.1 | Gemeinsame Bedingungen und Wirkungen, darauf Dialog, Quest, Gegenstände, Spielstandformat | Der Ablauf von Quest 1 läuft als Test, Verweise zwischen Dateien sind geprüft |
+| 5.2 | Höhleneingang und Feuerstelle in der Welt, Marker, der Wolf zieht zur Höhle | Die Höhle ist zu Fuß erreichbar und vom Lager aus auffindbar |
+| 5.3 | Wenzel, Ansprechen, Dialogfenster, Aufheben, Tagebuch, Schürstange | Quest 1 ist ohne Testbefehle spielbar |
+| 5.4 | Speichern und Laden in IndexedDB | Laden mitten in der Quest setzt Figur, Quest, Gegenstände und Wolf richtig |
+| 5.5 | Stille an der Höhle: Vögel und Wind verstummen | Sichtbares und hörbares Zeichen |
+
+Stand 5.1 (24.12.2026): Logik in `game/story/` und `game/savegame/`, Inhalte in `data/quests/`, `data/dialogues/`, `data/items.json`, `data/places.json`. Tagebuchtexte werden aus dem Queststand abgeleitet und nicht gespeichert. Tests in `tests/story.test.ts`.
 
 **Phase 6: Inventar und Charakter**
 1. Gegenstände, Stapel, Ausrüstungsplätze als getestete Logik.

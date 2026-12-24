@@ -197,7 +197,7 @@ Die Namen sind nur kurz per Websuche geprüft (Arken, Dornmark) oder noch gar ni
 
 | # | Frage | Empfehlung | Spätestens |
 |---|---|---|---|
-| S1 | Gelten die neuen Namen und Fraktionen? | Ja | vor Phase 5 |
+| S1 | Gelten die neuen Namen und Fraktionen? | **Ja, entschieden am 24.12.2026** | vor Phase 5 |
 | S2 | Welches Verbrechen wird dem Spieler vorgeworfen? | Etwas Kleines, Glaubwürdiges, zum Beispiel ein nicht bezahlter Brotkarren | vor Phase 7 |
 | S3 | Ist Severin Täuscher oder selbst getäuscht? | Selbst getäuscht, das ist tragischer | vor Kapitel 4 |
 | S4 | Kann „Taubstein“ der Name des Spiels werden? | Guter Kandidat: kurz, eigen und das Herz der Geschichte. Vorher prüfen lassen. | vor der Veröffentlichung |

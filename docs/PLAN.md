@@ -111,7 +111,7 @@ Leichter und schwerer Angriff, Blocken, Ausweichen, Ausdauer, Treffererkennung, 
 - Angriffe des Gegners sind vorher erkennbar.
 - Reines Dauerklicken verliert in der Regel, überlegtes Spiel gewinnt in der Regel.
 
-**Stand 24.12.2026:** Alle drei Punkte sind mit Tests und nachgestellten Spielweisen erfüllt ([BAU.md](BAU.md), Phase 4). Nach dem ersten Urteil des Entwicklers (fünf Niederlagen, Blocken unzuverlässig) wurden Block, Zielhilfe und Eingabe überarbeitet und Spezialattacken ergänzt. Das Urteil über die neue Fassung steht aus.
+**Stand 24.12.2026:** Alle drei Punkte sind mit Tests und nachgestellten Spielweisen erfüllt ([BAU.md](BAU.md), Phase 4). Nach dem ersten Urteil des Entwicklers (fünf Niederlagen, Blocken unzuverlässig) wurden Block, Zielhilfe und Eingabe überarbeitet und Spezialattacken ergänzt. **Am 24.12.2026 vom Entwickler abgenommen.**
 
 ### Phase 5: Erster Durchstich – Gate C
 
@@ -174,7 +174,7 @@ Endgültiger Name, Optimierung, Desktop-App, Signierung und Notarisierung, Credi
 
 | # | Frage | Empfehlung | Spätestens |
 |---|---|---|---|
-| E1 | Gelten die Anpassungen in [STORY.md](STORY.md), Abschnitt 11? | Ja | vor Phase 5 |
+| E1 | Gelten die Anpassungen in [STORY.md](STORY.md), Abschnitt 11? | **Ja, entschieden am 24.12.2026** (auch S1 in der Story) | vor Phase 5 |
 | E2 | Welche Asset-Familie? | **Entschieden mit Gate B (23.12.2026): Mischung.** Haus, Bäume, Kleidung aus Familie A, Felsen und Waldboden aus B (`?stilprobe=mix`). | in Phase 3 |
 | E3 | Sind Mixamo-Animationen erlaubt? | Nur als Notlösung, nie im öffentlichen Repository | vor Phase 4 |
 | E4 | Gibt es eine Zielsperre im Kampf? | Ja, weich und abschaltbar | in Phase 4 |

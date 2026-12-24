@@ -1,0 +1,18 @@
+{
+  "id": "quest_missing_burner",
+  "title": "Zwei Nächte fort",
+  "steps": [
+    {
+      "id": "search",
+      "journal": "Till ist seit zwei Nächten fort. Wenzel schickt mich zur Höhle: hinter dem Haus über den Bach, dann nach Nordwesten bis an den Hang.",
+      "completeWhen": { "type": "hasItem", "item": "item_burner_axe" }
+    },
+    {
+      "id": "report",
+      "journal": "Vor der Höhle lag Tills Axt. Wenzel sollte das wissen.",
+      "completeWhen": { "type": "flag", "flag": "burner_axe_reported" }
+    }
+  ],
+  "done": "Ich habe Wenzel die Axt gebracht. Till haben wir nicht. Am Feuer ist jetzt ein Platz für mich.",
+  "rewards": { "xp": 50, "items": [{ "item": "item_bread", "count": 2 }] }
+}

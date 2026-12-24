@@ -1,0 +1,5 @@
+[
+  { "id": "item_poker", "name": "Schürstange", "description": "Eiserne Stange vom Meiler. Schwer genug, um sich zu wehren.", "weapon": true },
+  { "id": "item_burner_axe", "name": "Tills Axt", "description": "Die Kerbe im Stiel kennt jeder im Lager." },
+  { "id": "item_bread", "name": "Brot", "description": "Dunkel und hart, aber satt macht es." }
+]

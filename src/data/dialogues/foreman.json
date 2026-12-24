@@ -1,0 +1,83 @@
+{
+  "id": "dialogue_foreman",
+  "entry": [
+    { "node": "after", "conditions": [{ "type": "questState", "quest": "quest_missing_burner", "state": "done" }] },
+    { "node": "return", "conditions": [{ "type": "questState", "quest": "quest_missing_burner", "state": "active" }] },
+    { "node": "stranger" }
+  ],
+  "nodes": {
+    "stranger": {
+      "text": "Halt. Dich hat das Meer ausgespuckt, das sieht man. Hier isst, wer etwas tut.",
+      "options": [
+        { "text": "Was gibt es zu tun?", "next": "missing" },
+        { "text": "Wo bin ich hier?", "next": "where" },
+        { "text": "Ich will nur meine Ruhe.", "next": null }
+      ]
+    },
+    "where": {
+      "text": "Köhlergrund. Wir brennen Kohle, und alle brauchen sie. Deshalb lässt man uns in Ruhe. Meistens.",
+      "options": [{ "text": "Was gibt es zu tun?", "next": "missing" }]
+    },
+    "missing": {
+      "text": "Till, einer meiner Köhler, ist seit zwei Nächten fort. Er wollte Holz holen, oben bei der Höhle.",
+      "options": [
+        {
+          "text": "Ich sehe nach ihm.",
+          "effects": [
+            { "type": "startQuest", "quest": "quest_missing_burner" },
+            { "type": "giveItem", "item": "item_poker", "count": 1 }
+          ],
+          "next": "poker"
+        },
+        { "text": "Such ihn selbst.", "next": "refused" }
+      ]
+    },
+    "refused": {
+      "text": "Ich kann die Meiler nicht allein lassen. Überleg es dir, mit leerem Magen denkt man schneller.",
+      "options": []
+    },
+    "poker": {
+      "text": "Nimm die Schürstange. Hinter dem Haus über den Bach, dann nach Nordwesten bis an den Hang. Und wenn die Vögel still werden, geh langsam.",
+      "options": [{ "text": "Warum langsam?", "next": "wolf" }, { "text": "Gut.", "next": null }]
+    },
+    "wolf": {
+      "text": "Da oben streunt ein Wolf, der nicht hört. Runa sagt, er sieht nur, was vor ihm ist. Wer rennt, den sieht er weit.",
+      "options": []
+    },
+    "return": {
+      "text": "Du schon wieder. Was gefunden?",
+      "options": [
+        {
+          "text": "Seine Axt lag vor der Höhle.",
+          "conditions": [{ "type": "hasItem", "item": "item_burner_axe" }],
+          "effects": [
+            { "type": "takeItem", "item": "item_burner_axe", "count": 1 },
+            { "type": "setFlag", "flag": "burner_axe_reported" }
+          ],
+          "next": "thanks"
+        },
+        { "text": "Wo war die Höhle noch gleich?", "next": "way" },
+        { "text": "Noch nicht.", "next": null }
+      ]
+    },
+    "way": {
+      "text": "Hinter dem Haus über den Bach, dann nach Nordwesten, bis es still wird.",
+      "options": []
+    },
+    "thanks": {
+      "text": "Seine Axt ... Ohne die geht er nirgends hin. Trotzdem, du warst oben und bist wiedergekommen. Setz dich ans Feuer, hier ist Brot.",
+      "options": []
+    },
+    "after": {
+      "text": "Dein Platz am Feuer. Jorun fragt, ob jemand in der Höhle nachgesehen hat. Ich weiß nicht, was ich ihr sagen soll.",
+      "options": [
+        { "text": "Ich gehe noch einmal hinauf, wenn ich kann.", "next": "later" },
+        { "text": "Sag ihr die Wahrheit.", "next": null }
+      ]
+    },
+    "later": {
+      "text": "Nicht mit einer Schürstange. Iss erst einmal.",
+      "options": []
+    }
+  }
+}
