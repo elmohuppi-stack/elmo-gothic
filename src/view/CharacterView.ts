@@ -1,6 +1,7 @@
 import { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
 import '@babylonjs/core/Animations/animatable';
 import type { AnimationGroup } from '@babylonjs/core/Animations/animationGroup';
+import type { Bone } from '@babylonjs/core/Bones/bone';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Scene } from '@babylonjs/core/scene';
@@ -21,23 +22,31 @@ const CLIP_NAMES: Record<Clip, string> = {
 /** Diese Clips beginnen alle mit demselben Fuß und werden im Gleichtakt gemischt. */
 const GAITS: readonly Clip[] = ['walk', 'run', 'sprint'];
 const KEEP_ALIVE = 0.0001;
+/** Knochen der rechten Hand, an dem die Waffe hängt. */
+const HAND = 'hand_r';
 
 export class CharacterView {
   readonly root: TransformNode;
   readonly meshes: AbstractMesh[];
   private readonly model: TransformNode;
   private readonly groups: Record<Clip, AnimationGroup>;
+  private readonly hand: Bone;
+  private readonly body: AbstractMesh;
 
   private constructor(
     root: TransformNode,
     model: TransformNode,
     meshes: AbstractMesh[],
     groups: Record<Clip, AnimationGroup>,
+    hand: Bone,
+    body: AbstractMesh,
   ) {
     this.root = root;
     this.model = model;
     this.meshes = meshes;
     this.groups = groups;
+    this.hand = hand;
+    this.body = body;
   }
 
   static async load(scene: Scene, height: number): Promise<CharacterView> {
@@ -72,7 +81,11 @@ export class CharacterView {
       });
     }
     library.dispose();
-    return new CharacterView(root, turn, meshes, groups);
+    const skeleton = model.skeletons[0];
+    const hand = skeleton?.bones.find((bone) => bone.name === HAND);
+    const body = model.meshes.find((mesh) => mesh.skeleton === skeleton);
+    if (!hand || !body) throw new Error(`Figur ohne Knochen ${HAND}`);
+    return new CharacterView(root, turn, meshes, groups, hand, body);
   }
 
   animate(state: AnimationState, landClipRatio: number): void {
@@ -106,6 +119,11 @@ export class CharacterView {
       if (paused) group.pause();
       else group.play(group.loopAnimation);
     }
+  }
+
+  /** Hängt einen Knoten an die rechte Hand: er folgt der Hand in jeder Animation. */
+  attachToHand(node: TransformNode): void {
+    node.attachToBone(this.hand, this.body);
   }
 
   setVisible(visible: boolean): void {

@@ -6,19 +6,22 @@ import type { Scene } from '@babylonjs/core/scene';
 import type { AttackConfig, AttackState } from '../game/combat/attack';
 
 const LENGTH = 0.9;
-/** Ruhehaltung: Spitze leicht nach unten */
-const REST = { x: -0.5, y: 0 };
+/** Ruhehaltung: Die Klinge zeigt nach vorn oben. Die Hand zeigt mit der Fingerachse nach unten, daher um π gedreht. */
+const REST = { x: Math.PI, y: 0 };
 /** Leicht: waagerecht von rechts nach links. Schwer: von oben. */
 const SWINGS = {
   light: { raised: { x: 0, y: -1.5 }, end: { x: 0, y: 1.3 } },
   heavy: { raised: { x: 2.2, y: 0 }, end: { x: -0.8, y: 0 } },
 };
 
-/** Platzhalter für Waffe und Schlagbewegung, bis es Animationen gibt. */
-export function createWeaponView(scene: Scene, parent: TransformNode, config: AttackConfig) {
+/**
+ * Platzhalter für Waffe und Schlagbewegung, bis es Animationen gibt. Die Waffe hängt an der Hand;
+ * ihr Schwung dreht nur sie, der Arm bleibt stehen.
+ */
+export function createWeaponView(scene: Scene, attachToHand: (node: TransformNode) => void, config: AttackConfig) {
   const pivot = new TransformNode('weaponPivot', scene);
-  pivot.parent = parent;
-  pivot.position.set(0.28, 1.2, -0.1);
+  attachToHand(pivot);
+  pivot.position.set(0, 0, 0);
   const stick = CreateBox('weapon', { width: 0.06, height: 0.08, depth: LENGTH }, scene);
   stick.parent = pivot;
   stick.position.z = -LENGTH / 2 - 0.15;

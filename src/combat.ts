@@ -56,7 +56,7 @@ export interface CombatStep {
 
 export function createCombat(
   scene: Scene,
-  playerRoot: TransformNode,
+  attachWeapon: (node: TransformNode) => void,
   dummies: LevelData['dummies'],
   meshes: AbstractMesh[],
   config: CombatConfig,
@@ -65,7 +65,7 @@ export function createCombat(
   player: { radius: number; height: number },
 ) {
   let fighter: FighterState = createFighterState(config);
-  const weapon = createWeaponView(scene, playerRoot, config);
+  const weapon = createWeaponView(scene, attachWeapon, config);
   const clear = createSightCheck(scene);
   const ground = createGroundProbe(scene);
   const from = new Vector3();

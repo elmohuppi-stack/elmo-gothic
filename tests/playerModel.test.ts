@@ -33,6 +33,10 @@ describe('Spielfigur', () => {
     expect(player.skins).toHaveLength(1);
   });
 
+  it('hat eine rechte Hand, an der die Waffe hängt', () => {
+    expect(player.nodes.map((node) => node.name)).toContain('hand_r');
+  });
+
   it('hat Haare und Bart', () => {
     const names = player.nodes.map((node) => node.name);
     expect(names).toContain('hair');

@@ -195,7 +195,7 @@ async function start(overlay: Overlay): Promise<void> {
   ]);
   input.onToggleTuning = () => tuning.toggle();
 
-  const combat = createCombat(scene, playerView.root, level.dummies, levelMeshes, combatConfig, playerConfig.turnSpeed, beastData, {
+  const combat = createCombat(scene, (node) => playerView.attachToHand(node), level.dummies, levelMeshes, combatConfig, playerConfig.turnSpeed, beastData, {
     radius: playerConfig.radius,
     height: playerConfig.height,
   });
