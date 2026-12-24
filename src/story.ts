@@ -151,6 +151,7 @@ export async function createStory(
       return itemData.some((item) => item.weapon && (state.inventory[item.id] ?? 0) > 0);
     },
     select,
+    notify: (text: string) => hud.notify(text),
     /** Taste E: Gespräch weiterführen oder das Ziel nutzen. */
     interact(): void {
       if (talk) {

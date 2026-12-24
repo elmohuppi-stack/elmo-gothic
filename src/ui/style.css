@@ -18,6 +18,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #15171a; fon
 .card { display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; width: min(440px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; padding: 20px 24px; border: 1px solid #4a463c; border-radius: 10px; background: rgb(22 22 20 / 92%); }
 .card button { padding: 10px 14px; border: 1px solid #57523f; border-radius: 6px; background: #2a2924; color: inherit; font: inherit; cursor: pointer; }
 .card button:hover, .card button:focus-visible { border-color: #c9a86a; }
+.card button:disabled { opacity: 0.45; cursor: default; }
 .card button.primary { background: #c9a86a; border-color: #c9a86a; color: #1b1914; font-weight: 600; }
 .card a.hub-link { padding: 10px 14px; border: 1px solid #57523f; border-radius: 6px; color: #c9a86a; text-align: center; text-decoration: none; }
 .card a.hub-link:hover, .card a.hub-link:focus-visible { border-color: #c9a86a; }

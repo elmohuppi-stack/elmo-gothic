@@ -6,6 +6,8 @@ import { createCombat } from './combat';
 import { FixedStepLoop } from './core/FixedStepLoop';
 import { ambienceConfig, animationConfig, ausschnittWorld, beastData, cameraConfig, clockConfig, combatConfig, combatPoseConfig, controlGroups, feedbackConfig, soundsConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
 import type { WorldData } from './data';
+import type { SaveGame } from './data/saveSchema';
+import { createStoryState } from './game/story/state';
 import { GameClock, entryAt, parseClockTime } from './core/GameClock';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { createTuning } from './debug/tuning';
@@ -24,7 +26,9 @@ import { InputManager } from './input/InputManager';
 import { CombatHud } from './ui/combatHud';
 import { DefeatScreen } from './ui/defeatScreen';
 import { HelpPanel } from './ui/helpPanel';
-import { Overlay } from './ui/overlay';
+import { Overlay, type MenuAction } from './ui/overlay';
+import { readSound, saveSound } from './ui/soundSetting';
+import { createSession } from './session';
 import './ui/style.css';
 import { CameraShake } from './view/CameraShake';
 import { screenPoint } from './view/screenPoint';
@@ -36,25 +40,6 @@ function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
   if (!found) throw new Error(`Element #${id} fehlt`);
   return found as T;
-}
-
-/** Die Tonwahl im Menü bleibt über Neuladen erhalten. Ohne Eintrag ist der Ton an. */
-const SOUND_KEY = 'elmo-gothic.ton.v1';
-
-function readSound(): boolean {
-  try {
-    return localStorage.getItem(SOUND_KEY) !== 'aus';
-  } catch {
-    return true;
-  }
-}
-
-function saveSound(on: boolean): void {
-  try {
-    localStorage.setItem(SOUND_KEY, on ? 'an' : 'aus');
-  } catch {
-    // Kein Speicher (privates Fenster): die Wahl gilt nur für diese Sitzung.
-  }
 }
 
 async function start(overlay: Overlay): Promise<void> {
@@ -115,10 +100,8 @@ async function start(overlay: Overlay): Promise<void> {
     [...levelMeshes, ...(probe?.receivers ?? [])],
   );
   // Die Spieluhr wählt die Stimmung nach Uhrzeit. ?mood= fixiert sie (nur Entwicklung).
-  const clock = new GameClock(
-    (import.meta.env.DEV && parseClockTime(params.get('zeit') ?? '')) || clockConfig.startMinutes,
-    clockConfig.minutesPerSecond,
-  );
+  const startMinutes = (import.meta.env.DEV && parseClockTime(params.get('zeit') ?? '')) || clockConfig.startMinutes;
+  const clock = new GameClock(startMinutes, clockConfig.minutesPerSecond);
   const fixedMood = import.meta.env.DEV && params.has('mood');
   const clockMood = () => entryAt(clock.current, clockConfig.schedule)?.mood ?? 'tag';
   let scheduledMood = clockMood();
@@ -181,7 +164,7 @@ async function start(overlay: Overlay): Promise<void> {
   }, (cue) => sounds.play(cue), () => story?.armed() ?? true);
   lighting.addCasters(combat.casters);
   // Die Geschichte braucht die Orte aus dem Ausschnitt.
-  const story = worldName === 'ausschnitt' && world ? await createStory(scene, world.markers, element('story'), playerConfig.height, () => undefined) : undefined;
+  const story = worldName === 'ausschnitt' && world ? await createStory(scene, world.markers, element('story'), playerConfig.height, () => session?.markDirty()) : undefined;
   if (story) {
     lighting.addCasters(story.casters);
     input.onInteract = () => playing && story.interact();
@@ -202,6 +185,7 @@ async function start(overlay: Overlay): Promise<void> {
   // Schon auf dem Startbild stehen statt T-Pose.
   playerView.animate(animation, pose, animationConfig.landClipRatio);
   let playing = false;
+  let beastWasAlive = true;
 
   const pause = () => {
     if (!playing) return;
@@ -212,7 +196,8 @@ async function start(overlay: Overlay): Promise<void> {
     playerView.setPaused(true);
     ambience.hush();
     help.setAvailable(false);
-    overlay.showMenu('Pause', 'Weiterspielen', undefined, true);
+    session?.update();
+    overlay.showMenu('Pause', 'Weiterspielen', undefined, pauseActions());
   };
   const resume = () => {
     playing = true;
@@ -252,20 +237,54 @@ async function start(overlay: Overlay): Promise<void> {
     } else resume();
   };
 
-  /** Neuer Versuch am Startpunkt, nach einer Niederlage oder aus dem Pausenmenü. */
-  const restart = () => {
-    combat.restart();
+  /** Neuer Versuch: am Startpunkt oder dort, wo zuletzt gespeichert wurde. */
+  const restart = (saved: SaveGame | null = null) => {
+    combat.restart(saved?.player && { hp: saved.player.hp, beastAlive: saved.beast.alive });
+    beastWasAlive = saved?.beast.alive ?? true;
+    story?.load(saved?.story ?? createStoryState());
+    clock.set(saved?.worldTimeMinutes ?? startMinutes);
     input.clear();
-    motor.teleport(spawn, yaw);
+    const facing = saved?.player.yaw ?? yaw;
+    motor.teleport(saved ? Vector3.FromArray(saved.player.position) : spawn, facing);
     motor.getFeetToRef(current);
     previous.copyFrom(current);
     feet.copyFrom(current);
-    previousFacing = yaw;
-    camera.reset(yaw);
+    previousFacing = facing;
+    camera.reset(facing);
     animation = createAnimationState();
     pose = createCombatPose();
   };
-  overlay.onRestart(restart);
+  const session = story
+    ? await createSession({
+        snapshot: () => {
+          const { hp, beastAlive } = combat.snapshot;
+          return {
+            schemaVersion: 1,
+            worldTimeMinutes: clock.current,
+            // Etwas über dem Boden, damit die Figur beim Laden nicht darin steckt.
+            player: { position: [current.x, current.y + 0.05, current.z], yaw: motor.state.facing, hp },
+            beast: { alive: beastAlive },
+            story: story.state,
+          };
+        },
+        apply: restart,
+        busy: () => combat.engaged || story.talking || !motor.state.onGround,
+        notify: (text) => story.notify(text),
+      })
+    : undefined;
+  const newGame: MenuAction = {
+    label: 'Neues Spiel',
+    confirm: 'Spielstand löschen und neu beginnen?',
+    run: () => (session ? session.newGame() : restart()),
+  };
+  const pauseActions = (): MenuAction[] =>
+    session
+      ? [
+          { label: combat.engaged ? 'Speichern (nicht im Kampf)' : 'Speichern', disabled: combat.engaged || story?.talking, run: () => session.save() },
+          { label: 'Letzten Stand laden', disabled: !session.hasSave, run: () => session.load() },
+          newGame,
+        ]
+      : [newGame];
 
   const simulate = (dt: number) => {
     previous.copyFrom(current);
@@ -283,7 +302,7 @@ async function start(overlay: Overlay): Promise<void> {
       keys = { toggle: false, attackPressed: false, attackDown: false, special: null, blockDown: false };
     }
     // Tastendrücke aus dem Sturz sind hier schon verbraucht, sie lösen nichts aus.
-    if (combat.canRetry && (move.jump || keys.attackPressed)) return restart();
+    if (combat.canRetry && (move.jump || keys.attackPressed)) return session ? session.load() : restart();
     motor.update(combat.restrict(move, keys, motor.state.onGround, current, motor.state.facing), dt);
     stepPhysics(scene, dt);
     motor.getFeetToRef(current);
@@ -299,6 +318,10 @@ async function start(overlay: Overlay): Promise<void> {
       motor.getFeetToRef(current);
       previous.copyFrom(current);
     }
+    const alive = combat.snapshot.beastAlive;
+    if (alive !== beastWasAlive && !alive) session?.markDirty();
+    beastWasAlive = alive;
+    session?.update();
     const { velocity, onGround, facing } = motor.state;
     pose = updateCombatPose(pose, combat.state, facing, combatConfig, combatPoseConfig, dt);
     animation = updateAnimation(
@@ -360,7 +383,8 @@ async function start(overlay: Overlay): Promise<void> {
     ]);
   });
 
-  overlay.showMenu('Elmo-Gothic', 'Spielen');
+  const note = session?.damaged ? 'Der gespeicherte Stand ist beschädigt. Es beginnt ein neues Spiel.' : undefined;
+  overlay.showMenu('Elmo-Gothic', session?.hasSave ? 'Weiterspielen' : 'Spielen', note, session?.hasSave ? [newGame] : []);
   if (import.meta.env.DEV) {
     const game = { motor, camera, scene, engine, view: playerView, animation: () => animation, combat, story };
     Object.assign(window, { game });

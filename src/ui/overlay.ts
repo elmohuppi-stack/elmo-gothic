@@ -4,11 +4,20 @@ import { renderControls } from './controls';
 /** Die Spieleübersicht auf games.elmarhepp.de (Hub). */
 const HUB_URL = 'https://games.elmarhepp.de/';
 
+/** Weiterer Knopf im Menü; danach geht das Spiel weiter. */
+export interface MenuAction {
+  label: string;
+  /** Vor Verlusten: Der erste Klick zeigt diese Rückfrage, erst der zweite führt aus. */
+  confirm?: string;
+  disabled?: boolean;
+  run: () => void;
+}
+
 interface Menu {
   title: string;
   playLabel: string;
   note: string | undefined;
-  restart: boolean;
+  actions: MenuAction[];
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = ''): HTMLElementTagNameMap[K] {
@@ -31,7 +40,6 @@ export class Overlay {
   private menu: Menu | undefined;
   private controlsOpen = false;
   private play: () => void = () => undefined;
-  private restart: () => void = () => undefined;
   private toggleSound: () => void = () => undefined;
   private soundOn = true;
 
@@ -46,11 +54,6 @@ export class Overlay {
 
   onPlay(handler: () => void): void {
     this.play = handler;
-  }
-
-  /** „Von vorn beginnen“ im Pausenmenü, danach geht das Spiel weiter. */
-  onRestart(handler: () => void): void {
-    this.restart = handler;
   }
 
   /** Der Umschalter im Menü. Der Zustand wird von außen gesetzt und gespeichert. */
@@ -70,8 +73,8 @@ export class Overlay {
     this.root.hidden = false;
   }
 
-  showMenu(title: string, playLabel: string, note?: string, restart = false): void {
-    this.menu = { title, playLabel, note, restart };
+  showMenu(title: string, playLabel: string, note?: string, actions: MenuAction[] = []): void {
+    this.menu = { title, playLabel, note, actions };
     this.controlsOpen = false;
     this.render();
   }
@@ -93,7 +96,7 @@ export class Overlay {
 
   private render(): void {
     if (!this.menu) return;
-    const { title, playLabel, note, restart } = this.menu;
+    const { title, playLabel, note, actions } = this.menu;
     const card = element('div');
     card.className = 'card';
     card.append(element('h1', title));
@@ -109,16 +112,25 @@ export class Overlay {
       const sound = button(this.soundOn ? 'Ton: an' : 'Ton: aus', () => this.toggleSound());
       sound.setAttribute('aria-pressed', String(this.soundOn));
       card.append(playButton);
-      if (restart) {
-        const again = () => {
-          this.restart();
-          this.play();
-        };
-        card.append(button('Von vorn beginnen', again));
-      }
+      for (const action of actions) card.append(this.actionButton(action));
       card.append(button('Steuerung (H)', () => this.toggleControls()), sound, hub);
     }
     this.root.replaceChildren(card);
     this.root.hidden = false;
+  }
+
+  private actionButton(action: MenuAction): HTMLButtonElement {
+    let asked = false;
+    const node = button(action.label, () => {
+      if (action.confirm && !asked) {
+        asked = true;
+        node.textContent = action.confirm;
+        return;
+      }
+      action.run();
+      this.play();
+    });
+    node.disabled = action.disabled ?? false;
+    return node;
   }
 }

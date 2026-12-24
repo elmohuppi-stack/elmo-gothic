@@ -320,6 +320,8 @@ Stand 5.2 (24.12.2026): Höhleneingang am Hang im Nordwesten, Feuerstelle vor de
 
 Stand 5.3 (24.12.2026): `src/story.ts` verbindet Ansprechen (E), Gespräch (Ziffern 1 bis 4, E für „Weiter“), Aufheben, Tagebuch (J) und Inventar (I). Gezielt wird mit der Kamerarichtung (Reichweite und Winkel in `places.json`). Wenzel ist die Spielerfigur mit anderer Kleiderfarbe. Im Gespräch steht die Figur still. Ohne Schürstange gibt es weder Schlag noch Block; sie ersetzt das Schwert, die Kampfwerte sind dieselben. Ein erschlagener Wolf bleibt liegen und steht nicht wieder auf. Am Gamepad gibt es noch kein Ansprechen.
 
+Stand 5.4 (24.12.2026): Ein Speicherstand in IndexedDB (`src/session.ts`, `engine/saveStore.ts`). Selbst gespeichert wird nach jeder Änderung der Geschichte und wenn der Wolf stirbt, von Hand im Pausenmenü; nicht im Kampf, im Gespräch oder in der Luft, dann wird nachgeholt. Gespeichert werden Uhrzeit, Ort, Blickrichtung, Lebenspunkte, ob der Wolf lebt, und der Stand der Geschichte, nicht Ausdauer oder die Verletzung eines lebenden Wolfs. Nach einer Niederlage geht es beim letzten Stand weiter. Ein unlesbarer Stand wird gemeldet. Der Export als Datei (A9) fehlt noch.
+
 **Phase 6: Inventar und Charakter**
 1. Gegenstände, Stapel, Ausrüstungsplätze als getestete Logik.
 2. Eine einzige Stelle berechnet abgeleitete Werte wie Schaden und Schutz.
