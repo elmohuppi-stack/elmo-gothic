@@ -4,7 +4,7 @@ import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { createCombat } from './combat';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { ambienceConfig, animationConfig, ausschnittWorld, beastData, cameraConfig, clockConfig, combatConfig, controlGroups, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
+import { ambienceConfig, animationConfig, ausschnittWorld, beastData, cameraConfig, clockConfig, combatConfig, combatPoseConfig, controlGroups, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
 import type { WorldData } from './data';
 import { GameClock, entryAt, parseClockTime } from './core/GameClock';
 import { DebugOverlay } from './debug/DebugOverlay';
@@ -14,7 +14,8 @@ import { buildLevel } from './engine/level';
 import { Ambience } from './engine/ambience';
 import { applyGroundTexture, loadWorld } from './engine/world';
 import { enablePhysics, loadHavok, stepPhysics } from './engine/physics';
-import { createAnimationState, updateAnimation } from './game/animation';
+import { createAnimationState, headingOf, updateAnimation } from './game/animation';
+import { createCombatPose, updateCombatPose } from './game/combat/pose';
 import { follow } from './game/math';
 import { InputManager } from './input/InputManager';
 import { HelpPanel } from './ui/helpPanel';
@@ -207,8 +208,9 @@ async function start(overlay: Overlay): Promise<void> {
   let previousFacing = motor.state.facing;
   let steps = 0;
   let animation = createAnimationState();
+  let pose = createCombatPose();
   // Schon auf dem Startbild stehen statt T-Pose.
-  playerView.animate(animation, animationConfig.landClipRatio);
+  playerView.animate(animation, pose, animationConfig.landClipRatio);
   let playing = false;
 
   const pause = () => {
@@ -281,10 +283,11 @@ async function start(overlay: Overlay): Promise<void> {
       motor.getFeetToRef(current);
       previous.copyFrom(current);
     }
-    const { velocity, onGround } = motor.state;
+    const { velocity, onGround, facing } = motor.state;
+    pose = updateCombatPose(pose, combat.state, facing, combatConfig, combatPoseConfig, dt);
     animation = updateAnimation(
       animation,
-      { speed: Math.hypot(velocity.x, velocity.z), verticalSpeed: velocity.y, onGround },
+      { speed: Math.hypot(velocity.x, velocity.z), verticalSpeed: velocity.y, onGround, heading: headingOf(velocity, facing) },
       playerConfig,
       animationConfig,
       dt,
@@ -307,7 +310,7 @@ async function start(overlay: Overlay): Promise<void> {
       camera.rotate(mouse.x, mouse.y);
       camera.rotateKeys(input.turn, Math.min(frameSeconds, 0.1));
       camera.rotateStick(input.look.x, input.look.y, Math.min(frameSeconds, 0.1));
-      playerView.animate(animation, animationConfig.landClipRatio);
+      playerView.animate(animation, pose, animationConfig.landClipRatio);
     }
     camera.update(feet, Math.min(frameSeconds, 0.1));
 

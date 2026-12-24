@@ -67,6 +67,11 @@ const BACKWARDS = (100 * Math.PI) / 180;
 /** So weit dreht sich der Körper höchstens in die Gehrichtung, weil es keine Seitwärtsclips gibt. */
 const MAX_TWIST = Math.PI / 3;
 
+/** Bewegungsrichtung gegenüber dem Blick in rad, positiv = links. */
+export function headingOf(velocity: { x: number; z: number }, facing: number): number {
+  return Math.atan2(-velocity.x, -velocity.z) - facing;
+}
+
 /** Zerlegt die Gehrichtung in Schritte vor oder zurück und eine Drehung des Körpers. */
 export function strideOf(heading: number): { backwards: boolean; twist: number } {
   const angle = Math.atan2(Math.sin(heading), Math.cos(heading));

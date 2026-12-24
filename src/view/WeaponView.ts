@@ -3,60 +3,39 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Scene } from '@babylonjs/core/scene';
-import type { AttackConfig, AttackState } from '../game/combat/attack';
 
-const LENGTH = 0.9;
-/** Griff: die Klinge liegt in Fingerrichtung der Hand, der Griff sitzt in der Faust. */
-const GRIP = 0.08;
-interface Pose {
-  x: number;
-  y: number;
-  z: number;
-}
-/** Ruhehaltung: Klinge entlang der Finger, ohne Drehung. */
-const REST: Pose = { x: 0, y: 0, z: 0 };
-/**
- * Schwung um die Querachsen der Hand, damit die Klinge sich quer zu sich selbst bewegt.
- * Leicht: seitlich durch. Schwer: von hinten über den Kopf nach vorn.
- */
-const SWINGS: Record<'light' | 'heavy', { raised: Pose; end: Pose }> = {
-  light: { raised: { x: 0, y: 0, z: -1.3 }, end: { x: 0, y: 0, z: 1.3 } },
-  heavy: { raised: { x: -2.2, y: 0, z: 0 }, end: { x: 0.8, y: 0, z: 0 } },
-};
+/** Die Klinge liegt quer in der Faust, zur Fingerseite geneigt. Derselbe Winkel steht in tools/combat_clips.py. */
+const BLADE_TILT = (20 * Math.PI) / 180;
+/** Mitte der Faust, vom Handgelenk aus gesehen, in m */
+const GRIP = { x: 0.02, y: 0.085, z: 0 };
+/** Teile des Schwerts entlang der Klinge (z), in m */
+const PARTS = [
+  { name: 'blade', width: 0.012, height: 0.05, depth: 0.78, z: 0.47, color: '#565b62', shine: 0.12 },
+  { name: 'guard', width: 0.03, height: 0.19, depth: 0.03, z: 0.08, color: '#5a4a30', shine: 0.1 },
+  { name: 'grip', width: 0.028, height: 0.032, depth: 0.19, z: -0.02, color: '#3a2417', shine: 0 },
+  { name: 'pommel', width: 0.04, height: 0.05, depth: 0.04, z: -0.13, color: '#5a4a30', shine: 0.1 },
+] as const;
 
-/**
- * Platzhalter für Waffe und Schlagbewegung, bis es Animationen gibt. Die Waffe hängt an der Hand;
- * ihr Schwung dreht nur sie, der Arm bleibt stehen.
- */
-export function createWeaponView(scene: Scene, attachToHand: (node: TransformNode) => void, config: AttackConfig) {
-  const pivot = new TransformNode('weaponPivot', scene);
-  attachToHand(pivot);
-  const stick = CreateBox('weapon', { width: 0.06, height: LENGTH, depth: 0.08 }, scene);
-  stick.parent = pivot;
-  stick.position.y = GRIP + LENGTH / 2;
-  const material = new StandardMaterial('weapon', scene);
-  material.diffuseColor = new Color3(0.55, 0.55, 0.58);
-  stick.material = material;
-  const glow = new Color3(0.7, 0.25, 0.1);
-  const dark = Color3.Black();
+/** Einfaches Schwert in der rechten Hand. Es bewegt sich nur mit der Hand, den Schwung machen die Animationen. */
+export function createWeaponView(scene: Scene, attachToHand: (node: TransformNode) => void) {
+  const sword = new TransformNode('sword', scene);
+  attachToHand(sword);
+  sword.position.set(GRIP.x, GRIP.y, GRIP.z);
+  sword.rotation.x = -BLADE_TILT;
+  const meshes = PARTS.map(({ name, width, height, depth, z, color, shine }) => {
+    const mesh = CreateBox(`sword_${name}`, { width, height, depth }, scene);
+    mesh.parent = sword;
+    mesh.position.z = z;
+    const material = new StandardMaterial(`sword_${name}`, scene);
+    material.diffuseColor = Color3.FromHexString(color);
+    material.specularColor = new Color3(shine, shine, shine);
+    mesh.material = material;
+    return mesh;
+  });
 
   return {
-    update(drawn: boolean, attack: AttackState, visible: boolean) {
-      stick.setEnabled(drawn && visible);
-      let pose = REST;
-      if (attack.kind && attack.phase !== 'idle') {
-        const t = Math.min(attack.time / config[attack.kind][attack.phase], 1);
-        const { raised, end } = SWINGS[attack.kind];
-        const [from, to] = attack.phase === 'windup' ? [REST, raised] : attack.phase === 'active' ? [raised, end] : [end, REST];
-        pose = {
-          x: from.x + (to.x - from.x) * t,
-          y: from.y + (to.y - from.y) * t,
-          z: from.z + (to.z - from.z) * t,
-        };
-      }
-      pivot.rotation.set(pose.x, pose.y, pose.z);
-      // Das Trefferfenster leuchtet, damit man das Timing sieht.
-      material.emissiveColor = attack.phase === 'active' ? glow : dark;
+    update(visible: boolean) {
+      for (const mesh of meshes) mesh.setEnabled(visible);
     },
   };
 }

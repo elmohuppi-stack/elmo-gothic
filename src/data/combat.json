@@ -9,6 +9,7 @@
   "playerDownTime": 3,
   "stamina": { "max": 100, "light": 14, "heavy": 28, "dodge": 24, "blockPerDamage": 1.4, "regen": 26, "delay": 0.7 },
   "blockHalfAngle": 70,
+  "blockJolt": 0.3,
   "dodge": { "time": 0.32, "safe": 0.28, "recover": 0.12, "speed": 7 },
   "stagger": { "time": 0.4, "guardBroken": 1, "push": 4 },
   "light": { "windup": 0.25, "active": 0.15, "recover": 0.35, "damage": 10 },

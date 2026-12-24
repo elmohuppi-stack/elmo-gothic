@@ -14,7 +14,10 @@ import testBlock from './world/test_block.json';
 import { beastSchema, controlsSchema, ambienceSchema, animationSchema, cameraSchema, clockSchema, combatSchema, levelSchema, moodsSchema, playerSchema, renderSchema } from './schema';
 import { worldSchema } from './worldSchema';
 
-export const animationConfig = animationSchema.parse(animation);
+const { combat: combatPose, ...motion } = animationSchema.parse(animation);
+export const animationConfig = motion;
+/** Zeitpunkte und Überblendung der Kampfclips */
+export const combatPoseConfig = combatPose;
 export const combatConfig = combatSchema.parse(combat);
 export const beastData = beastSchema.parse(beast);
 export const playerConfig = playerSchema.parse(player);

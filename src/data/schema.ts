@@ -39,6 +39,9 @@ export const cameraSchema = z.strictObject({
   hidePlayerBelow: z.number().min(0),
 });
 
+/** Stellen im Schlagclip in s: Beginn und Ende des Trefferfensters, Ende der Bewegung */
+const swingSchema = z.strictObject({ hit: positive, follow: positive, end: positive });
+
 export const animationSchema = z.strictObject({
   walkClipStride: positive,
   runClipStride: positive,
@@ -53,6 +56,21 @@ export const animationSchema = z.strictObject({
   minAirTimeForLanding: z.number().min(0),
   landTime: z.number().min(0),
   landClipRatio: positive,
+  combat: z.strictObject({
+    fadeIn: positive,
+    fadeOut: positive,
+    light: swingSchema,
+    heavy: swingSchema,
+    readyClip: positive,
+    dodgeClip: positive,
+    hurtClip: positive,
+    brokenClip: positive,
+    downClip: positive,
+    fallTime: positive,
+    riseTime: positive,
+    dodgeLift: z.number().min(0),
+    dodgeLean: z.number().min(0),
+  }),
 });
 
 const hexColor = z.string().regex(/^#[0-9a-f]{6}$/i);
@@ -145,6 +163,7 @@ export const combatSchema = z.strictObject({
     regen: positive,
     delay: z.number().min(0),
   }),
+  blockJolt: positive,
   blockHalfAngle: z.number().min(1).max(180),
   dodge: z
     .strictObject({ time: positive, safe: z.number().min(0), recover: z.number().min(0), speed: positive })

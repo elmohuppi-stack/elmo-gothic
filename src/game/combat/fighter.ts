@@ -19,6 +19,8 @@ export interface FighterConfig extends AttackConfig {
   stamina: StaminaConfig;
   /** halber Winkel vor der Figur, in dem der Block schützt, in Grad */
   blockHalfAngle: number;
+  /** so lange ruckt die Figur nach einem abgewehrten Treffer, in s */
+  blockJolt: number;
   dodge: {
     /** Dauer der Bewegung in s */
     time: number;
@@ -44,6 +46,8 @@ export interface FighterState {
   health: Health;
   stamina: Stamina;
   blocking: boolean;
+  /** Restzeit des Rucks nach einem abgewehrten Treffer, in s */
+  jolt: number;
   dodge: { time: number; direction: Flat } | null;
   /** knapp zu früher Wunsch auszuweichen */
   dodgeWish: { left: number; direction: Flat } | null;
@@ -73,6 +77,7 @@ export function createFighterState(config: FighterConfig): FighterState {
     health: { hp: config.playerHp, down: 0 },
     stamina: { value: config.stamina.max, wait: 0 },
     blocking: false,
+    jolt: 0,
     dodge: null,
     dodgeWish: null,
     stagger: null,
@@ -81,7 +86,7 @@ export function createFighterState(config: FighterConfig): FighterState {
 
 /** Bricht alles Laufende ab, Waffe, Leben und Ausdauer bleiben. */
 function interrupted(state: FighterState): FighterState {
-  return { ...state, press: idlePress, attack: createAttackState(), blocking: false, dodge: null, dodgeWish: null, stagger: null };
+  return { ...state, press: idlePress, attack: createAttackState(), blocking: false, jolt: 0, dodge: null, dodgeWish: null, stagger: null };
 }
 
 export function updateFighter(state: FighterState, input: FighterInput, config: FighterConfig, dt: number): FighterState {
@@ -121,7 +126,8 @@ export function updateFighter(state: FighterState, input: FighterInput, config: 
 
   const blocking = input.blockDown && attack.phase === 'idle' && !dodge && !stagger && input.onGround;
   stamina = regenerate(stamina, blocking || attack.phase !== 'idle' || dodge !== null, config.stamina, dt);
-  return { drawn, press: press.state, attack, health, stamina, blocking, dodge, dodgeWish, stagger };
+  const jolt = blocking ? Math.max(state.jolt - dt, 0) : 0;
+  return { drawn, press: press.state, attack, health, stamina, blocking, jolt, dodge, dodgeWish, stagger };
 }
 
 /** Ein gegnerischer Schlag kommt an. `from` ist der Fußpunkt des Angreifers. */
@@ -139,7 +145,7 @@ export function receiveHit(
   const guarded = state.blocking && withinAngle(feet, facing, from, config.blockHalfAngle);
   const cost = amount * config.stamina.blockPerDamage;
   if (guarded && state.stamina.value >= cost) {
-    return { state: { ...state, stamina: spend(state.stamina, cost, config.stamina) }, result: 'blocked' };
+    return { state: { ...state, stamina: spend(state.stamina, cost, config.stamina), jolt: config.blockJolt }, result: 'blocked' };
   }
 
   const health = damage(state.health, amount, config.playerDownTime);

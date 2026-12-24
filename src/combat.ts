@@ -65,7 +65,7 @@ export function createCombat(
   player: { radius: number; height: number },
 ) {
   let fighter: FighterState = createFighterState(config);
-  const weapon = createWeaponView(scene, attachWeapon, config);
+  const weapon = createWeaponView(scene, attachWeapon);
   const clear = createSightCheck(scene);
   const ground = createGroundProbe(scene);
   const from = new Vector3();
@@ -182,7 +182,7 @@ export function createCombat(
       fighter = { ...fighter, press: { held: null }, blocking: false };
     },
     render(playerVisible: boolean) {
-      weapon.update(fighter.drawn, fighter.attack, playerVisible);
+      weapon.update(fighter.drawn && playerVisible);
       beastView.update(beast, beastY, beastFlash > 0);
       for (const target of targets) {
         target.material.emissiveColor = target.flash > 0 ? FLASH : NO_FLASH;
