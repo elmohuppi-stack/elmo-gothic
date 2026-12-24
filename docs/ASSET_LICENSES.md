@@ -24,6 +24,10 @@ Jedes Fremd-Asset steht hier, bevor es ins Projekt kommt.
 
 Umgebungsgeräusche (Wind) entstehen im Browser aus Rauschen (`src/engine/ambience.ts`). Es gibt keine Audiodatei und daher keinen Lizenzbedarf.
 
+## Sprachaufnahmen
+
+`public/assets/audio/dialog/*.mp3`: eigene Texte, am 24.12.2026 mit Gemini-TTS (`gemini-3.1-flash-tts-preview`, Vertex AI, Stimmen „Charon“ und „Algenib“) von `tools/vertonen.mjs` erzeugt, Lautheit auf −18 LUFS. KI-erzeugte Stimmen; die Nutzungsbedingungen von Google sind vor einer Veröffentlichung zu prüfen und die Stimmen dort als KI-erzeugt zu nennen.
+
 ## Stilprobe (nur Entwicklung, nicht ausgeliefert)
 
 Liegen unter `assets-src/download/` (nicht versioniert) und werden nur vom Entwicklungsserver (`vite.config.ts`) und nur mit `?stilprobe` geladen. Stand 23.12.2026.

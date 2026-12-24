@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "vertonen": "node tools/vertonen.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "^9.40.0",

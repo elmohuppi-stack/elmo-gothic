@@ -6,14 +6,18 @@ import { PhysicsAggregate } from '@babylonjs/core/Physics/v2/physicsAggregate';
 import { PhysicsShapeType } from '@babylonjs/core/Physics/v2/IPhysicsEnginePlugin';
 import type { Scene } from '@babylonjs/core/scene';
 import { dialogueData, itemData, placeData, questData } from './data/story';
+import { PLAYER_VOICE, voiceKey } from './data/voiceLines';
+import { assetUrl } from './engine/assetUrl';
 import { COLLISION } from './engine/collision';
 import { createSightCheck } from './engine/sight';
+import { Speech } from './engine/speech';
 import { changes } from './game/story/changes';
 import { choose, nodeOf, startNode, visibleOptions } from './game/story/dialogue';
 import { pickTarget } from './game/story/interaction';
 import { advanceQuests, journal } from './game/story/quest';
 import { audibility } from './game/story/silence';
 import { createStoryState, pickUp, type StoryState } from './game/story/state';
+import { readSound } from './ui/soundSetting';
 import { StoryHud, type PanelShown } from './ui/storyHud';
 import { createNpcView } from './view/NpcView';
 import { createAxeView, createFireView } from './view/propViews';
@@ -37,6 +41,8 @@ export async function createStory(
   };
   const hud = new StoryHud(root);
   const clear = createSightCheck(scene);
+  const speech = new Speech(readSound);
+  const spoken = (speaker: string, text: string) => assetUrl(`audio/dialog/${voiceKey(speaker, text)}.mp3`);
   const itemName = (id: string) => itemData.find((item) => item.id === id)?.name ?? id;
 
   const casters: AbstractMesh[] = [];
@@ -115,6 +121,12 @@ export async function createStory(
     if (before !== state) onChange();
   }
 
+  /** Was der Bewohner an der aktuellen Stelle sagt. */
+  function answer(): string[] {
+    if (!talk) return [];
+    return [spoken(talk.npc.id, nodeOf(dialogueOf(talk.npc.dialogue), talk.node).text)];
+  }
+
   function showTalk(): void {
     if (!talk) return hud.showDialogue(null);
     const dialogue = dialogueOf(talk.npc.dialogue);
@@ -130,14 +142,20 @@ export async function createStory(
     const dialogue = dialogueOf(talk.npc.dialogue);
     // Ein Knoten ohne Antworten hat nur „Weiter“.
     if (visibleOptions(dialogue, talk.node, state).length === 0) {
-      if (index === 0) talk = null;
+      if (index === 0) {
+        talk = null;
+        speech.stop();
+      }
       return showTalk();
     }
+    const said = visibleOptions(dialogue, talk.node, state)[index]?.text;
     const chosen = choose(dialogue, talk.node, index, state, questData);
-    if (!chosen) return;
+    if (!chosen || !said) return;
     talk = chosen.next ? { npc: talk.npc, node: chosen.next } : null;
     set(chosen.state);
     showTalk();
+    // Erst die eigene Antwort, dann die Erwiderung.
+    speech.say([spoken(PLAYER_VOICE, said), ...answer()]);
   }
   hud.onChoice = select;
   refresh();
@@ -172,6 +190,7 @@ export async function createStory(
     update(feet: Vector3, lookYaw: number, playing: boolean, dt: number): number {
       const audible = audibility(Math.hypot(feet.x - silence.x, feet.z - silence.z), placeData.silence.inner, placeData.silence.outer);
       hud.setVisible(playing);
+      speech.setPaused(!playing);
       if (!playing) return audible;
       // Auch ohne Ton zu merken: Die Stille wird einmal je Annäherung gesagt.
       if (audible === 0 && !hushed) hud.notify('Die Vögel sind verstummt.');
@@ -189,6 +208,7 @@ export async function createStory(
             open = null;
             refresh();
             showTalk();
+            speech.say(answer());
           },
         })),
         ...pickups
@@ -207,6 +227,7 @@ export async function createStory(
     /** Neuer Versuch oder geladener Stand: ohne Meldungen. */
     load(saved: StoryState): void {
       state = saved;
+      speech.stop();
       talk = null;
       open = null;
       target = null;
