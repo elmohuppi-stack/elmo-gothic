@@ -1,4 +1,4 @@
 {
   "player": { "voice": "Charon", "style": "Sprich ruhig, knapp und zurückhaltend, wie ein erschöpfter junger Mann, der niemandem traut." },
-  "npc_foreman": { "voice": "Algenib", "style": "Sprich langsam, rau und müde, wie ein alter Köhlermeister, der fair ist, aber wenig Worte macht." }
+  "npc_foreman": { "voice": "Algenib", "tempo": 1.15, "style": "Sprich langsam, rau und müde, wie ein alter Köhlermeister, der fair ist, aber wenig Worte macht." }
 }

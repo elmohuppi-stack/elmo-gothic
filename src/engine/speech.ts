@@ -4,12 +4,13 @@ export class Speech {
   private current: HTMLAudioElement | null = null;
   private paused = false;
 
-  constructor(private readonly enabled: () => boolean) {}
+  /** `volume` liefert 0 bis 1; 0 heißt stumm. */
+  constructor(private readonly volume: () => number) {}
 
   /** Bricht das Laufende ab und spricht die Sätze der Reihe nach. */
   say(urls: string[]): void {
     this.stop();
-    if (!this.enabled()) return;
+    if (this.volume() === 0) return;
     this.queue = [...urls];
     this.next();
   }
@@ -25,8 +26,11 @@ export class Speech {
     if (paused === this.paused) return;
     this.paused = paused;
     if (paused) this.current?.pause();
-    else if (!this.enabled()) this.stop();
-    else void this.current?.play().catch(() => undefined);
+    else if (this.volume() === 0) this.stop();
+    else if (this.current) {
+      this.current.volume = this.volume();
+      void this.current.play().catch(() => undefined);
+    }
   }
 
   private next(): void {
@@ -36,6 +40,7 @@ export class Speech {
       return;
     }
     const audio = new Audio(url);
+    audio.volume = this.volume();
     this.current = audio;
     // Nur der laufende Satz darf den nächsten anstoßen.
     const advance = () => {

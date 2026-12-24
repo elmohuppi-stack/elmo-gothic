@@ -1,5 +1,6 @@
 import type { ControlGroups } from '../data/schema';
 import { renderControls } from './controls';
+import { CHANNELS, type Channel, type Volumes } from './soundSetting';
 
 /** Die Spieleübersicht auf games.elmarhepp.de (Hub). */
 const HUB_URL = 'https://games.elmarhepp.de/';
@@ -42,6 +43,8 @@ export class Overlay {
   private play: () => void = () => undefined;
   private toggleSound: () => void = () => undefined;
   private soundOn = true;
+  private volumes: Volumes | undefined;
+  private changeVolume: (channel: Channel, value: number) => void = () => undefined;
 
   constructor(root: HTMLElement, groups: ControlGroups) {
     this.root = root;
@@ -63,6 +66,16 @@ export class Overlay {
 
   setSound(on: boolean): void {
     this.soundOn = on;
+    this.render();
+  }
+
+  /** Die Regler unter dem Umschalter. Die Werte werden von außen gesetzt und gespeichert. */
+  onVolume(handler: (channel: Channel, value: number) => void): void {
+    this.changeVolume = handler;
+  }
+
+  setVolumes(volumes: Volumes): void {
+    this.volumes = volumes;
     this.render();
   }
 
@@ -113,10 +126,30 @@ export class Overlay {
       sound.setAttribute('aria-pressed', String(this.soundOn));
       card.append(playButton);
       for (const action of actions) card.append(this.actionButton(action));
-      card.append(button('Steuerung (H)', () => this.toggleControls()), sound, hub);
+      card.append(button('Steuerung (H)', () => this.toggleControls()), sound, this.sliders(), hub);
     }
     this.root.replaceChildren(card);
     this.root.hidden = false;
+  }
+
+  private sliders(): HTMLElement {
+    const box = element('div');
+    box.className = 'volumes';
+    for (const [channel, label] of CHANNELS) {
+      const slider = element('input');
+      slider.type = 'range';
+      slider.min = '0';
+      slider.max = '100';
+      slider.step = '10';
+      slider.value = String(Math.round((this.volumes?.[channel] ?? 0) * 100));
+      slider.disabled = !this.soundOn;
+      // Ohne Neuzeichnen, sonst verliert der Regler beim Ziehen den Griff.
+      slider.addEventListener('input', () => this.changeVolume(channel, Number(slider.value) / 100));
+      const row = element('label');
+      row.append(element('span', label), slider);
+      box.append(row);
+    }
+    return box;
   }
 
   private actionButton(action: MenuAction): HTMLButtonElement {

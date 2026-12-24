@@ -4,9 +4,10 @@ import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { createCombat } from './combat';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { ambienceConfig, animationConfig, ausschnittWorld, beastData, cameraConfig, clockConfig, combatConfig, combatPoseConfig, controlGroups, feedbackConfig, soundsConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
+import { animationConfig, ausschnittWorld, beastData, cameraConfig, clockConfig, combatConfig, combatPoseConfig, controlGroups, feedbackConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
 import type { WorldData } from './data';
 import type { SaveGame } from './data/saveSchema';
+import { createSound } from './sound';
 import { createStoryState } from './game/story/state';
 import { GameClock, entryAt, parseClockTime } from './core/GameClock';
 import { DebugOverlay } from './debug/DebugOverlay';
@@ -14,8 +15,6 @@ import { createTuning } from './debug/tuning';
 import { createStory } from './story';
 import { CharacterMotor } from './engine/CharacterMotor';
 import { buildLevel } from './engine/level';
-import { Ambience } from './engine/ambience';
-import { CombatSounds } from './engine/combatSounds';
 import { assetUrl } from './engine/assetUrl';
 import { applyGroundTexture, loadWorld } from './engine/world';
 import { enablePhysics, loadHavok, stepPhysics } from './engine/physics';
@@ -27,7 +26,6 @@ import { CombatHud } from './ui/combatHud';
 import { DefeatScreen } from './ui/defeatScreen';
 import { HelpPanel } from './ui/helpPanel';
 import { Overlay, type MenuAction } from './ui/overlay';
-import { readSound, saveSound } from './ui/soundSetting';
 import { createSession } from './session';
 import './ui/style.css';
 import { CameraShake } from './view/CameraShake';
@@ -109,19 +107,7 @@ async function start(overlay: Overlay): Promise<void> {
     moodData.findIndex((mood) => mood.id === (fixedMood ? params.get('mood') : scheduledMood)),
     0,
   );
-  const ambience = new Ambience(ambienceConfig);
-  let soundOn = readSound();
-  ambience.setEnabled(soundOn);
-  const sounds = new CombatSounds(soundsConfig);
-  sounds.setEnabled(soundOn);
-  overlay.setSound(soundOn);
-  overlay.onToggleSound(() => {
-    soundOn = !soundOn;
-    saveSound(soundOn);
-    ambience.setEnabled(soundOn);
-    sounds.setEnabled(soundOn);
-    overlay.setSound(soundOn);
-  });
+  const { ambience, sounds } = createSound(overlay);
   const applyMood = () => {
     const mood = moodData[moodIndex];
     if (!mood) return;

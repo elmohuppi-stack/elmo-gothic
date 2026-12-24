@@ -6,11 +6,17 @@ export class CombatSounds {
   private master?: GainNode;
   private noise?: AudioBuffer;
   private enabled = true;
+  private volume = 1;
 
   constructor(private readonly config: SoundsConfig) {}
 
   setEnabled(on: boolean): void {
     this.enabled = on;
+  }
+
+  setVolume(volume: number): void {
+    this.volume = volume;
+    if (this.master) this.master.gain.value = this.config.masterGain * volume;
   }
 
   /** Muss aus einer Nutzeraktion heraus aufgerufen werden, sonst erlaubt der Browser kein Audio. */
@@ -21,7 +27,7 @@ export class CombatSounds {
     }
     const context = new AudioContext();
     const master = context.createGain();
-    master.gain.value = this.config.masterGain;
+    master.gain.value = this.config.masterGain * this.volume;
     master.connect(context.destination);
     const noise = context.createBuffer(1, context.sampleRate, context.sampleRate);
     const samples = noise.getChannelData(0);

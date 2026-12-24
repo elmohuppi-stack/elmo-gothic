@@ -17,7 +17,7 @@ import { pickTarget } from './game/story/interaction';
 import { advanceQuests, journal } from './game/story/quest';
 import { audibility } from './game/story/silence';
 import { createStoryState, pickUp, type StoryState } from './game/story/state';
-import { readSound } from './ui/soundSetting';
+import { readSound, readVolumes } from './ui/soundSetting';
 import { StoryHud, type PanelShown } from './ui/storyHud';
 import { createNpcView } from './view/NpcView';
 import { createAxeView, createFireView } from './view/propViews';
@@ -41,7 +41,7 @@ export async function createStory(
   };
   const hud = new StoryHud(root);
   const clear = createSightCheck(scene);
-  const speech = new Speech(readSound);
+  const speech = new Speech(() => (readSound() ? readVolumes().voice : 0));
   const spoken = (speaker: string, text: string) => assetUrl(`audio/dialog/${voiceKey(speaker, text)}.mp3`);
   const itemName = (id: string) => itemData.find((item) => item.id === id)?.name ?? id;
 

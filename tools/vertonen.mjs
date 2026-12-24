@@ -47,8 +47,9 @@ async function synthesize(token, { speaker, text }) {
   }
 }
 
-function toMp3(pcm, file) {
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 's16le', '-ar', '24000', '-ac', '1', '-i', 'pipe:0', '-af', 'loudnorm=I=-18:TP=-2:LRA=11', '-ar', '24000', '-codec:a', 'libmp3lame', '-q:a', '4', file], { input: pcm });
+/** `tempo` in voices.json beschleunigt ohne die Tonhöhe zu ändern. */
+function toMp3(pcm, file, tempo = 1) {
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 's16le', '-ar', '24000', '-ac', '1', '-i', 'pipe:0', '-af', `atempo=${tempo},loudnorm=I=-18:TP=-2:LRA=11`, '-ar', '24000', '-codec:a', 'libmp3lame', '-q:a', '4', file], { input: pcm });
 }
 
 mkdirSync(OUT, { recursive: true });
@@ -59,7 +60,7 @@ for (const line of lines) {
   const file = join(OUT, `${line.key}.mp3`);
   if (existsSync(file) && !process.argv.includes('--all')) continue;
   try {
-    toMp3(await synthesize(token, line), file);
+    toMp3(await synthesize(token, line), file, voices[line.speaker]?.tempo);
     made++;
     console.log(`✓ ${line.key} ${line.speaker}: ${line.text}`);
   } catch (error) {

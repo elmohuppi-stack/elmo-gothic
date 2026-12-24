@@ -16,12 +16,21 @@ export class Ambience {
   private audible = 1;
   private mood = '';
   private nextCall = 0;
+  private windVolume = 1;
+  private birdVolume = 1;
 
   constructor(private readonly config: AmbienceConfig) {}
 
   /** Ausgeschaltet bleibt es still, auch nach dem Start. Die Wahl gilt ab sofort. */
   setEnabled(on: boolean): void {
     this.enabled = on;
+    this.apply(true);
+  }
+
+  /** Anteile von 0 bis 1 aus den Reglern im Menü. */
+  setVolumes(wind: number, birds: number): void {
+    this.windVolume = wind;
+    this.birdVolume = birds;
     this.apply(true);
   }
 
@@ -82,7 +91,7 @@ export class Ambience {
     if (!context || !master || context.state !== 'running' || context.currentTime < this.nextCall) return;
     const { level, gap, hz } = this.config.birds;
     this.nextCall = context.currentTime + gap[0] + Math.random() * (gap[1] - gap[0]);
-    const volume = this.enabled ? (level[this.mood] ?? 0) : 0;
+    const volume = this.enabled ? (level[this.mood] ?? 0) * this.birdVolume : 0;
     if (volume > 0 && audible > 0) this.call(context, master, volume, hz[0] + Math.random() * (hz[1] - hz[0]));
   }
 
@@ -118,7 +127,7 @@ export class Ambience {
     if (!this.context || !this.gain || !this.depth) return;
     const now = this.context.currentTime;
     const timeConstant = smooth ? 2 : 0;
-    const level = this.enabled ? this.level : 0;
+    const level = this.enabled ? this.level * this.windVolume : 0;
     this.gain.gain.setTargetAtTime(level, now, timeConstant || 0.001);
     this.depth.gain.setTargetAtTime(level * this.config.gustDepth, now, timeConstant || 0.001);
   }
