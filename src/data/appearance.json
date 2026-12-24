@@ -1,9 +1,0 @@
-{
-  "hairStyles": [
-    { "mesh": "hair_buzzed", "label": "Stoppeln" },
-    { "mesh": "hair_parted", "label": "Scheitel" },
-    { "mesh": "hair_long", "label": "Lang" },
-    { "mesh": "hair_buns", "label": "Knoten" }
-  ],
-  "beardMesh": "beard"
-}

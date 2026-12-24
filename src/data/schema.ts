@@ -137,13 +137,6 @@ export const combatSchema = z.strictObject({
   heavy: attackTiming,
 });
 
-/** Frisuren und Bart der Spielfigur, als Meshnamen in player.glb. */
-export const appearanceSchema = z.strictObject({
-  hairStyles: z.array(z.strictObject({ mesh: z.string().min(1), label: z.string().min(1) })).min(1),
-  beardMesh: z.string().min(1),
-});
-
-export type AppearanceConfig = z.infer<typeof appearanceSchema>;
 export type CombatConfig = z.infer<typeof combatSchema>;
 export type PlayerConfig = z.infer<typeof playerSchema>;
 export type CameraConfig = z.infer<typeof cameraSchema>;

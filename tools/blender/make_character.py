@@ -6,17 +6,16 @@ Aufruf (Blender 5.x, ohne Oberfläche):
 Quellen:
 - assets-src/character/            Basisfigur (Universal Base Characters)
 - assets-src/download/…/Legacy/    Bauernkleidung. Nur die Legacy-Fassung passt zum Skelett dieser Basisfigur.
-- assets-src/download/universal-base-characters/  Frisuren und Bart (Universal Base Characters, Standard)
+- assets-src/download/universal-base-characters/  Frisur und Bart (Universal Base Characters, Standard)
 
 Ergebnis: public/assets/models/character/player.glb mit einem Skelett, ohne Animationen.
 Von der Basisfigur bleibt nur der Kopf. Arme und Hände bringt die Kleidung mit.
-Die Frisuren liegen als eigene Meshes darin, das Spiel zeigt höchstens eine (src/data/appearance.json).
+Dazu kommen Scheitel und Bart.
 """
 import os
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 BASE = os.path.join(ROOT, "assets-src", "character", "Superhero_Male_FullBody.gltf")
@@ -33,21 +32,12 @@ HAIR_DIR = os.path.join(
     ROOT, "assets-src", "download", "universal-base-characters", "x", "Universal Base Characters[Standard]",
     "Hairstyles", "Rigged to Head Bone", "glTF (Godot -Unreal)",
 )
-# Meshname im Spiel: Datei im Frisurenpaket
-HAIR = {
-    "hair_buzzed": "Hair_Buzzed",
-    "hair_parted": "Hair_SimpleParted",
-    "hair_long": "Hair_Long",
-    "hair_buns": "Hair_Buns",
-    "beard": "Hair_Beard",
-}
+# Meshname im Spiel: Datei im Frisurenpaket. CharacterView rechnet "hair" nicht zur Körpergröße.
+HAIR = {"hair": "Hair_SimpleParted", "beard": "Hair_Beard"}
 OUT = os.path.join(ROOT, "public", "assets", "models", "character", "player.glb")
 
 HEAD_BONES = ("head", "neck_01")
 TEXTURE_SIZE = 1024
-# Diese Frisuren sind auf den niedrigeren Frauenkopf gebaut. Abstand zwischen Hair_Buzzed und Hair_BuzzedFemale.
-FEMALE_HAIR = ("hair_long", "hair_buns")
-FEMALE_HAIR_LIFT = 0.0426  # Meter
 BROW_COLOR = (0.05, 0.028, 0.015, 1.0)  # linear
 HAIR_TINT = (0.17, 0.095, 0.05, 1.0)  # linear, wird mit der grauen Haartextur multipliziert
 
@@ -104,12 +94,6 @@ def attach(objects, skeleton):
     return meshes
 
 
-def lift(mesh, height):
-    """Verschiebt die Punkte eines Meshes in der Welt nach oben."""
-    offset = mesh.matrix_world.to_3x3().inverted() @ Vector((0.0, 0.0, height))
-    mesh.data.transform(Matrix.Translation(offset))
-
-
 def tint(material):
     """Färbt die graue Haartextur; der Export schreibt daraus baseColorFactor."""
     tree = material.node_tree
@@ -134,7 +118,7 @@ def tint(material):
 
 
 def merge_duplicate_images(names):
-    """Jede Frisur bringt dieselben Texturen mit, gespeichert werden sie einmal."""
+    """Haare und Bart bringen dieselben Texturen mit, gespeichert werden sie einmal."""
     first = {}
     for image in names:
         key = os.path.basename(image.filepath)
@@ -162,8 +146,6 @@ def main():
         if len(meshes) != 1:
             raise SystemExit(f"{file}: ein Mesh erwartet, gefunden {len(meshes)}")
         meshes[0].name = name
-        if name in FEMALE_HAIR:
-            lift(meshes[0], FEMALE_HAIR_LIFT)
         hair_materials.update(slot.material for slot in meshes[0].material_slots)
     merge_duplicate_images(sorted(set(bpy.data.images) - before, key=lambda image: image.name))
     # Der Importer legt Hilfskugeln für die Knochenanzeige an.

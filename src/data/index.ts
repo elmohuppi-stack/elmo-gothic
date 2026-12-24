@@ -1,7 +1,6 @@
 import controls from './controls.json';
 import ambience from './ambience.json';
 import animation from './animation.json';
-import appearance from './appearance.json';
 import camera from './camera.json';
 import combat from './combat.json';
 import clock from './clock.json';
@@ -11,10 +10,9 @@ import player from './player.json';
 import render from './render.json';
 import ausschnittV1 from './world/ausschnitt_v1.json';
 import testBlock from './world/test_block.json';
-import { controlsSchema, ambienceSchema, animationSchema, appearanceSchema, cameraSchema, clockSchema, combatSchema, levelSchema, moodsSchema, playerSchema, renderSchema } from './schema';
+import { controlsSchema, ambienceSchema, animationSchema, cameraSchema, clockSchema, combatSchema, levelSchema, moodsSchema, playerSchema, renderSchema } from './schema';
 import { worldSchema } from './worldSchema';
 
-export const appearanceConfig = appearanceSchema.parse(appearance);
 export const animationConfig = animationSchema.parse(animation);
 export const combatConfig = combatSchema.parse(combat);
 export const playerConfig = playerSchema.parse(player);
@@ -27,6 +25,6 @@ export const ambienceConfig = ambienceSchema.parse(ambience);
 export const testBlockWorld = worldSchema.parse(testBlock);
 export const ausschnittWorld = worldSchema.parse(ausschnittV1);
 
-export type { AmbienceConfig, AppearanceConfig, CameraConfig, ClockConfig, CombatConfig, LevelBox, LevelData, Mood, PlayerConfig, RenderConfig } from './schema';
+export type { AmbienceConfig, CameraConfig, ClockConfig, CombatConfig, LevelBox, LevelData, Mood, PlayerConfig, RenderConfig } from './schema';
 export type { WorldData } from './worldSchema';
 export const controlGroups = controlsSchema.parse(controls);

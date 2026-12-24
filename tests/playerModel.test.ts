@@ -1,7 +1,6 @@
 /** Prüft die erzeugte Spielfigur: Sie muss zu den Animationen passen und klein bleiben. */
 import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { appearanceConfig } from '../src/data';
 
 const DIR = 'public/assets/models/character/';
 
@@ -34,13 +33,13 @@ describe('Spielfigur', () => {
     expect(player.skins).toHaveLength(1);
   });
 
-  it('enthält jede Frisur und den Bart aus appearance.json', () => {
-    const names = new Set(player.nodes.map((node) => node.name));
-    const wanted = [...appearanceConfig.hairStyles.map((style) => style.mesh), appearanceConfig.beardMesh];
-    expect(wanted.filter((name) => !names.has(name))).toEqual([]);
+  it('hat Haare und Bart', () => {
+    const names = player.nodes.map((node) => node.name);
+    expect(names).toContain('hair');
+    expect(names).toContain('beard');
   });
 
-  it('bleibt unter 3 MB', () => {
-    expect(statSync(`${DIR}player.glb`).size).toBeLessThan(3 * 1024 * 1024);
+  it('bleibt unter 2 MB', () => {
+    expect(statSync(`${DIR}player.glb`).size).toBeLessThan(2 * 1024 * 1024);
   });
 });

@@ -5,7 +5,6 @@ import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Scene } from '@babylonjs/core/scene';
 import '@babylonjs/loaders/glTF/2.0';
-import type { AppearanceConfig } from '../data';
 import { CLIPS, type AnimationState, type Clip } from '../game/animation';
 
 const BASE = `${import.meta.env.BASE_URL}assets/models/character/`;
@@ -28,27 +27,20 @@ export class CharacterView {
   readonly meshes: AbstractMesh[];
   private readonly model: TransformNode;
   private readonly groups: Record<Clip, AnimationGroup>;
-  private readonly appearance: AppearanceConfig;
-  /** -1 ist die Glatze. */
-  private hair = -1;
-  private beard = false;
 
   private constructor(
     root: TransformNode,
     model: TransformNode,
     meshes: AbstractMesh[],
     groups: Record<Clip, AnimationGroup>,
-    appearance: AppearanceConfig,
   ) {
     this.root = root;
     this.model = model;
     this.meshes = meshes;
     this.groups = groups;
-    this.appearance = appearance;
-    this.showHair();
   }
 
-  static async load(scene: Scene, height: number, appearance: AppearanceConfig): Promise<CharacterView> {
+  static async load(scene: Scene, height: number): Promise<CharacterView> {
     const [model, library] = await Promise.all([
       LoadAssetContainerAsync(`${BASE}player.glb`, scene),
       LoadAssetContainerAsync(`${BASE}animations.glb`, scene, { pluginOptions: { gltf: { animationStartMode: 0 } } }),
@@ -63,9 +55,8 @@ export class CharacterView {
     for (const node of model.rootNodes) node.parent = turn;
 
     const meshes = model.meshes.filter((mesh) => mesh.getTotalVertices() > 0);
-    // Frisuren zählen nicht zur Körpergröße.
-    const optional = new Set([appearance.beardMesh, ...appearance.hairStyles.map((style) => style.mesh)]);
-    const { min, max } = turn.getHierarchyBoundingVectors(true, (mesh) => !optional.has(mesh.name));
+    // Die Haare zählen nicht zur Körpergröße.
+    const { min, max } = turn.getHierarchyBoundingVectors(true, (mesh) => mesh.name !== 'hair');
     turn.scaling.setAll(height / (max.y - min.y));
     for (const mesh of meshes) mesh.alwaysSelectAsActiveMesh = true;
 
@@ -81,32 +72,7 @@ export class CharacterView {
       });
     }
     library.dispose();
-    return new CharacterView(root, turn, meshes, groups, appearance);
-  }
-
-  nextHair(): void {
-    this.hair = this.hair + 1 < this.appearance.hairStyles.length ? this.hair + 1 : -1;
-    this.showHair();
-  }
-
-  toggleBeard(): void {
-    this.beard = !this.beard;
-    this.showHair();
-  }
-
-  /** Für die Messwerte, damit man die gewählte Frisur benennen kann. */
-  get hairLabel(): string {
-    const style = this.appearance.hairStyles[this.hair]?.label ?? 'Glatze';
-    return this.beard ? `${style} mit Bart` : style;
-  }
-
-  private showHair(): void {
-    const { hairStyles, beardMesh } = this.appearance;
-    for (const mesh of this.meshes) {
-      const style = hairStyles.findIndex((entry) => entry.mesh === mesh.name);
-      if (style >= 0) mesh.setEnabled(style === this.hair);
-      if (mesh.name === beardMesh) mesh.setEnabled(this.beard);
-    }
+    return new CharacterView(root, turn, meshes, groups);
   }
 
   animate(state: AnimationState, landClipRatio: number): void {
