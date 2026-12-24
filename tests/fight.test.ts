@@ -14,8 +14,9 @@ import { idlePress, updatePress } from '../src/game/combat/press';
 import { inReach } from '../src/game/combat/reach';
 
 const DT = 1 / 60;
-const rest: FighterInput = { toggle: false, attackPressed: false, attackDown: false, onGround: true };
+const rest: FighterInput = { toggle: false, attackPressed: false, attackDown: false, blockDown: false, dodge: null, onGround: true };
 const step = (state: FighterState, input: Partial<FighterInput> = {}) => updateFighter(state, { ...rest, ...input }, config, DT);
+const start = () => createFighterState(config);
 
 describe('Klick und Halten', () => {
   it('ein Klick zwischen zwei Schritten geht nicht verloren', () => {
@@ -39,14 +40,14 @@ describe('Kämpfer', () => {
   const click = { attackPressed: true };
 
   it('schlägt nur mit gezogener Waffe und vom Boden', () => {
-    expect(step(createFighterState(), click).attack.phase).toBe('idle');
-    const drawn = step(createFighterState(), { toggle: true });
+    expect(step(start(), click).attack.phase).toBe('idle');
+    const drawn = step(start(), { toggle: true });
     expect(step(drawn, { ...click, onGround: false }).attack.phase).toBe('idle');
     expect(step(drawn, click).attack.phase).toBe('windup');
   });
 
   it('steckt die Waffe nicht mitten im Schlag weg', () => {
-    const swinging = step(step(createFighterState(), { toggle: true }), click);
+    const swinging = step(step(start(), { toggle: true }), click);
     expect(step(swinging, { toggle: true }).drawn).toBe(true);
   });
 });

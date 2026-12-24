@@ -46,6 +46,10 @@ export interface AnimationState {
   cycle: number;
   /** Höhenausgleich der Figur, in m */
   lift: number;
+  /** Beine laufen rückwärts */
+  backwards: boolean;
+  /** Drehung des Körpers in die Gehrichtung, in rad */
+  twist: number;
   weights: Record<Clip, number>;
 }
 
@@ -54,6 +58,21 @@ export interface Motion {
   speed: number;
   verticalSpeed: number;
   onGround: boolean;
+  /** Bewegungsrichtung gegenüber dem Blick in rad, positiv = links; fehlt sie, geht es geradeaus */
+  heading?: number;
+}
+
+/** Ab diesem Winkel laufen die Beine rückwärts. Reines Seitwärtsgehen (90°) zählt noch als vorwärts. */
+const BACKWARDS = (100 * Math.PI) / 180;
+/** So weit dreht sich der Körper höchstens in die Gehrichtung, weil es keine Seitwärtsclips gibt. */
+const MAX_TWIST = Math.PI / 3;
+
+/** Zerlegt die Gehrichtung in Schritte vor oder zurück und eine Drehung des Körpers. */
+export function strideOf(heading: number): { backwards: boolean; twist: number } {
+  const angle = Math.atan2(Math.sin(heading), Math.cos(heading));
+  const backwards = Math.abs(angle) > BACKWARDS;
+  const twist = backwards ? angle - Math.sign(angle) * Math.PI : angle;
+  return { backwards, twist: Math.min(Math.max(twist, -MAX_TWIST), MAX_TWIST) };
 }
 
 export function createAnimationState(): AnimationState {
@@ -65,6 +84,8 @@ export function createAnimationState(): AnimationState {
     pace: 0,
     cycle: 1,
     lift: 0,
+    backwards: false,
+    twist: 0,
     weights: { idle: 1, walk: 0, run: 0, sprint: 0, air: 0, land: 0 },
   };
 }
@@ -131,6 +152,7 @@ export function updateAnimation(
   let pace = state.pace;
   if (active === 'move') pace = state.layers.move === 0 ? motion.speed : follow(pace, motion.speed, config.paceSmoothing, dt);
   const gait = blendGait(pace, speeds, config);
+  const stride = strideOf(active === 'move' ? (motion.heading ?? 0) : 0);
 
   return {
     clip,
@@ -140,6 +162,9 @@ export function updateAnimation(
     pace,
     cycle: gait.cycle,
     lift: layers.move * 4 * gait.walk * (1 - gait.walk) * config.blendLift,
+    // Beim Ausblenden behalten die Beine ihre Richtung.
+    backwards: active === 'move' ? stride.backwards : state.backwards,
+    twist: follow(state.twist, stride.twist, config.paceSmoothing, dt),
     weights: {
       idle: layers.idle,
       walk: layers.move * gait.walk,

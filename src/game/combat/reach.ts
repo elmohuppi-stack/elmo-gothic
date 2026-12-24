@@ -19,8 +19,17 @@ export function inReach(feet: Vec3, facing: number, target: HitTarget, reach: nu
   const distance = Math.hypot(dx, dz);
   if (distance - target.radius > reach) return false;
   if (distance <= target.radius) return true;
-  const off = Math.atan2(-dx, -dz) - facing;
-  const angle = Math.abs(Math.atan2(Math.sin(off), Math.cos(off)));
   // Der Rand des Ziels zählt, nicht nur seine Mitte.
-  return angle - Math.asin(target.radius / distance) <= (halfAngleDegrees * Math.PI) / 180;
+  return angleTo(feet, facing, target.position) - Math.asin(target.radius / distance) <= (halfAngleDegrees * Math.PI) / 180;
+}
+
+/** Winkel in rad zwischen Blick und Richtung zum Punkt, ohne Vorzeichen. */
+export function angleTo(feet: Vec3, facing: number, point: Vec3): number {
+  const off = Math.atan2(feet.x - point.x, feet.z - point.z) - facing;
+  return Math.abs(Math.atan2(Math.sin(off), Math.cos(off)));
+}
+
+/** Liegt der Punkt in einem Kegel vor der Figur? */
+export function withinAngle(feet: Vec3, facing: number, point: Vec3, halfAngleDegrees: number): boolean {
+  return angleTo(feet, facing, point) <= (halfAngleDegrees * Math.PI) / 180;
 }

@@ -8,7 +8,8 @@ import type { Scene } from '@babylonjs/core/scene';
 import type { CombatConfig, LevelData } from './data';
 import { createSightCheck } from './engine/sight';
 import { registerHit } from './game/combat/attack';
-import { createFighterState, updateFighter, type FighterInput } from './game/combat/fighter';
+import { restrictMove, dodgeDirection } from './game/combat/control';
+import { createFighterState, updateFighter, type Flat, type FighterInput, type FighterState } from './game/combat/fighter';
 import { damage, recover, type Health } from './game/combat/health';
 import { inReach } from './game/combat/reach';
 import type { MoveInput } from './game/movement';
@@ -21,6 +22,14 @@ const FLASH_TIME = 0.15;
 const FLASH = Color3.White();
 const NO_FLASH = Color3.Black();
 
+/** Eingabe des Kampfes vor der Bewegung: Tasten und Maus, ohne Sprung (der wird hier zum Ausweichen). */
+export interface FightKeys {
+  toggle: boolean;
+  attackPressed: boolean;
+  attackDown: boolean;
+  blockDown: boolean;
+}
+
 export function createCombat(
   scene: Scene,
   playerRoot: TransformNode,
@@ -29,11 +38,14 @@ export function createCombat(
   config: CombatConfig,
   turnSpeed: number,
 ) {
-  let fighter = createFighterState();
+  let fighter: FighterState = createFighterState(config);
   const weapon = createWeaponView(scene, playerRoot, config);
   const clear = createSightCheck(scene);
   const from = new Vector3();
   const to = new Vector3();
+  /** Eingabe des laufenden Schritts, zwischen restrict und update */
+  let keys: FightKeys = { toggle: false, attackPressed: false, attackDown: false, blockDown: false };
+  let dodge: Flat | null = null;
 
   const targets = dummies.map((dummy) => {
     const mesh = meshes.find((candidate) => candidate.name === dummy.id);
@@ -53,12 +65,18 @@ export function createCombat(
     get targets() {
       return targets.map(({ id, health }) => ({ id, hp: health.hp }));
     },
-    /** Während eines Schlags steht die Figur. */
-    restrict(input: MoveInput): MoveInput {
-      return fighter.attack.phase === 'idle' ? input : { ...input, forward: 0, right: 0, jump: false };
+    /**
+     * Vor der Bewegung: Kampfeingabe merken und die Bewegung nach dem Kampfzustand begrenzen.
+     * Mit gezogener Waffe ist die Sprungtaste das Ausweichen.
+     */
+    restrict(move: MoveInput, keyState: FightKeys, onGround: boolean): MoveInput {
+      keys = keyState;
+      dodge = fighter.drawn && move.jump && onGround ? dodgeDirection(move) : null;
+      return restrictMove(fighter, move, config);
     },
     /** Ein Simulationsschritt, nach der Bewegung. Gibt die neue Blickrichtung zurück. */
-    update(input: FighterInput, feet: Vector3, facing: number, cameraYaw: number, dt: number): number {
+    update(feet: Vector3, facing: number, cameraYaw: number, onGround: boolean, dt: number): number {
+      const input: FighterInput = { ...keys, dodge, onGround };
       fighter = updateFighter(fighter, input, config, dt);
       // Beim Ausholen dreht sich die Figur in Blickrichtung der Kamera.
       const next = fighter.attack.phase === 'windup' ? turnTowards(facing, cameraYaw, turnSpeed * dt) : facing;
@@ -79,7 +97,7 @@ export function createCombat(
     },
     /** Beim Pausieren: ein offener Tastendruck verfällt. */
     interrupt() {
-      fighter = { ...fighter, press: { held: null } };
+      fighter = { ...fighter, press: { held: null }, blocking: false };
     },
     render(playerVisible: boolean) {
       weapon.update(fighter.drawn, fighter.attack, playerVisible);
@@ -93,6 +111,8 @@ export function createCombat(
     },
     status(): string {
       const parts = [fighter.drawn ? 'Waffe gezogen' : ''];
+      if (fighter.drawn) parts.push(`Ausdauer ${Math.round(fighter.stamina.value)}`);
+      if (fighter.blocking) parts.push('Block');
       for (const target of targets) {
         if (target.health.hp < config.dummyHp) parts.push(`Testziel ${target.health.hp}/${config.dummyHp}`);
       }

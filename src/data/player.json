@@ -4,6 +4,7 @@
   "walkSpeed": 1.5,
   "runSpeed": 4.2,
   "sprintSpeed": 6.5,
+  "stanceSpeed": 2.8,
   "acceleration": 28,
   "airAcceleration": 6,
   "turnSpeed": 12,

@@ -9,6 +9,7 @@ export const playerSchema = z.strictObject({
   walkSpeed: positive,
   runSpeed: positive,
   sprintSpeed: positive,
+  stanceSpeed: positive,
   acceleration: positive,
   airAcceleration: positive,
   turnSpeed: positive,
@@ -133,6 +134,22 @@ export const combatSchema = z.strictObject({
   halfAngle: z.number().min(1).max(180),
   dummyHp: positive,
   dummyDownTime: positive,
+  playerHp: positive,
+  playerDownTime: positive,
+  stamina: z.strictObject({
+    max: positive,
+    light: positive,
+    heavy: positive,
+    dodge: positive,
+    blockPerDamage: positive,
+    regen: positive,
+    delay: z.number().min(0),
+  }),
+  blockHalfAngle: z.number().min(1).max(180),
+  dodge: z
+    .strictObject({ time: positive, safe: z.number().min(0), recover: z.number().min(0), speed: positive })
+    .refine((dodge) => dodge.safe <= dodge.time + dodge.recover, { message: 'Schutz darf nicht länger dauern als das Ausweichen' }),
+  stagger: z.strictObject({ time: positive, guardBroken: positive, push: z.number().min(0) }),
   light: attackTiming,
   heavy: attackTiming,
 });

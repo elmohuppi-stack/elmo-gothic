@@ -13,6 +13,10 @@ export interface MoveInput {
   jump: boolean;
   /** Blickrichtung der Kamera; 0 = -Z, positiv = nach links gedreht */
   cameraYaw: number;
+  /** Kampfhaltung: der Blick bleibt in Kamerarichtung, die Figur geht zur Seite und rückwärts */
+  stance?: boolean;
+  /** erzwungene Geschwindigkeit in der Ebene (Ausweichen, Rückstoß), ersetzt die Laufeingabe */
+  push?: { x: number; z: number } | null;
 }
 
 export interface Ground {
@@ -26,6 +30,8 @@ export interface MovementConfig {
   walkSpeed: number;
   runSpeed: number;
   sprintSpeed: number;
+  /** Tempo in Kampfhaltung */
+  stanceSpeed: number;
   acceleration: number;
   airAcceleration: number;
   turnSpeed: number;
@@ -62,7 +68,7 @@ export function updateMovement(
   dt: number,
 ): MovementState {
   const jumping = state.jumping && state.velocity.y > 0;
-  const moving = input.forward !== 0 || input.right !== 0;
+  const moving = input.forward !== 0 || input.right !== 0 || Boolean(input.push);
   const climbing = ground.step && moving && !jumping;
   const onGround = (ground.state === 'ground' || climbing) && !jumping;
 
@@ -72,14 +78,17 @@ export function updateMovement(
   const right = input.right * scale;
   const sin = Math.sin(input.cameraYaw);
   const cos = Math.cos(input.cameraYaw);
-  const speed = input.walk ? config.walkSpeed : input.sprint ? config.sprintSpeed : config.runSpeed;
+  // Wer in Kampfhaltung sprintet, läuft davon: dann gilt wieder die Laufrichtung.
+  const facingCamera = Boolean(input.stance) && !(input.sprint && length > 0);
+  const jog = facingCamera ? config.stanceSpeed : config.runSpeed;
+  const speed = input.walk ? config.walkSpeed : input.sprint ? config.sprintSpeed : jog;
   const target = {
     x: (-sin * forward + cos * right) * speed,
     z: (-cos * forward - sin * right) * speed,
   };
 
   const acceleration = onGround ? config.acceleration : config.airAcceleration;
-  const horizontal = approach2d(state.velocity, target, acceleration * dt);
+  const horizontal = input.push ? { ...input.push } : approach2d(state.velocity, target, acceleration * dt);
 
   let vertical: number;
   let nextJumping = jumping;
@@ -102,10 +111,8 @@ export function updateMovement(
     vertical = Math.max(state.velocity.y - config.gravity * dt, -config.maxFallSpeed);
   }
 
-  const facing =
-    length > 0
-      ? turnTowards(state.facing, Math.atan2(-target.x, -target.z), config.turnSpeed * dt)
-      : state.facing;
+  const goal = facingCamera ? input.cameraYaw : length > 0 ? Math.atan2(-target.x, -target.z) : state.facing;
+  const facing = input.push ? state.facing : turnTowards(state.facing, goal, config.turnSpeed * dt);
 
   return {
     velocity: { x: horizontal.x, y: vertical, z: horizontal.z },

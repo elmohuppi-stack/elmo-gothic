@@ -77,6 +77,7 @@ export class CharacterView {
 
   animate(state: AnimationState, landClipRatio: number): void {
     this.model.position.y = state.lift;
+    this.model.rotation.y = Math.PI + state.twist;
     for (const clip of CLIPS) {
       const group = this.groups[clip];
       const gait = GAITS.includes(clip);
@@ -94,7 +95,7 @@ export class CharacterView {
       group.setWeightForAllAnimatables(weight);
       if (clip === 'land') group.speedRatio = landClipRatio;
       // getLength() enthält das aktuelle Abspieltempo, gebraucht wird die Länge bei Tempo 1.
-      else if (gait) group.speedRatio = (group.getLength() * group.speedRatio) / state.cycle;
+      else if (gait) group.speedRatio = ((group.getLength() * group.speedRatio) / state.cycle) * (state.backwards ? -1 : 1);
     }
   }
 

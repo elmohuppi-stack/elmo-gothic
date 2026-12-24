@@ -4,8 +4,10 @@ import { mapPad, type PadActions } from './gamepad';
 const KEYS = {
   forward: ['KeyW', 'ArrowUp'],
   back: ['KeyS', 'ArrowDown'],
-  turnLeft: ['KeyA', 'ArrowLeft'],
-  turnRight: ['KeyD', 'ArrowRight'],
+  left: ['KeyA'],
+  right: ['KeyD'],
+  turnLeft: ['ArrowLeft'],
+  turnRight: ['ArrowRight'],
   sprint: ['ShiftLeft', 'ShiftRight'],
   jump: ['Space'],
   walk: ['AltLeft', 'AltRight'],
@@ -14,6 +16,7 @@ const KEYS = {
   debug: ['F3', 'Backquote'],
   help: ['KeyH'],
   weapon: ['Digit1'],
+  block: ['KeyQ'],
 } as const;
 
 const GAME_KEYS = new Set<string>(Object.values(KEYS).flat());
@@ -25,6 +28,7 @@ export class InputManager {
   private weaponPressed = false;
   private attackPressed = false;
   private attackDown = false;
+  private blockMouse = false;
   private mouseX = 0;
   private mouseY = 0;
   onToggleDebug: () => void = () => undefined;
@@ -32,6 +36,8 @@ export class InputManager {
   onNextMood: () => void = () => undefined;
   onPadPause: () => void = () => undefined;
   onToggleHelp: () => void = () => undefined;
+  /** In Kampfhaltung gehen A und D zur Seite, sonst drehen sie die Kamera. Die Pfeile drehen immer. */
+  stance = false;
   private pad: PadActions | undefined;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -65,6 +71,12 @@ export class InputManager {
       if (event.button === 0) this.attackDown = false;
     });
     window.addEventListener('pointercancel', () => (this.attackDown = false));
+    canvas.addEventListener('pointerdown', (event) => {
+      if (event.button === 2) this.blockMouse = true;
+    });
+    window.addEventListener('pointerup', (event) => {
+      if (event.button === 2) this.blockMouse = false;
+    });
     canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   }
 
@@ -88,7 +100,8 @@ export class InputManager {
 
   /** Kameradrehung per Tastatur: -1 links, 1 rechts. */
   get turn(): number {
-    return this.axis(KEYS.turnRight, KEYS.turnLeft);
+    const arrows = this.axis(KEYS.turnRight, KEYS.turnLeft);
+    return this.stance ? arrows : arrows || this.axis(KEYS.right, KEYS.left);
   }
 
   /** Eingabe für genau einen Simulationsschritt; der Sprung wird dabei verbraucht. */
@@ -97,18 +110,23 @@ export class InputManager {
     this.jumpPressed = false;
     return {
       forward: this.axis(KEYS.forward, KEYS.back) || (this.pad?.forward ?? 0),
-      // Seitwärts gibt es nur am Stick, die Tastatur dreht die Kamera.
-      right: this.pad?.right ?? 0,
+      right: (this.stance ? this.axis(KEYS.right, KEYS.left) : 0) || (this.pad?.right ?? 0),
       sprint: this.down(KEYS.sprint) || Boolean(this.pad?.sprint),
       walk: this.down(KEYS.walk),
       jump,
       cameraYaw,
+      stance: this.stance,
     };
   }
 
   /** Kampfeingabe für genau einen Simulationsschritt. */
-  takeFightInput(): { toggle: boolean; attackPressed: boolean; attackDown: boolean } {
-    const input = { toggle: this.weaponPressed, attackPressed: this.attackPressed, attackDown: this.attackDown };
+  takeFightInput(): { toggle: boolean; attackPressed: boolean; attackDown: boolean; blockDown: boolean } {
+    const input = {
+      toggle: this.weaponPressed,
+      attackPressed: this.attackPressed,
+      attackDown: this.attackDown,
+      blockDown: this.blockMouse || this.down(KEYS.block),
+    };
     this.weaponPressed = false;
     this.attackPressed = false;
     return input;
@@ -128,6 +146,7 @@ export class InputManager {
     this.weaponPressed = false;
     this.attackPressed = false;
     this.attackDown = false;
+    this.blockMouse = false;
     this.mouseX = 0;
     this.mouseY = 0;
   }

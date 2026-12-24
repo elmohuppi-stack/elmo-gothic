@@ -260,11 +260,12 @@ async function start(overlay: Overlay): Promise<void> {
     previous.copyFrom(current);
     previousFacing = motor.state.facing;
     clock.advance(dt);
-    motor.update(combat.restrict(input.takeMoveInput(camera.yaw)), dt);
+    input.stance = combat.state.drawn;
+    const move = input.takeMoveInput(camera.yaw);
+    motor.update(combat.restrict(move, input.takeFightInput(), motor.state.onGround), dt);
     stepPhysics(scene, dt);
     motor.getFeetToRef(current);
-    const fight = { ...input.takeFightInput(), onGround: motor.state.onGround };
-    motor.state.facing = combat.update(fight, current, motor.state.facing, camera.yaw, dt);
+    motor.state.facing = combat.update(current, motor.state.facing, camera.yaw, motor.state.onGround, dt);
     if (current.y < levelData.killHeight) {
       motor.teleport(spawn);
       motor.getFeetToRef(current);

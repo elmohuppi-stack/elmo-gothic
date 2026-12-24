@@ -1,0 +1,175 @@
+import { describe, expect, it } from 'vitest';
+import { combatConfig as config, playerConfig, animationConfig } from '../src/data';
+import { updateMovement, createMovementState, type Ground, type MoveInput } from '../src/game/movement';
+import { createFighterState, receiveHit, updateFighter, type FighterInput, type FighterState } from '../src/game/combat/fighter';
+import { restrictMove, dodgeDirection } from '../src/game/combat/control';
+import { regenerate, spend } from '../src/game/combat/stamina';
+import { updateAnimation, createAnimationState, strideOf, type Motion } from '../src/game/animation';
+
+const DT = 1 / 60;
+const quiet: FighterInput = { toggle: false, attackPressed: false, attackDown: false, blockDown: false, dodge: null, onGround: true };
+const ahead = { x: 0, y: 0, z: 0 };
+const front = { x: 0, y: 0, z: -2 };
+const behind = { x: 0, y: 0, z: 2 };
+const drawn = () => updateFighter(createFighterState(config), { ...quiet, toggle: true }, config, DT);
+const run = (state: FighterState, input: Partial<FighterInput>, seconds: number) => {
+  let next = state;
+  for (let i = 0; i < Math.round(seconds / DT); i++) next = updateFighter(next, { ...quiet, ...input }, config, DT);
+  return next;
+};
+
+describe('Ausdauer', () => {
+  it('sinkt beim Schlag und kommt nach einer Pause zurück', () => {
+    let state = run(drawn(), { attackPressed: true }, DT);
+    expect(state.stamina.value).toBeCloseTo(config.stamina.max - config.stamina.light);
+    state = run(state, {}, config.stamina.delay + 0.001);
+    const before = state.stamina.value;
+    state = run(state, {}, 1);
+    expect(state.stamina.value).toBeGreaterThan(before);
+  });
+
+  it('erholt sich nicht während man blockt', () => {
+    const state = run(drawn(), { blockDown: true }, 2);
+    expect(state.stamina.value).toBe(config.stamina.max);
+    const tired = { ...state, stamina: { value: 40, wait: 0 } };
+    expect(run(tired, { blockDown: true }, 1).stamina.value).toBe(40);
+  });
+
+  it('erlaubt keinen Schlag ohne Ausdauer', () => {
+    const empty = { ...drawn(), stamina: { value: 5, wait: 0 } };
+    const state = run(empty, { attackPressed: true }, DT);
+    expect(state.attack.phase).toBe('idle');
+    expect(state.attack.buffered?.kind).toBe('light');
+  });
+
+  it('regeneriert nie über das Maximum', () => {
+    const next = regenerate({ value: config.stamina.max - 0.01, wait: 0 }, false, config.stamina, 1);
+    expect(next.value).toBe(config.stamina.max);
+    expect(spend({ value: 3, wait: 0 }, 10, config.stamina).value).toBe(0);
+  });
+});
+
+describe('Block', () => {
+  it('nur mit Waffe, am Boden und ohne laufenden Schlag', () => {
+    expect(run(createFighterState(config), { blockDown: true }, DT).blocking).toBe(false);
+    expect(run(drawn(), { blockDown: true }, DT).blocking).toBe(true);
+    const swinging = run(drawn(), { attackPressed: true, blockDown: true }, DT);
+    expect(swinging.blocking).toBe(false);
+  });
+
+  it('fängt Treffer von vorn ab und kostet Ausdauer', () => {
+    const guard = run(drawn(), { blockDown: true }, DT);
+    const { state, result } = receiveHit(guard, 10, front, ahead, 0, config);
+    expect(result).toBe('blocked');
+    expect(state.health.hp).toBe(config.playerHp);
+    expect(state.stamina.value).toBeCloseTo(config.stamina.max - 10 * config.stamina.blockPerDamage);
+  });
+
+  it('schützt nicht von hinten', () => {
+    const guard = run(drawn(), { blockDown: true }, DT);
+    const { state, result } = receiveHit(guard, 10, behind, ahead, 0, config);
+    expect(result).toBe('hurt');
+    expect(state.health.hp).toBe(config.playerHp - 10);
+  });
+
+  it('bricht bei leerer Ausdauer, der Schlag geht durch', () => {
+    const guard = { ...run(drawn(), { blockDown: true }, DT), stamina: { value: 0, wait: 0 } };
+    const { state, result } = receiveHit(guard, 10, front, ahead, 0, config);
+    expect(result).toBe('broken');
+    expect(state.health.hp).toBe(config.playerHp - 10);
+    expect(state.stagger).not.toBeNull();
+  });
+});
+
+describe('Ausweichen', () => {
+  const dodgeNow = (state: FighterState, direction = { x: 0, z: -1 }) =>
+    updateFighter(state, { ...quiet, dodge: direction }, config, DT);
+
+  it('startet nur mit gezogener Waffe, am Boden und ohne Schlag', () => {
+    expect(updateFighter(createFighterState(config), { ...quiet, dodge: { x: 0, z: -1 } }, config, DT).dodge).toBeNull();
+    expect(dodgeNow(drawn()).dodge).not.toBeNull();
+    expect(updateFighter(drawn(), { ...quiet, dodge: { x: 0, z: -1 }, onGround: false }, config, DT).dodge).toBeNull();
+  });
+
+  it('ist ein kurzer Schutz vor Treffern', () => {
+    const dodging = dodgeNow(drawn());
+    expect(receiveHit(dodging, 10, front, ahead, 0, config).result).toBe('dodged');
+    const late = run(dodging, {}, config.dodge.safe + DT);
+    expect(receiveHit(late, 10, front, ahead, 0, config).result).toBe('hurt');
+  });
+
+  it('kostet Ausdauer und endet nach Dauer und Erholung', () => {
+    const dodging = dodgeNow(drawn());
+    expect(dodging.stamina.value).toBeCloseTo(config.stamina.max - config.stamina.dodge);
+    expect(run(dodging, {}, config.dodge.time + config.dodge.recover + 0.05).dodge).toBeNull();
+  });
+
+  it('zählt ohne Richtungstaste nach hinten', () => {
+    const back = dodgeDirection({ forward: 0, right: 0, sprint: false, walk: false, jump: true, cameraYaw: 0 });
+    expect(back.z).toBeCloseTo(1);
+    const left = dodgeDirection({ forward: 0, right: -1, sprint: false, walk: false, jump: true, cameraYaw: 0 });
+    expect(left.x).toBeCloseTo(-1);
+  });
+});
+
+describe('Trefferreaktion', () => {
+  it('wirft die Figur vom Angreifer weg und hält sie kurz an', () => {
+    const { state, result } = receiveHit(drawn(), 10, front, ahead, 0, config);
+    expect(result).toBe('hurt');
+    expect(state.stagger?.push.z).toBeGreaterThan(0);
+    const staggered = restrictMove(state, { forward: 1, right: 0, sprint: false, walk: false, jump: false, cameraYaw: 0 }, config);
+    expect(staggered.push?.z).toBeGreaterThan(0);
+    expect(run(state, {}, config.stagger.time + DT).stagger).toBeNull();
+  });
+
+  it('geht bei null Lebenspunkten zu Boden und steht wieder auf', () => {
+    const { state, result } = receiveHit(drawn(), 999, front, ahead, 0, config);
+    expect(result).toBe('down');
+    expect(state.health.down).toBe(config.playerDownTime);
+    expect(receiveHit(state, 10, front, ahead, 0, config).result).toBe('ignored');
+    const up = run(state, {}, config.playerDownTime + DT);
+    expect(up.health).toEqual({ hp: config.playerHp, down: 0 });
+  });
+});
+
+describe('Bewegung in Kampfhaltung', () => {
+  const ground: Ground = { state: 'ground', normal: { x: 0, y: 1, z: 0 }, step: false };
+  const idle: MoveInput = { forward: 0, right: 0, sprint: false, walk: false, jump: false, cameraYaw: 0 };
+  const settle = (input: Partial<MoveInput>) => {
+    let state = createMovementState(0);
+    for (let i = 0; i < 60; i++) state = updateMovement(state, { ...idle, ...input }, ground, { ...playerConfig, stanceSpeed: 2.8 }, DT);
+    return state;
+  };
+
+  it('geht seitwärts ohne sich zu drehen und langsamer', () => {
+    const state = settle({ right: 1, stance: true });
+    expect(Math.abs(state.velocity.x)).toBeCloseTo(2.8);
+    expect(state.facing).toBeCloseTo(0);
+  });
+
+  it('läuft ohne Kampfhaltung wie vorher', () => {
+    expect(settle({ forward: 1 }).velocity.z).toBeCloseTo(-playerConfig.runSpeed);
+  });
+
+  it('sprintet nach vorn, wenn man den Blick verlässt', () => {
+    expect(settle({ forward: 1, sprint: true, stance: true }).velocity.z).toBeCloseTo(-playerConfig.sprintSpeed);
+  });
+});
+
+describe('Gehrichtung der Beine', () => {
+  it('zerlegt die Richtung in Schritte vor oder zurück', () => {
+    expect(strideOf(0)).toEqual({ backwards: false, twist: 0 });
+    expect(strideOf(Math.PI / 2).backwards).toBe(false);
+    expect(strideOf(Math.PI).backwards).toBe(true);
+    expect(strideOf(Math.PI).twist).toBe(0);
+    expect(Math.abs(strideOf(Math.PI / 2).twist)).toBeLessThanOrEqual(Math.PI / 3);
+  });
+
+  it('zeigt rückwärts einen anderen Schritt, ohne den Takt zu brechen', () => {
+    let state = createAnimationState();
+    const motion: Motion = { speed: 1.5, verticalSpeed: 0, onGround: true, heading: Math.PI };
+    for (let i = 0; i < 60; i++) state = updateAnimation(state, motion, playerConfig, animationConfig, DT);
+    expect(state.backwards).toBe(true);
+    expect(state.weights.walk).toBeGreaterThan(0);
+  });
+});

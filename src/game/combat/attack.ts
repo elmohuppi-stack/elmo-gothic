@@ -42,13 +42,25 @@ function start(kind: AttackKind, time: number): AttackState {
   return { phase: 'windup', kind, time, hitTargets: [], buffered: null };
 }
 
-/** Ein Simulationsschritt. `request` ist nur im Schritt des Tastendrucks gesetzt. */
-export function updateAttack(state: AttackState, request: AttackKind | null, config: AttackConfig, dt: number): AttackState {
-  if (state.phase === 'idle') return request ? start(request, 0) : state;
-
+/**
+ * Ein Simulationsschritt. `request` ist nur im Schritt des Tastendrucks gesetzt. `canStart` sagt, ob
+ * gerade ein Schlag beginnen darf (Ausdauer, Ausweichen); sonst bleibt der Wunsch kurz gemerkt.
+ */
+export function updateAttack(
+  state: AttackState,
+  request: AttackKind | null,
+  config: AttackConfig,
+  dt: number,
+  canStart: (kind: AttackKind) => boolean = () => true,
+): AttackState {
   let buffered = state.buffered && { kind: state.buffered.kind, left: state.buffered.left - dt };
   if (buffered && buffered.left <= EPSILON) buffered = null;
   if (request) buffered = { kind: request, left: config.bufferTime };
+
+  if (state.phase === 'idle') {
+    if (buffered && canStart(buffered.kind)) return start(buffered.kind, 0);
+    return { ...createAttackState(), buffered };
+  }
 
   let phase: AttackPhase = state.phase;
   let time = state.time + dt;
@@ -58,7 +70,9 @@ export function updateAttack(state: AttackState, request: AttackKind | null, con
     time -= config[kind][phase];
     phase = NEXT[phase];
   }
-  if (phase === 'idle') return buffered ? start(buffered.kind, Math.max(time, 0)) : createAttackState();
+  if (phase === 'idle') {
+    return buffered && canStart(buffered.kind) ? start(buffered.kind, Math.max(time, 0)) : { ...createAttackState(), buffered };
+  }
   return { phase, kind, time: Math.max(time, 0), hitTargets: state.hitTargets, buffered };
 }
 

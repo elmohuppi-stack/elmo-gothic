@@ -90,7 +90,7 @@ export class CharacterMotor {
    * deshalb tasten wir selbst: ein Strahl von oben knapp vor die Füße.
    */
   private stepAhead(input: MoveInput): boolean {
-    if (input.forward === 0 && input.right === 0) return false;
+    if (input.forward === 0 && input.right === 0 && !input.push) return false;
     const { x, z } = this.state.velocity;
     // Vor einer Stufe ist die Geschwindigkeit oft schon null, dann zählt die Blickrichtung.
     const speed = Math.hypot(x, z);

@@ -3,7 +3,7 @@
     "title": "Laufen",
     "entries": [
       { "keys": "W / S", "action": "vor / zurück" },
-      { "keys": "A / D", "action": "Blick nach links / rechts drehen" },
+      { "keys": "A / D", "action": "Blick nach links / rechts drehen (mit gezogener Waffe: seitwärts gehen)" },
       { "keys": "Pfeiltasten", "action": "wie W A S D" },
       { "keys": "Umschalt", "action": "sprinten" },
       { "keys": "Alt", "action": "gehen" },
@@ -16,7 +16,9 @@
     "entries": [
       { "keys": "1", "action": "Waffe ziehen / wegstecken" },
       { "keys": "Linksklick", "action": "leichter Angriff" },
-      { "keys": "Linke Taste halten", "action": "schwerer Angriff" }
+      { "keys": "Linke Taste halten", "action": "schwerer Angriff" },
+      { "keys": "Rechte Taste oder Q", "action": "blocken (mit gezogener Waffe)" },
+      { "keys": "Leertaste", "action": "ausweichen (mit gezogener Waffe, Richtung mit W A S D)" }
     ]
   },
   {

@@ -116,14 +116,14 @@ Der Code kennt nur Aktionen, Tasten werden über `event.code` zugeordnet. So sti
 | Aktion | Tastatur und Maus | Hinweis |
 |---|---|---|
 | Vor, zurück | W, S oder Pfeil hoch, runter | |
-| Kamera | Maus, A, D oder Pfeil links, rechts | Auf der Tastatur gibt es kein Seitwärtsgehen, am Stick schon |
+| Kamera | Maus, Pfeil links, rechts (A, D ohne Waffe) | Mit gezogener Waffe gehen A und D seitwärts, am Stick ist das immer so |
 | Sprinten | Umschalt links | |
 | Gehen | Alt | Ohne Taste läuft die Figur |
 | Springen | Leertaste | Ohne gezogene Waffe |
-| Ausweichen | Leertaste und Richtung | Mit gezogener Waffe |
+| Ausweichen | Leertaste und Richtung | Mit gezogener Waffe, ohne Richtung nach hinten. Kostet Ausdauer |
 | Waffe ziehen, wegstecken | 1 | |
 | Leichter, schwerer Angriff | Linke Maustaste kurz, lang | |
-| Blocken | Rechte Maustaste oder Q | Q hilft am Trackpad |
+| Blocken | Rechte Maustaste oder Q | Mit gezogener Waffe. Q hilft am Trackpad. Blocken verbraucht Ausdauer je Schadenspunkt |
 | Interagieren | E | |
 | Inventar, Tagebuch | I, J | |
 | Menü | Esc | Esc löst zuerst die Maussperre. Das Menü reagiert deshalb auf `pointerlockchange`. |
@@ -256,6 +256,8 @@ Gate B ist seit dem 23.12.2026 bestanden. Vorher zu klären: Kampfanimationen (P
 | 4.5 | Tod und Neustart ohne Sackgassen | Abnahme der Phase in [PLAN.md](PLAN.md) |
 
 Stand 23.12.2026: 4.1 ist gebaut (`game/combat/attack.ts`), noch nicht an die Eingabe angeschlossen. Die Werte in `combat.json` sind ungetestete Startwerte.
+
+4.3 ist gebaut (24.12.2026): Ausdauer (`game/combat/stamina.ts`) kostet Schläge, Blocken und Ausweichen und erholt sich nach einer Pause, nicht während man blockt. Block (`fighter.ts`, `receiveHit`) wirkt nur von vorn, im Winkel `blockHalfAngle`, und nur mit Ausdauer; ist sie leer, bricht er und die Figur wird zurückgestoßen. Ausweichen (`control.ts`) ist ein kurzer, fester Schritt mit Schutz am Anfang (`dodge.safe`). Trefferreaktion ist ein kurzer Rückstoß (`stagger`), bei null Lebenspunkten liegt die Figur (`playerDownTime`). Die Bewegung in Kampfhaltung (`movement.ts`, `stance`) geht seitwärts und rückwärts, ohne sich zu drehen. Dafür gibt es keine eigenen Clips: Die Beine laufen rückwärts, der Körper dreht höchstens 60° in die Gehrichtung (`strideOf` in `animation.ts`). Tests in `tests/defense.test.ts`. Im Browser geprüft: Seitwärtsgehen mit 2,8 m/s ohne Drehung, Block hält die Ausdauer, Ausweichen kostet 24 Ausdauer. Offen: Die Animationen für Block, Ausweichen und Rückstoß fehlen und zeigen für den Moment die Standardclips. Ein Treffer auf die Figur kommt erst mit 4.4 an.
 
 4.2 ist gebaut, auf Wunsch des Entwicklers mit Platzhalter statt Animationen (`view/WeaponView.ts`: ein Stab, der im Trefferfenster leuchtet). `combat.ts` verbindet Regeln, Eingabe, Sichtprüfung (`engine/sight.ts`) und Darstellung. Reichweite und Winkel stehen in `combat.json`. Ein kurzer Klick löst beim Loslassen aus, der schwere Schlag nach 0,25 s Halten. Während eines Schlags steht die Figur und dreht sich beim Ausholen in Blickrichtung der Kamera. Das Testziel gibt es nur im grauen Parcours, am Gamepad gibt es noch keinen Angriff. Maus-Eingaben laufen über Pointer-Ereignisse, weil Babylon die Maus-Folgeereignisse unterdrückt.
 
