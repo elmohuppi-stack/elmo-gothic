@@ -25,6 +25,7 @@ const COMBAT_CLIP_NAMES: Record<CombatClip, string> = {
   ready: 'Sword_Ready',
   carry: 'Sword_Carry',
   light: 'Sword_Attack',
+  backhand: 'Sword_Backhand',
   heavy: 'Sword_Heavy',
   block: 'Sword_Block',
   dodge: 'Sword_Dodge',

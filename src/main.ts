@@ -4,7 +4,7 @@ import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { createCombat } from './combat';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { ambienceConfig, animationConfig, ausschnittWorld, beastData, cameraConfig, clockConfig, combatConfig, combatPoseConfig, controlGroups, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
+import { ambienceConfig, animationConfig, ausschnittWorld, beastData, cameraConfig, clockConfig, combatConfig, combatPoseConfig, controlGroups, feedbackConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
 import type { WorldData } from './data';
 import { GameClock, entryAt, parseClockTime } from './core/GameClock';
 import { DebugOverlay } from './debug/DebugOverlay';
@@ -19,10 +19,13 @@ import { createAnimationState, headingOf, updateAnimation } from './game/animati
 import { createCombatPose, updateCombatPose } from './game/combat/pose';
 import { follow } from './game/math';
 import { InputManager } from './input/InputManager';
+import { CombatHud } from './ui/combatHud';
 import { DefeatScreen } from './ui/defeatScreen';
 import { HelpPanel } from './ui/helpPanel';
 import { Overlay } from './ui/overlay';
 import './ui/style.css';
+import { CameraShake } from './view/CameraShake';
+import { screenPoint } from './view/screenPoint';
 import { createLighting } from './view/lighting';
 import { CharacterView } from './view/CharacterView';
 import { ThirdPersonCamera } from './view/ThirdPersonCamera';
@@ -198,10 +201,18 @@ async function start(overlay: Overlay): Promise<void> {
   ]);
   input.onToggleTuning = () => tuning.toggle();
 
+  const shake = new CameraShake(feedbackConfig.shakeTime);
+  const calmCamera = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fightRoot = element('fight');
+  const fightHud = new CombatHud(fightRoot);
   const combat = createCombat(scene, (node) => playerView.attachToHand(node), level.dummies, levelMeshes, combatConfig, playerConfig.turnSpeed, beastData, {
     radius: playerConfig.radius,
     height: playerConfig.height,
+  }, feedbackConfig, (strength, hurt) => {
+    if (!calmCamera.matches) shake.trigger(strength);
+    if (hurt) fightHud.flashHurt();
   });
+  lighting.addCasters(combat.casters);
   const hud = element('combat');
   const defeat = new DefeatScreen(element('defeat'));
   const loop = new FixedStepLoop();
@@ -282,6 +293,8 @@ async function start(overlay: Overlay): Promise<void> {
   const simulate = (dt: number) => {
     previous.copyFrom(current);
     previousFacing = motor.state.facing;
+    // Kurzer Stillstand beim Treffer. Eingaben bleiben bis zum nächsten Schritt liegen.
+    if (combat.frozen(dt)) return;
     clock.advance(dt);
     input.stance = combat.state.drawn;
     const move = input.takeMoveInput(camera.yaw);
@@ -333,14 +346,17 @@ async function start(overlay: Overlay): Promise<void> {
       camera.rotateStick(input.look.x, input.look.y, Math.min(frameSeconds, 0.1));
       playerView.animate(animation, pose, animationConfig.landClipRatio);
     }
-    camera.update(feet, Math.min(frameSeconds, 0.1));
+    camera.update(feet, Math.min(frameSeconds, 0.1), combat.state.drawn || combat.enemy !== null, shake.next(frameSeconds));
 
     playerView.root.position.copyFrom(feet);
     const turn = motor.state.facing - previousFacing;
     playerView.root.rotation.y = previousFacing + Math.atan2(Math.sin(turn), Math.cos(turn)) * alpha;
     const playerVisible = camera.distance > cameraConfig.hidePlayerBelow;
     playerView.setVisible(playerVisible);
-    combat.render(playerVisible);
+    combat.render(playerVisible, playing ? frameSeconds : 0);
+    fightRoot.hidden = !playing;
+    const enemy = combat.enemy;
+    fightHud.update(combat.vitals, enemy && { ...enemy, at: screenPoint(scene, camera.camera, enemy.head, canvas) });
     const status = playing ? combat.status() : '';
     hud.hidden = !status;
     if (hud.textContent !== status) hud.textContent = status;

@@ -19,5 +19,6 @@
   "windup": 0.6,
   "strike": 0.2,
   "recover": 1.5,
-  "downTime": 4
+  "downTime": 4,
+  "bodyGap": 1.15
 }

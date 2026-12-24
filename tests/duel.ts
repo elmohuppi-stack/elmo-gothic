@@ -3,7 +3,7 @@
  * Reihenfolge wie main.ts und combat.ts. Spielweisen sind kleine Programme mit menschlicher Reaktionszeit.
  */
 import { beastData, combatConfig, playerConfig } from '../src/data';
-import { biteReach, createBeast, hurtBeast, perceive, updateBeast, type BeastPhase } from '../src/game/beast';
+import { biteReach, createBeast, hurtBeast, keepGap, perceive, updateBeast, type BeastPhase } from '../src/game/beast';
 import { registerHit } from '../src/game/combat/attack';
 import { dodgeDirection, restrictMove } from '../src/game/combat/control';
 import { createFighterState, receiveHit, updateFighter, type FighterState } from '../src/game/combat/fighter';
@@ -84,7 +84,7 @@ export function duel(style: Style, setup: Setup, limit = 60): Result {
 
     const sees = fighter.fallen === null && perceive(beast, feet, Math.hypot(movement.velocity.x, movement.velocity.z), beastData, () => true);
     const next = updateBeast(beast, sees, feet, beastData, DT, () => true);
-    beast = next.state;
+    beast = keepGap(next.state, feet, beastData.bodyGap, () => true);
     const beastFeet = { x: beast.x, y: 0, z: beast.z };
     const target = { position: feet, radius: playerConfig.radius, height: playerConfig.height };
     if (next.struck && inReach(beastFeet, beast.facing, target, biteReach(beastData), beastData.attackHalfAngle)) {

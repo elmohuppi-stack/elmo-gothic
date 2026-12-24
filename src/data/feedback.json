@@ -1,0 +1,14 @@
+{
+  "light": { "stop": 0.05, "shake": 0.02 },
+  "heavy": { "stop": 0.09, "shake": 0.05 },
+  "blocked": { "stop": 0.05, "shake": 0.04 },
+  "hurt": { "stop": 0.07, "shake": 0.09 },
+  "shakeTime": 0.25,
+  "flashTime": 0.07,
+  "sparkCount": 12,
+  "sparkTime": 0.35,
+  "ringTime": 0.25,
+  "trailTime": 0.16,
+  "recoil": { "tilt": 16, "offset": 0.16, "decay": 9, "frequency": 2.6 },
+  "beast": { "leap": 0.9, "leapHeight": 0.22, "leapStart": 0.7, "pullBack": 0.28, "snout": 1.0, "walkStride": 0.9, "runStride": 1.7 }
+}

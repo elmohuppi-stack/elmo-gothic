@@ -37,6 +37,10 @@ export function createLighting(scene: Scene, config: RenderConfig, casters: Abst
   for (const mesh of receivers) if (!(mesh instanceof InstancedMesh)) mesh.receiveShadows = true;
 
   return {
+    /** Figuren, die erst nach dem Licht entstehen */
+    addCasters(meshes: AbstractMesh[]) {
+      for (const mesh of meshes) shadows.addShadowCaster(mesh);
+    },
     apply(mood: Mood) {
       Vector3.FromArrayToRef(mood.sunDirection, 0, sunDirection);
       sunDirection.normalize();

@@ -32,3 +32,22 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #15171a; fon
 #help > p { margin: 0; font: 12px ui-monospace, monospace; text-align: right; }
 #combat { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); margin: 0; padding: 6px 14px; border-radius: 6px; background: rgb(0 0 0 / 55%); color: #e8e2d6; font: 13px ui-monospace, monospace; white-space: nowrap; pointer-events: none; }
 #combat[hidden] { display: none; }
+#fight { position: fixed; inset: 0; overflow: hidden; pointer-events: none; color: #e8e2d6; font-size: 13px; }
+#fight [hidden], #fight[hidden] { display: none !important; }
+#fight .label { text-shadow: 0 1px 2px #000; }
+#fight .bar { position: relative; height: 10px; border-radius: 2px; background: rgb(0 0 0 / 60%); overflow: hidden; }
+#fight .bar > div { position: absolute; inset: 0 auto 0 0; }
+#fight .hp .fill { background: #b8382a; }
+#fight .hp .ghost { background: #f0d9a8; transition: width 0.45s ease 0.25s; }
+#fight .stamina .fill { background: #c9a86a; }
+#fight .stamina .ghost { background: none; }
+#fight .vitals { position: absolute; left: 16px; bottom: 16px; display: grid; gap: 4px; width: min(230px, 40vw); padding: 10px 14px 14px; border-radius: 6px; background: rgb(0 0 0 / 45%); }
+#fight .enemy { position: absolute; left: 0; top: 0; width: 110px; text-align: center; will-change: transform; }
+#fight .enemy .bar { height: 8px; border: 1px solid rgb(0 0 0 / 70%); }
+#fight .alert { font: 800 40px/1 system-ui, sans-serif; color: #ff4a33; -webkit-text-stroke: 2px #1a1210; paint-order: stroke fill; visibility: hidden; }
+#fight .alert.shown { visibility: visible; animation: alert-pop 0.18s ease-out; }
+#fight .hurt { position: absolute; inset: 0; box-shadow: inset 0 0 110px 30px rgb(170 20 10 / 75%); opacity: 0; }
+#fight .hurt.shown { animation: hurt-fade 0.5s ease-out; }
+@keyframes alert-pop { from { transform: scale(1.9); } to { transform: scale(1); } }
+@keyframes hurt-fade { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #fight .alert.shown { animation: none; } }

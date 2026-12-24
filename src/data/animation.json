@@ -16,6 +16,7 @@
     "fadeIn": 0.08,
     "fadeOut": 0.2,
     "light": { "hit": 0.34, "follow": 0.52, "end": 1.25 },
+    "backhand": { "hit": 0.26, "follow": 0.42, "end": 1.0 },
     "heavy": { "hit": 0.6, "follow": 0.82, "end": 1.5 },
     "readyClip": 1.6,
     "dodgeClip": 0.45,

@@ -34,6 +34,7 @@ export function createWeaponView(scene: Scene, attachToHand: (node: TransformNod
   });
 
   return {
+    node: sword,
     update(visible: boolean) {
       for (const mesh of meshes) mesh.setEnabled(visible);
     },

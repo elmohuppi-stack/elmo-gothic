@@ -1,4 +1,4 @@
-"""Leitet Kampfclips ab, die in der Bibliothek fehlen: schwerer Schlag, Block, Ausweichen, Waffenhaltung.
+"""Leitet Kampfclips ab, die in der Bibliothek fehlen: schwerer Schlag, Rückhand, Block, Ausweichen, Waffenhaltung.
 
 Grundlage sind Clips der Quaternius-Bibliothek (Beine, Becken, linker Arm). Schlüsselbilder geben dazu
 vor, wohin sich der Brustkorb dreht und wo die rechte Hand mit dem Schwert steht; der Arm wird daraus
@@ -163,6 +163,16 @@ def combat_clips(rig, sample):
         {"t": 0.95, "base": (attack, 0.68), "chest": (15, 34, 0), "wrist": (0.0, 0.88, 0.6), "sword": ((0.12, -0.42, 0.9), (0, -0.9, -0.42)), "pole": (-0.9, -0.2, 0)},
         {"t": 1.5, "base": (attack, 1.27)},
     ]
+    # Rückhand als Folgeschlag: aus der Endlage links aufziehen und schräg nach rechts unten durchziehen, ein Wolf ist nur 0,9 m hoch.
+    backhand = [
+        {"t": 0.0, "base": (attack, 0.62)},
+        {"t": 0.2, "base": (attack, 0.62), "chest": (46, 4, 0), "wrist": (0.28, 1.38, 0.24), "sword": ((0.7, 0.62, -0.35), (0.4, 0.1, 0.9)), "pole": (-0.5, -0.8, 0.3)},
+        {"t": 0.26, "base": (attack, 0.55), "chest": (38, 8, 0), "wrist": (0.22, 1.34, 0.38), "sword": ((0.8, 0.5, 0.3), (-0.3, -0.2, 0.9)), "pole": (-0.5, -0.8, 0.3)},
+        {"t": 0.34, "base": (attack, 0.45), "chest": (6, 24, 0), "wrist": (-0.1, 1.08, 0.62), "sword": ((0.05, -0.3, 0.95), (-0.9, -0.4, 0)), "pole": (-0.7, -0.7, 0)},
+        {"t": 0.42, "base": (attack, 0.4), "chest": (-30, 20, 0), "wrist": (-0.55, 0.88, 0.34), "sword": ((-0.85, -0.35, 0.35), (-0.35, -0.3, -0.9)), "pole": (-0.5, -0.6, -0.4)},
+        {"t": 0.56, "base": (attack, 0.4), "chest": (-38, 16, 0), "wrist": (-0.6, 0.86, 0.16), "sword": ((-0.9, -0.3, -0.05), (0, -0.2, -1)), "pole": (-0.5, -0.6, -0.4)},
+        {"t": 1.0, "base": (idle, 0.0)},
+    ]
     guard = {"chest": (-12, 6, 0), "wrist": (-0.24, 1.34, 0.34), "sword": ((0.86, 0.48, 0.12), (0.1, 0.2, 1)), "pole": (-0.7, -0.7, 0)}
     jolt = {"chest": (-18, -4, 0), "wrist": (-0.24, 1.38, 0.2), "sword": ((0.8, 0.55, -0.1), (0.2, 0.2, 1)), "pole": (-0.7, -0.7, 0)}
     # Bild 0 ist die Haltung, danach folgt der Ruck beim abgewehrten Treffer.
@@ -194,6 +204,7 @@ def combat_clips(rig, sample):
             ("Sword_Ready", stand),
             ("Sword_Carry", carry),
             ("Sword_Heavy", heavy),
+            ("Sword_Backhand", backhand),
             ("Sword_Block", block),
             ("Sword_Dodge", dodge),
         )

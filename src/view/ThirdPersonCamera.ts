@@ -6,6 +6,9 @@ import { PhysicsShapeSphere } from '@babylonjs/core/Physics/v2/physicsShape';
 import type { Scene } from '@babylonjs/core/scene';
 import type { CameraConfig } from '../data';
 import { COLLISION } from '../engine/collision';
+import { follow } from '../game/math';
+
+const SHOULDER_SPEED = 5;
 
 /** Verfolgerkamera, die vor Wänden näher an die Figur rückt. */
 export class ThirdPersonCamera {
@@ -20,8 +23,12 @@ export class ThirdPersonCamera {
   private readonly rotation = Quaternion.Identity();
   private readonly target = new Vector3();
   private readonly desired = new Vector3();
+  private readonly look = new Vector3();
   private readonly castStart = new ShapeCastResult();
   private readonly castHit = new ShapeCastResult();
+  private readonly side = new Vector3();
+  /** seitlicher Versatz in m, gleitet zum Ziel */
+  private shoulder = 0;
   private initialised = false;
 
   constructor(scene: Scene, config: CameraConfig, yaw: number) {
@@ -66,7 +73,8 @@ export class ThirdPersonCamera {
     this.pitch = Math.min(Math.max(this.pitch + down, minPitch), maxPitch);
   }
 
-  update(feet: Vector3, dt: number): void {
+  /** `fighting` rückt die Kamera über die rechte Schulter, `shake` ist der Ruck nach einem Treffer. */
+  update(feet: Vector3, dt: number, fighting = false, shake = { x: 0, y: 0 }): void {
     const { targetHeight, heightFollowSpeed, returnSpeed } = this.config;
     const height = feet.y + targetHeight;
     // Höhe weich nachführen, damit Stufen und Sprünge die Kamera nicht rucken lassen.
@@ -74,11 +82,15 @@ export class ThirdPersonCamera {
     this.target.set(feet.x, y, feet.z);
     this.initialised = true;
 
+    this.shoulder = follow(this.shoulder, fighting ? this.config.combatShoulder : 0, SHOULDER_SPEED, dt);
+    this.side.set(Math.cos(this.yaw) * this.shoulder, 0, -Math.sin(this.yaw) * this.shoulder);
+
     const flat = Math.cos(this.pitch);
     this.desired
       .set(Math.sin(this.yaw) * flat, Math.sin(this.pitch), Math.cos(this.yaw) * flat)
       .scaleInPlace(this.config.distance)
-      .addInPlace(this.target);
+      .addInPlace(this.target)
+      .addInPlace(this.side);
 
     this.castStart.reset();
     this.castHit.reset();
@@ -98,7 +110,13 @@ export class ThirdPersonCamera {
     this.distance =
       allowed < this.distance ? allowed : this.distance + (allowed - this.distance) * (1 - Math.exp(-returnSpeed * dt));
 
-    Vector3.LerpToRef(this.target, this.desired, this.distance / this.config.distance, this.camera.position);
-    this.camera.setTarget(this.target);
+    const share = this.distance / this.config.distance;
+    Vector3.LerpToRef(this.target, this.desired, share, this.camera.position);
+    // Der Blick rückt gleich weit zur Seite, so bleibt die Blickrichtung dieselbe.
+    this.side.scaleInPlace(share);
+    this.side.addInPlaceFromFloats(Math.cos(this.yaw) * shake.x, shake.y, -Math.sin(this.yaw) * shake.x);
+    this.look.copyFrom(this.target).addInPlace(this.side);
+    this.camera.position.addInPlaceFromFloats(Math.cos(this.yaw) * shake.x, shake.y, -Math.sin(this.yaw) * shake.x);
+    this.camera.setTarget(this.look);
   }
 }

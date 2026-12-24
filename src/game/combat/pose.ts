@@ -1,7 +1,7 @@
 /** Welche Körperhaltung zeigt der Kampfzustand? Der Zustand bestimmt Clip und Zeitpunkt, nie umgekehrt. */
 import type { FighterConfig, FighterState } from './fighter';
 
-export const ACTIONS = ['ready', 'light', 'heavy', 'block', 'dodge', 'hurt', 'broken', 'down'] as const;
+export const ACTIONS = ['ready', 'light', 'backhand', 'heavy', 'block', 'dodge', 'hurt', 'broken', 'down'] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Im Gehen führt nur der Schwertarm eine eigene Haltung, daher ein Clip mehr als Aktionen. */
@@ -22,6 +22,7 @@ export interface CombatPoseConfig {
   fadeOut: number;
   /** Stellen im Clip in s: Beginn und Ende des Trefferfensters, Ende der Bewegung */
   light: Swing;
+  backhand: Swing;
   heavy: Swing;
   /** Längen der Clips in s */
   readyClip: number;
@@ -66,11 +67,12 @@ function current(state: FighterState, rules: FighterConfig, clips: CombatPoseCon
   }
   if (dodge) return { action: 'dodge', time: between(0, clips.dodgeClip, dodge.time / (rules.dodge.time + rules.dodge.recover)) };
   if (attack.kind && attack.phase !== 'idle') {
-    const { hit, follow, end } = clips[attack.kind];
+    const action = attack.backhand ? 'backhand' : attack.kind;
+    const { hit, follow, end } = clips[action];
     const share = attack.time / rules[attack.kind][attack.phase];
-    if (attack.phase === 'windup') return { action: attack.kind, time: between(0, hit, share) };
-    if (attack.phase === 'active') return { action: attack.kind, time: between(hit, follow, share) };
-    return { action: attack.kind, time: between(follow, end, share) };
+    if (attack.phase === 'windup') return { action, time: between(0, hit, share) };
+    if (attack.phase === 'active') return { action, time: between(hit, follow, share) };
+    return { action, time: between(follow, end, share) };
   }
   if (state.blocking) return { action: 'block', time: state.jolt > 0 ? rules.blockJolt - state.jolt : 0 };
   return state.drawn ? { action: 'ready' } : null;

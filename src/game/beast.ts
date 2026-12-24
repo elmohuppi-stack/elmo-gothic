@@ -163,6 +163,17 @@ export function updateBeast(
   }
 }
 
+/** Tier und Figur stehen nicht ineinander: Kommt die Figur zu nah, weicht das Tier zurück, wenn dort Platz ist. */
+export function keepGap(state: BeastState, player: Flat, gap: number, free: (from: Flat, to: Flat) => boolean): BeastState {
+  if (state.phase === 'down') return state;
+  const x = state.x - player.x;
+  const z = state.z - player.z;
+  const distance = Math.hypot(x, z);
+  if (distance >= gap || distance < 1e-6) return state;
+  const next = { x: player.x + (x / distance) * gap, z: player.z + (z / distance) * gap };
+  return free(state, next) ? { ...state, ...next } : state;
+}
+
 /** Schaden am Tier. Bei null Lebenspunkten liegt es, danach steht es am Ursprung wieder auf. */
 export function hurtBeast(state: BeastState, amount: number): { state: BeastState; killed: boolean } {
   if (state.phase === 'down') return { state, killed: false };

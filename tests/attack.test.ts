@@ -13,6 +13,18 @@ function run(state: AttackState, seconds: number, dt = 1 / 60) {
 const begin = (kind: AttackKind) => updateAttack(createAttackState(), kind, config, 1 / 60);
 
 describe('Angriffsablauf', () => {
+  it('wechselt bei leichten Schlägen in Folge zwischen Hieb und Rückhand, nach einer Pause nicht', () => {
+    let state = begin('light');
+    const seen = [state.backhand];
+    for (let i = 0; i < 2; i++) {
+      state = run(state, total('light') - 0.1);
+      state = run(updateAttack(state, 'light', config, 1 / 60), 0.15);
+      seen.push(state.backhand);
+    }
+    expect(seen).toEqual([false, true, false]);
+    expect(updateAttack(run(state, 2), 'light', config, 1 / 60).backhand).toBe(false);
+  });
+
   it('holt aus, trifft, erholt sich und endet', () => {
     let state = begin('light');
     expect(state.phase).toBe('windup');

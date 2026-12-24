@@ -23,6 +23,8 @@ export interface AttackState {
   phase: AttackPhase;
   /** laufender Schlag, im Leerlauf null */
   kind: AttackKind | null;
+  /** Folgeschlag aus der Gegenrichtung: zwei leichte Schläge ohne Pause wechseln sich ab */
+  backhand: boolean;
   /** Zeit in der laufenden Phase, in s */
   time: number;
   /** in diesem Schlag schon getroffene Ziele */
@@ -35,11 +37,11 @@ const NEXT: Record<Exclude<AttackPhase, 'idle'>, AttackPhase> = { windup: 'activ
 const EPSILON = 1e-9;
 
 export function createAttackState(): AttackState {
-  return { phase: 'idle', kind: null, time: 0, hitTargets: [], buffered: null };
+  return { phase: 'idle', kind: null, backhand: false, time: 0, hitTargets: [], buffered: null };
 }
 
-function start(kind: AttackKind, time: number): AttackState {
-  return { phase: 'windup', kind, time, hitTargets: [], buffered: null };
+function start(kind: AttackKind, time: number, backhand = false): AttackState {
+  return { phase: 'windup', kind, backhand, time, hitTargets: [], buffered: null };
 }
 
 /**
@@ -71,9 +73,10 @@ export function updateAttack(
     phase = NEXT[phase];
   }
   if (phase === 'idle') {
-    return buffered && canStart(buffered.kind) ? start(buffered.kind, Math.max(time, 0)) : { ...createAttackState(), buffered };
+    const backhand = kind === 'light' && buffered?.kind === 'light' && !state.backhand;
+    return buffered && canStart(buffered.kind) ? start(buffered.kind, Math.max(time, 0), backhand) : { ...createAttackState(), buffered };
   }
-  return { phase, kind, time: Math.max(time, 0), hitTargets: state.hitTargets, buffered };
+  return { phase, kind, backhand: state.backhand, time: Math.max(time, 0), hitTargets: state.hitTargets, buffered };
 }
 
 /**

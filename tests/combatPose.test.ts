@@ -12,7 +12,7 @@ const input: FighterInput = { toggle: false, attackPressed: false, attackDown: f
 const armed: FighterState = { ...createFighterState(rules), drawn: true };
 const swing = (kind: 'light' | 'heavy', phase: 'windup' | 'active' | 'recover', share: number): FighterState => ({
   ...armed,
-  attack: { phase, kind, time: rules[kind][phase] * share, hitTargets: [], buffered: null },
+  attack: { phase, kind, time: rules[kind][phase] * share, backhand: false, hitTargets: [], buffered: null },
 });
 const step = (pose: CombatPose, state: FighterState, facing = 0) => updateCombatPose(pose, state, facing, rules, clips, DT);
 const hold = (state: FighterState, steps = 60) => {
@@ -99,6 +99,13 @@ describe('Kampfhaltung', () => {
     expect(dodge(1, 0, 0).lift).toBeCloseTo(clips.dodgeLift);
   });
 
+  it('zeigt den Folgeschlag als Rückhand, mit dem Hieb im Trefferfenster', () => {
+    const second = swing('light', 'active', 0);
+    const pose = step(createCombatPose(), { ...second, attack: { ...second.attack, backhand: true } });
+    expect(pose.times.backhand).toBeCloseTo(clips.backhand.hit);
+    expect(pose.weights.light).toBe(0);
+  });
+
   it('misst die Gehrichtung gegen den Blick', () => {
     expect(headingOf({ x: 0, z: -2 }, 0)).toBeCloseTo(0);
     expect(headingOf({ x: -2, z: 0 }, 0)).toBeCloseTo(Math.PI / 2);
@@ -120,6 +127,7 @@ describe('Kampfclips', () => {
   it('sind so lang, wie die Zeiten in animation.json es verlangen', () => {
     expect(lengthOf('Sword_Attack')).toBeGreaterThanOrEqual(clips.light.end);
     expect(lengthOf('Sword_Heavy')).toBeCloseTo(clips.heavy.end);
+    expect(lengthOf('Sword_Backhand')).toBeCloseTo(clips.backhand.end);
     expect(lengthOf('Sword_Ready')).toBeCloseTo(clips.readyClip);
     expect(lengthOf('Sword_Dodge')).toBeCloseTo(clips.dodgeClip);
     expect(lengthOf('Sword_Block')).toBeCloseTo(rules.blockJolt);

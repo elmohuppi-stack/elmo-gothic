@@ -5,10 +5,11 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Scene } from '@babylonjs/core/scene';
-import type { BeastData, CombatConfig, LevelData } from './data';
+import type { BeastData, CombatConfig, FeedbackConfig, LevelData } from './data';
 import { createGroundProbe } from './engine/ground';
 import { createSightCheck } from './engine/sight';
-import { biteReach, createBeast, hurtBeast, perceive, updateBeast, type BeastState } from './game/beast';
+import { biteReach, createBeast, hurtBeast, keepGap, perceive, updateBeast, type BeastState } from './game/beast';
+import { createBeastPose, hitBeastPose, updateBeastPose } from './game/beastPose';
 import { registerHit } from './game/combat/attack';
 import type { Vec3 } from './game/math';
 import { restrictMove, dodgeDirection } from './game/combat/control';
@@ -18,13 +19,15 @@ import { inReach } from './game/combat/reach';
 import type { MoveInput } from './game/movement';
 import { turnTowards } from './game/math';
 import { createBeastView } from './view/BeastView';
+import { createHitSparks, type SparkKind } from './view/hitSparks';
+import { createSwingTrail } from './view/swingTrail';
 import { createWeaponView } from './view/WeaponView';
 
 /** Höhe, aus der ein Schlag kommt, über den Füßen */
 const STRIKE_HEIGHT = 1.2;
-const FLASH_TIME = 0.15;
 const FLASH = Color3.White();
 const NO_FLASH = Color3.Black();
+const BEAST_NAME = 'Taubwolf';
 const MESSAGE_TIME = 0.8;
 const MESSAGES: Record<HitResult, string> = {
   ignored: '',
@@ -63,9 +66,16 @@ export function createCombat(
   turnSpeed: number,
   beastData: BeastData,
   player: { radius: number; height: number },
+  feedback: FeedbackConfig,
+  /** Kamera-Ruck in m, `hurt`: der Treffer hat Leben gekostet */
+  onImpact: (shake: number, hurt: boolean) => void,
 ) {
   let fighter: FighterState = createFighterState(config);
   const weapon = createWeaponView(scene, attachWeapon);
+  const trail = createSwingTrail(scene, weapon.node, feedback.trailTime);
+  const sparks = createHitSparks(scene, feedback);
+  /** Restzeit, in der das Spiel nach einem Treffer stillsteht */
+  let stop = 0;
   const clear = createSightCheck(scene);
   const ground = createGroundProbe(scene);
   const from = new Vector3();
@@ -88,7 +98,8 @@ export function createCombat(
 
   // Das Tier: ein Schlag pro Angriff, Treffer nur über Sicht und Reichweite.
   const beastConfig = beastData;
-  const beastView = createBeastView(scene, 'taubwolf');
+  const beastView = createBeastView(scene, 'taubwolf', feedback);
+  let beastPose = createBeastPose();
   const newBeast = () => createBeast({ x: beastData.spawn.position[0], z: beastData.spawn.position[2] }, beastData.spawn.yaw, beastConfig);
   let beast: BeastState = newBeast();
   let beastY = beastData.spawn.position[1];
@@ -98,13 +109,29 @@ export function createCombat(
   const at = (p: Flat, y: number) => new Vector3(p.x, y, p.z);
   const sightFrom = (a: Vec3, b: Vec3) => clear(new Vector3(a.x, a.y, a.z), new Vector3(b.x, b.y, b.z));
 
+  /** Stillstand, Ruck und Funken am Trefferpunkt. `from` schlägt, `to` wird getroffen. */
+  function impact(kind: 'light' | 'heavy' | 'blocked' | 'hurt', source: Flat, target: Flat, point: Vector3): Flat {
+    const length = Math.max(Math.hypot(target.x - source.x, target.z - source.z), 0.01);
+    const push = { x: (target.x - source.x) / length, z: (target.z - source.z) / length };
+    const spark: SparkKind = kind === 'light' || kind === 'heavy' ? 'hit' : kind;
+    sparks.burst(point, push, spark);
+    stop = Math.max(stop, feedback[kind].stop);
+    onImpact(feedback[kind].shake, kind === 'hurt');
+    return push;
+  }
+
   /** Das Tier denkt, bewegt sich und schlägt zu. Trifft ein Schlag, nimmt die Figur Schaden. */
   function stepBeast(feet: Vector3, speed: number, facing: number, dt: number): void {
     // Wer am Boden liegt, ist keine Beute mehr: Das Tier lässt ab und kehrt zurück.
     const sees = fighter.fallen === null && perceive(beast, feet, speed, beastConfig, sightFrom);
     const free = (a: Flat, b: Flat) => sightAt(at(a, beastY + 0.4), at(b, beastY + 0.4));
     const step = updateBeast(beast, sees, { x: feet.x, z: feet.z }, beastConfig, dt, free);
-    beast = step.state;
+    const before = beast;
+    beast = keepGap(step.state, feet, beastConfig.bodyGap, free);
+    const gap = Math.hypot(feet.x - beast.x, feet.z - beast.z);
+    // Vom Aufstehen am Ursprung bleibt kein Laufschritt übrig.
+    const moved = before.phase === 'down' ? 0 : Math.hypot(beast.x - before.x, beast.z - before.z) / dt;
+    beastPose = updateBeastPose(beastPose, beast, moved, gap, beastConfig, feedback, dt);
     if (!step.struck) return;
     // Der Schlag trifft, wenn der Spieler vorn steht und die Sicht frei ist.
     const beastFeet = new Vector3(beast.x, beastY, beast.z);
@@ -114,6 +141,11 @@ export function createCombat(
     const result = receiveHit(fighter, beastConfig.damage, beastFeet, feet, facing, config);
     fighter = result.state;
     message = { text: MESSAGES[result.result], left: MESSAGE_TIME };
+    if (result.result === 'ignored' || result.result === 'dodged') return;
+    const kind = result.result === 'blocked' ? 'blocked' : 'hurt';
+    // Zwischen beiden, nahe an der Figur.
+    const point = new Vector3(feet.x + (beast.x - feet.x) * 0.25, feet.y + STRIKE_HEIGHT, feet.z + (beast.z - feet.z) * 0.25);
+    impact(kind, beast, feet, point);
   }
 
   return {
@@ -153,7 +185,8 @@ export function createCombat(
         if (hit.damage === 0) continue;
         fighter = { ...fighter, attack: hit.state };
         target.health = damage(target.health, hit.damage, config.dummyDownTime);
-        target.flash = FLASH_TIME;
+        target.flash = feedback.flashTime;
+        impact(fighter.attack.kind ?? 'light', feet, target.position, new Vector3(target.position.x, from.y, target.position.z));
       }
 
       beastFlash = Math.max(beastFlash - dt, 0);
@@ -171,12 +204,36 @@ export function createCombat(
               fighter = { ...fighter, attack: hit.state };
               const after = hurtBeast(beast, hit.damage);
               beast = after.state;
-              beastFlash = FLASH_TIME;
+              beastFlash = feedback.flashTime;
+              const kind = fighter.attack.kind ?? 'light';
+              const point = new Vector3(beast.x + (feet.x - beast.x) * 0.3, beastY + 0.75, beast.z + (feet.z - beast.z) * 0.3);
+              beastPose = hitBeastPose(beastPose, impact(kind, feet, beast, point), kind === 'heavy' ? 1.6 : 1);
             }
           }
         }
       }
       return next;
+    },
+    /** Meshes, die einen Schatten werfen */
+    casters: beastView.meshes,
+    /** Steht das Spiel gerade nach einem Treffer still? Verbraucht die Restzeit. */
+    frozen(dt: number): boolean {
+      if (stop <= 0) return false;
+      stop -= dt;
+      return true;
+    },
+    /** Leben und Ausdauer, sobald die Waffe gezogen ist oder Leben fehlt */
+    get vitals() {
+      if (fighter.fallen !== null || (!fighter.drawn && fighter.hp >= config.playerHp)) return null;
+      return { hp: fighter.hp, maxHp: config.playerHp, stamina: fighter.stamina.value, maxStamina: config.stamina.max };
+    },
+    /** Leiste über dem Tier, solange es die Figur bemerkt hat oder verletzt ist */
+    get enemy() {
+      const calm = beast.phase === 'rest' || beast.phase === 'return';
+      if (calm && beast.hp >= beastConfig.hp) return null;
+      if (beast.phase === 'down' && beast.time > 1) return null;
+      const head = new Vector3(beast.x, beastY + beastConfig.height + 0.35, beast.z);
+      return { name: BEAST_NAME, hp: beast.hp, maxHp: beastConfig.hp, head, alert: beast.phase === 'windup' };
     },
     get defeated() {
       return fighter.fallen !== null;
@@ -194,6 +251,9 @@ export function createCombat(
       beast = newBeast();
       beastY = beastData.spawn.position[1];
       beastFlash = 0;
+      beastPose = createBeastPose();
+      stop = 0;
+      trail.clear();
       for (const target of targets) {
         target.health = { hp: config.dummyHp, down: 0 };
         target.flash = 0;
@@ -203,9 +263,13 @@ export function createCombat(
     interrupt() {
       fighter = { ...fighter, press: { held: null }, blocking: false };
     },
-    render(playerVisible: boolean) {
+    render(playerVisible: boolean, frameSeconds: number) {
       weapon.update(fighter.drawn && playerVisible);
-      beastView.update(beast, beastY, beastFlash > 0);
+      trail.update(fighter.attack.phase === 'active' && playerVisible, frameSeconds);
+      sparks.update(frameSeconds);
+      // Beim Drohen glimmt das Fell, beim Ausholen wird es bis zum Biss heller.
+      const warn = beast.phase === 'windup' ? 0.35 + 0.65 * (beast.time / beastConfig.windup) : beast.phase === 'warn' ? 0.2 : 0;
+      beastView.update(beast, beastPose, beastY, beastFlash > 0, warn);
       for (const target of targets) {
         target.material.emissiveColor = target.flash > 0 ? FLASH : NO_FLASH;
         // Am Boden: flach gedrückt, bis es wieder aufsteht.
@@ -216,18 +280,13 @@ export function createCombat(
     },
     status(): string {
       if (fighter.fallen !== null) return '';
-      const parts = [fighter.drawn || fighter.hp < config.playerHp ? `Leben ${fighter.hp}` : ''];
-      if (fighter.drawn) parts.push(`Ausdauer ${Math.round(fighter.stamina.value)}`);
+      const parts: string[] = [];
       if (fighter.blocking) parts.push('Block');
       if (message.left > 0 && message.text) parts.push(message.text);
       for (const target of targets) {
         if (target.health.hp < config.dummyHp) parts.push(`Testziel ${target.health.hp}/${config.dummyHp}`);
       }
-      if (beast.hp < beastConfig.hp || beast.phase === 'warn' || beast.phase === 'windup') {
-        const label = beast.phase === 'warn' ? ' droht' : beast.phase === 'windup' ? ' holt aus' : '';
-        parts.push(`Taubwolf ${beast.hp}/${beastConfig.hp}${label}`);
-      }
-      return parts.filter(Boolean).join('  ·  ');
+      return parts.join('  ·  ');
     },
   };
 }

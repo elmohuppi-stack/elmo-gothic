@@ -9,6 +9,7 @@
   "gamepadSpeed": 2.6,
   "keyTurnSpeed": 2.2,
   "collisionRadius": 0.22,
+  "combatShoulder": 1.2,
   "returnSpeed": 6,
   "heightFollowSpeed": 14,
   "hidePlayerBelow": 0.9
