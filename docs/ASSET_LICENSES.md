@@ -19,7 +19,7 @@ Jedes Fremd-Asset steht hier, bevor es ins Projekt kommt.
 |---|---|---|---|---|---|
 | Wände, Ecken, Dach, Giebel, Schornstein, Tür, Fenster, Wagen, Kisten, Zaun | [Medieval Village MegaKit, Standard](https://quaternius.itch.io/medieval-village-megakit) | CC0 1.0 | Quaternius | 23.12.2026, aus `assets-src/download/` | Von `make_ausschnitt.py` gesetzt. Texturen höchstens 1024 px, ohne Transparenz als JPEG. |
 | `Pine_1` bis `Pine_5`, `DeadTree_1` und `_2`, `Bush_Common`, Gräser, `Fern_1`, Kiesel | [Stylized Nature MegaKit, Standard](https://quaternius.itch.io/stylized-nature-megakit) | CC0 1.0 | Quaternius | 23.12.2026, aus `assets-src/download/` | Texturen höchstens 512 px. Die Büsche nutzen die grüne Laubtextur der Laubbäume. |
-| Felsen | Poly Haven: `rock_moss_set_01` (1k), siehe unten | CC0 1.0 | Poly Haven | 23.12.2026, aus `assets-src/download/` | Auf etwa 1 % der Dreiecke vereinfacht. |
+| Felsen | Poly Haven: `rock_moss_set_01` (1k), siehe unten | CC0 1.0 | Poly Haven | 23.12.2026, aus `assets-src/download/` | Auf etwa 1 % der Dreiecke vereinfacht. Für den Höhleneingang zusätzlich in der Höhe gestreckt; Feuerstelle aus den Kieseln und eigenen Formen. |
 
 Umgebungsgeräusche (Wind) entstehen im Browser aus Rauschen (`src/engine/ambience.ts`). Es gibt keine Audiodatei und daher keinen Lizenzbedarf.
 

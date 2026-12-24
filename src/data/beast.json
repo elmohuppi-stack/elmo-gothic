@@ -3,7 +3,7 @@
   "radius": 0.4,
   "hurtRadius": 0.9,
   "height": 0.9,
-  "spawn": { "position": [-2, 0, 14], "yaw": 3.1416 },
+  "spawn": { "position": [-36.707, 1.2, -30.182], "yaw": 2.356 },
   "walkSpeed": 1.4,
   "chaseSpeed": 3.4,
   "turnSpeed": 5,

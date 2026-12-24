@@ -316,6 +316,8 @@ Selbstheilung (24.12.2026, Wunsch des Entwicklers, statt eines Tranks): Nach `he
 
 Stand 5.1 (24.12.2026): Logik in `game/story/` und `game/savegame/`, Inhalte in `data/quests/`, `data/dialogues/`, `data/items.json`, `data/places.json`. Tagebuchtexte werden aus dem Queststand abgeleitet und nicht gespeichert. Tests in `tests/story.test.ts`.
 
+Stand 5.2 (24.12.2026): Höhleneingang am Hang im Nordwesten, Feuerstelle vor dem Haus und ein ausgetretener Pfad dazwischen (`tools/blender/ausschnitt_orte.py`, `ausschnitt_hoehle.py`). Die Plätze werden nachträglich freigeräumt, der übrige Wald bleibt wie zuvor. Grauer Staub am Boden ist das sichtbare Zeichen der Stille. Der Wolf steht vor der Höhle und schaut am Hang entlang: Vom Dorf aus sieht er einen kommen, von Nordosten her liegt die Axt in seinem Rücken. Ein Test läuft mit Havok den Weg vom Start zur Höhle.
+
 **Phase 6: Inventar und Charakter**
 1. Gegenstände, Stapel, Ausrüstungsplätze als getestete Logik.
 2. Eine einzige Stelle berechnet abgeleitete Werte wie Schaden und Schutz.

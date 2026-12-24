@@ -3,6 +3,7 @@ import math
 
 from mathutils import Vector, noise
 
+from ausschnitt_orte import CAVE, FLOOR, FORECOURT, by_cave, near, trail_gap
 from ausschnitt_teile import collections, collision_box, material, mesh_object
 
 VALLEY = 240.0  # Kantenlänge des Tals in Metern, Mitte bei (0, 0)
@@ -16,6 +17,7 @@ FOREST = (0.45, 0.52, 0.34)
 PATH = (1.25, 1.08, 0.86)
 BANK = (0.55, 0.5, 0.42)
 ROCKY = (0.62, 0.66, 0.66)
+DUST = (0.86, 0.87, 0.9)  # feiner grauer Staub am Taubstein, das sichtbare Zeichen der Stille
 
 
 def path_x(y):
@@ -57,7 +59,11 @@ def height(x, y):
     open_way = smooth(3.0, 26.0, min(path_gap(x, y) if y < 0 else 999.0, stream_gap(x, y)))
     walls = smooth(36.0, 108.0, r) * (27.0 + 16.0 * fbm(x, y, 27.0) + 5.0 * fbm(x, y, 9.0)) * open_way
     bed = -0.4 * (1.0 - smooth(0.6, STREAM_W / 2 + 0.7, stream_gap(x, y)))
-    return bumps + walls + bed
+    ground = bumps + walls + bed
+    # Hinter der Höhle steigt ein Buckel an, davor liegt ein ebener Vorplatz.
+    ground += 5.0 * (1.0 - smooth(2.0, 10.0, near(x, y, by_cave(-5.0))))
+    flat = 1.0 - smooth(6.0, 12.0, near(x, y, FORECOURT))
+    return ground + (FLOOR - ground) * flat
 
 
 def mix(a, b, t):
@@ -72,6 +78,10 @@ def color(x, y, z):
     result = mix(BANK, result, smooth(STREAM_W / 2, STREAM_W / 2 + 1.6, stream_gap(x, y)))
     worn = path_gap(x, y) + 0.45 * fbm(x, y, 1.7)
     result = mix(PATH, result, smooth(0.7, 1.7, worn))
+    result = mix(mix(result, PATH, 0.7), result, smooth(0.3, 1.2, trail_gap(x, y) + 0.45 * fbm(x, y, 1.7)))
+    stone = 1.0 - smooth(4.0, 12.0, near(x, y, CAVE) + 3.0 * fbm(x, y, 2.9))
+    result = mix(result, DUST, 0.85 * stone)
+    result = mix(result, ROCKY, 0.8 * (1.0 - smooth(4.0, 9.0, near(x, y, by_cave(-5.0)))) * smooth(1.6, 3.0, z))
     shade = 1.0 + 0.16 * fbm(x, y, 2.3)
     return (result[0] * shade, result[1] * shade, result[2] * shade, 1.0)
 

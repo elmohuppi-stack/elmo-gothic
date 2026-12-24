@@ -17,6 +17,7 @@ import bpy  # noqa: E402
 from ausschnitt_bewuchs import vegetation  # noqa: E402
 from ausschnitt_gelaende import DOOR_X, borders, path_x, stream, terrain  # noqa: E402
 from ausschnitt_haus import house  # noqa: E402
+from ausschnitt_hoehle import places  # noqa: E402
 from ausschnitt_teile import ROOT, marker, setup, shrink_textures  # noqa: E402
 
 OUT = os.path.join(ROOT, "assets-src", "world", "ausschnitt_v1.blend")
@@ -29,6 +30,7 @@ def build():
     borders()
     house()
     vegetation()
+    places()
     marker("marker_spawn_01", (path_x(-34.0), -34.0, 0.0))
     marker("marker_haus_tuer_01", (DOOR_X, -0.6, 0.0))
     marker("marker_weg_mitte_01", (path_x(-17.0), -17.0, 0.0))

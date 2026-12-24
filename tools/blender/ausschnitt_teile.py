@@ -135,14 +135,15 @@ def place(path, location, rot_z=0.0, scale=1.0, prefix=None):
             copy.matrix_world = transform(location, rot_z, scale) @ obj.matrix_world
 
 
-def place_part(path, index, location, rot_z, scale, prefix, decimate=None):
+def place_part(path, index, location, rot_z, scale, prefix, decimate=None, stretch=1.0):
     """Setzt ein einzelnes Mesh aus einer Sammeldatei (z. B. Felsen), ohne seinen Versatz in der Datei."""
     meshes = [o for o in template(path, decimate) if o.type == "MESH"]
     source = meshes[index % len(meshes)]
     copy = _named_copy(source, prefix)
     local = source.matrix_world.copy()
     local.translation = (0.0, 0.0, 0.0)
-    copy.matrix_world = transform(location, rot_z, scale) @ local
+    tall = Matrix.Diagonal((1.0, 1.0, stretch, 1.0))  # in der Höhe strecken
+    copy.matrix_world = Matrix.Translation(Vector(location)) @ tall @ transform((0.0, 0.0, 0.0), rot_z, scale) @ local
     return [abs(d) * scale for d in source.dimensions]
 
 

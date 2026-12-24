@@ -8,7 +8,7 @@ import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { Scene } from '@babylonjs/core/scene';
 import type { HavokPhysicsWithBindings } from '@babylonjs/havok';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { ausschnittWorld, playerConfig } from '../src/data';
+import { ausschnittWorld, beastData, playerConfig } from '../src/data';
 import { CharacterMotor } from '../src/engine/CharacterMotor';
 import { enablePhysics, loadHavok, stepPhysics } from '../src/engine/physics';
 import { thinMatrixFor } from '../src/engine/vegetation';
@@ -82,6 +82,42 @@ describe('Gelände im Ausschnitt', () => {
       return size.z > size.x;
     });
     expect(turned.length).toBeGreaterThanOrEqual(6);
+  }, 60_000);
+});
+
+describe('Weg zur Höhle', () => {
+  it('führt vom Start über Lager und Bach zu Fuß bis vor die Höhle', async () => {
+    const { scene, world } = await setup();
+    const at = (id: string) => {
+      const marker = world.markers.get(id);
+      if (!marker) throw new Error(`Marker ${id} fehlt`);
+      return marker;
+    };
+    const motor = new CharacterMotor(scene, playerConfig, at('marker_spawn_01').clone(), 0);
+    // Östlich am Feuer vorbei, hinter dem Haus herum, dann den Pfad entlang (Spielkoordinaten x, z).
+    const route = [
+      [2, 17], [1, 3], [-7, -1], [-9, -9], [-15, -17], [-23, -23], [-31, -31],
+      [at('marker_axe_01').x + 1, at('marker_axe_01').z + 1],
+    ] as const;
+    const feet = motor.getFeetToRef(new Vector3()).clone();
+    for (const [x, z] of route) {
+      let left = 30;
+      while (Math.hypot(x - feet.x, z - feet.z) > 0.8 && left > 0) {
+        feet.copyFrom(walk(scene, motor, 0.1, { forward: 1, cameraYaw: Math.atan2(-(x - feet.x), -(z - feet.z)) }));
+        left -= 0.1;
+      }
+      expect(left, `Wegpunkt ${x}/${z}, stehen geblieben bei ${feet.x.toFixed(1)}/${feet.z.toFixed(1)}`).toBeGreaterThan(0);
+    }
+    expect(feet.y).toBeCloseTo(at('marker_axe_01').y, 0);
+  }, 60_000);
+
+  it('stellt das Tier auf seinen Marker vor der Höhle', async () => {
+    const { world } = await setup();
+    const marker = world.markers.get('marker_wolf_01');
+    const [x, y, z] = beastData.spawn.position;
+    expect(marker?.x).toBeCloseTo(x, 1);
+    expect(marker?.y).toBeCloseTo(y, 1);
+    expect(marker?.z).toBeCloseTo(z, 1);
   }, 60_000);
 });
 
