@@ -52,15 +52,39 @@ def cave():
     for i, (out, side) in enumerate(((-5.5, -3.0), (-6.5, 1.0), (-5.0, 4.0), (-7.5, -1.0), (-4.5, -6.0))):
         spot = by_cave(out, side)
         place(nature(f"Pine_{i % 4 + 1}"), (*spot, height(*spot) - 0.2), i * 77.0, 0.7 + 0.08 * i, "baum_mittel")
-    # Die Öffnung ist eine schwarze, unregelmäßige Fläche: Es geht noch nicht hinein.
+    # Der Gang ist offen und endet nach etwa 2 m vor einer dunklen Rückwand. Seiten und Decke sind ebenso schwarz.
     outline = ((-2.0, -0.2), (-1.9, 1.3), (-1.5, 2.4), (-0.7, 3.1), (0.4, 3.3), (1.3, 2.7), (1.8, 1.7), (2.1, -0.2))
-    verts = [(*by_cave(-1.0, side), z + up) for side, up in outline]
+    verts = [(*by_cave(-2.9, side), z + up) for side, up in outline]
     dark = material("hoehle_dunkel", (0.0, 0.0, 0.0))
     dark.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.0
-    mesh_object(collections["Sicht"], "hoehle_dunkel", verts, [tuple(range(len(verts)))], dark)
+    faces = [tuple(range(len(verts)))]
+    for side in (-2.15, 2.15):
+        start = len(verts)
+        verts += [(*by_cave(out, side), z + up) for out, up in ((-1.0, -0.2), (-2.9, -0.2), (-2.9, 3.0), (-1.0, 3.0))]
+        faces.append(tuple(range(start, start + 4)))
+    start = len(verts)
+    verts += [(*by_cave(out, side), z + 3.0) for out, side in ((-1.0, -2.15), (-2.9, -2.15), (-2.9, 2.15), (-1.0, 2.15))]
+    faces.append(tuple(range(start, start + 4)))
+    mesh_object(collections["Sicht"], "hoehle_dunkel", verts, faces, dark)
+    for i, side in enumerate((-2.75, 2.75)):
+        collision_box(f"hoehle_seite_{i + 1:02d}_kollision", (*by_cave(-1.9, side), z + 1.5), (1.2, 1.2, 3.0))
+    old_door(z)
     for i, side in enumerate((-1.6, -0.55, 0.55, 1.6)):
-        spot = by_cave(-1.3, side)
+        spot = by_cave(-2.9, side)
         collision_box(f"hoehle_wand_{i + 1:02d}_kollision", (*spot, z + 1.5), (1.2, 1.2, 3.0))
+
+
+def old_door(z):
+    """Die alte Tür an der Rückwand: glatter grauer Flügel mit Rahmen, noch ohne Funktion."""
+    def panel(name, out, left, right, bottom, top, color):
+        verts = [(*by_cave(out, side), z + up) for side, up in ((left, bottom), (right, bottom), (right, top), (left, top))]
+        mesh_object(collections["Sicht"], name, verts, [(0, 1, 2, 3)], material(name, color, 0.6))
+
+    panel("tuer_fluegel", -2.85, -0.75, 0.75, 0.0, 2.2, (0.018, 0.022, 0.024))
+    panel("tuer_fuge", -2.84, -0.012, 0.012, 0.0, 2.2, (0.002, 0.002, 0.002))
+    panel("tuer_pfosten_links", -2.82, -0.95, -0.75, 0.0, 2.4, (0.045, 0.04, 0.033))
+    panel("tuer_pfosten_rechts", -2.82, 0.75, 0.95, 0.0, 2.4, (0.045, 0.04, 0.033))
+    panel("tuer_sturz", -2.82, -0.75, 0.75, 2.2, 2.4, (0.045, 0.04, 0.033))
 
 
 def log(name, center, angle, mat):

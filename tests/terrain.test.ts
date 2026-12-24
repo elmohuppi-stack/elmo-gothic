@@ -111,6 +111,29 @@ describe('Weg zur Höhle', () => {
     expect(feet.y).toBeCloseTo(at('marker_axe_01').y, 0);
   }, 60_000);
 
+  it('lässt die Figur vor der Öffnung in die Höhle hineingehen, bis zur dunklen Rückwand', async () => {
+    const { scene, world } = await setup();
+    const cave = world.markers.get('marker_cave_01');
+    if (!cave) throw new Error('Marker marker_cave_01 fehlt');
+    // Richtung von der Höhle nach draußen (wie `OUT` in tools/blender/ausschnitt_orte.py, Spielkoordinaten x, z).
+    const out = [Math.SQRT1_2, Math.SQRT1_2] as const;
+    const at = (k: number) => [cave.x + k * out[0], cave.z + k * out[1]] as const;
+    const [sx, sz] = at(5);
+    const motor = new CharacterMotor(scene, playerConfig, new Vector3(sx, cave.y + 2, sz), 0);
+    walk(scene, motor, 1, {});
+    // Vor der Öffnung (k = 5) zur Mitte des Gangs (k = -1.8), die Rückwand liegt bei k = -2.9.
+    const [tx, tz] = at(-1.8);
+    const feet = motor.getFeetToRef(new Vector3()).clone();
+    let left = 30;
+    while (Math.hypot(tx - feet.x, tz - feet.z) > 0.3 && left > 0) {
+      feet.copyFrom(walk(scene, motor, 0.1, { forward: 1, cameraYaw: Math.atan2(-(tx - feet.x), -(tz - feet.z)) }));
+      left -= 0.1;
+    }
+    expect(left, `stehen geblieben bei ${feet.x.toFixed(1)}/${feet.z.toFixed(1)}`).toBeGreaterThan(0);
+    // Der Boden im Gang ist eben: Die Figur steigt nicht den Buckel hinauf.
+    expect(feet.y).toBeCloseTo(cave.y, 1);
+  }, 60_000);
+
   it('stellt das Tier auf seinen Marker vor der Höhle', async () => {
     const { world } = await setup();
     const marker = world.markers.get('marker_wolf_01');

@@ -2875,11 +2875,37 @@
       ]
     },
     {
+      "id": "hoehle_seite_01_kollision",
+      "position": [
+        -39.288,
+        2.7,
+        -33.399
+      ],
+      "size": [
+        1.2,
+        3.0,
+        1.2
+      ]
+    },
+    {
+      "id": "hoehle_seite_02_kollision",
+      "position": [
+        -35.399,
+        2.7,
+        -37.288
+      ],
+      "size": [
+        1.2,
+        3.0,
+        1.2
+      ]
+    },
+    {
       "id": "hoehle_wand_01_kollision",
       "position": [
-        -38.051,
+        -39.182,
         2.7,
-        -33.788
+        -34.919
       ],
       "size": [
         1.2,
@@ -2890,9 +2916,9 @@
     {
       "id": "hoehle_wand_02_kollision",
       "position": [
-        -37.308,
+        -38.44,
         2.7,
-        -34.53
+        -35.662
       ],
       "size": [
         1.2,
@@ -2903,9 +2929,9 @@
     {
       "id": "hoehle_wand_03_kollision",
       "position": [
-        -36.53,
+        -37.662,
         2.7,
-        -35.308
+        -36.44
       ],
       "size": [
         1.2,
@@ -2916,9 +2942,9 @@
     {
       "id": "hoehle_wand_04_kollision",
       "position": [
-        -35.788,
+        -36.919,
         2.7,
-        -36.051
+        -37.182
       ],
       "size": [
         1.2,

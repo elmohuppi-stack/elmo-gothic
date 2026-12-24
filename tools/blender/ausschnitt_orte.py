@@ -14,6 +14,12 @@ def by_cave(out, side=0.0):
     return (CAVE[0] + OUT[0] * out + SIDE[0] * side, CAVE[1] + OUT[1] * out + SIDE[1] * side)
 
 
+def cave_local(x, y):
+    """Umkehrung von `by_cave`: (Meter davor, Meter nach Nordosten)."""
+    dx, dy = x - CAVE[0], y - CAVE[1]
+    return (dx * OUT[0] + dy * OUT[1], dx * SIDE[0] + dy * SIDE[1])
+
+
 FORECOURT = by_cave(5.0)
 AXE = by_cave(2.2, 0.8)
 WOLF = (AXE[0] - 4.0 * S, AXE[1] - 4.0 * S)
