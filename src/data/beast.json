@@ -1,5 +1,5 @@
 {
-  "hp": 60,
+  "hp": 110,
   "radius": 0.4,
   "height": 0.9,
   "spawn": { "position": [-2, 0, 14], "yaw": 3.1416 },
@@ -15,9 +15,9 @@
   "returnRange": 30,
   "attackRange": 1.5,
   "attackHalfAngle": 60,
-  "damage": 12,
+  "damage": 20,
   "windup": 0.6,
   "strike": 0.2,
-  "recover": 0.9,
+  "recover": 1.5,
   "downTime": 4
 }

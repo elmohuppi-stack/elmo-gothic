@@ -8,7 +8,7 @@ import type { Scene } from '@babylonjs/core/scene';
 import type { BeastData, CombatConfig, LevelData } from './data';
 import { createGroundProbe } from './engine/ground';
 import { createSightCheck } from './engine/sight';
-import { createBeast, hurtBeast, perceive, updateBeast, type BeastState } from './game/beast';
+import { biteReach, createBeast, hurtBeast, perceive, updateBeast, type BeastState } from './game/beast';
 import { registerHit } from './game/combat/attack';
 import type { Vec3 } from './game/math';
 import { restrictMove, dodgeDirection } from './game/combat/control';
@@ -108,9 +108,8 @@ export function createCombat(
     if (!step.struck) return;
     // Der Schlag trifft, wenn der Spieler vorn steht und die Sicht frei ist.
     const beastFeet = new Vector3(beast.x, beastY, beast.z);
-    // Dieselbe Entfernung wie beim Ausholen (game/beast.ts): Mitte zu Mitte, abzüglich beider Radien.
-    const reach = beastConfig.attackRange + beastConfig.radius;
-    const reachesPlayer = inReach(beastFeet, beast.facing, { position: feet, radius: player.radius, height: player.height }, reach, beastConfig.attackHalfAngle);
+    const target = { position: feet, radius: player.radius, height: player.height };
+    const reachesPlayer = inReach(beastFeet, beast.facing, target, biteReach(beastConfig), beastConfig.attackHalfAngle);
     if (!reachesPlayer || !sightAt(at(beast, beastY + 0.8), new Vector3(feet.x, feet.y + 1.2, feet.z))) return;
     const result = receiveHit(fighter, beastConfig.damage, beastFeet, feet, facing, config);
     fighter = result.state;

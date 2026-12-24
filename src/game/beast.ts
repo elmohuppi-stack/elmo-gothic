@@ -53,6 +53,11 @@ export function createBeast(home: Flat, facing: number, config: BeastConfig): Be
   return { phase: 'rest', time: 0, x: home.x, z: home.z, facing, hp: config.hp, home, lost: 0 };
 }
 
+/** So weit reicht der Biss von der Mitte des Tiers: dieselbe Entfernung, aus der es ausholt. */
+export function biteReach(config: Pick<BeastConfig, 'attackRange' | 'radius'>): number {
+  return config.attackRange + config.radius;
+}
+
 /** Blick nach vorn, bemerkt der Spieler nah genug, oder sieht es ihn über Hindernisse nicht? */
 export function perceive(
   beast: BeastState,

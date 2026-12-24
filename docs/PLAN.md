@@ -111,6 +111,8 @@ Leichter und schwerer Angriff, Blocken, Ausweichen, Ausdauer, Treffererkennung, 
 - Angriffe des Gegners sind vorher erkennbar.
 - Reines Dauerklicken verliert in der Regel, überlegtes Spiel gewinnt in der Regel.
 
+**Stand 24.12.2026:** Alle drei Punkte sind mit Tests und nachgestellten Spielweisen erfüllt ([BAU.md](BAU.md), Phase 4). Das Urteil des Entwicklers nach eigenem Spielen steht aus.
+
 ### Phase 5: Erster Durchstich – Gate C
 
 Quest 1 „Zwei Nächte fort“ aus [STORY.md](STORY.md) mit minimalen Systemen: ein ansprechbarer NPC, ein kurzer Dialog mit Auswahl, eine Quest, ein aufhebbarer Gegenstand, der Gegner vor der Höhle, eine Rückkehr mit veränderter Reaktion, Tagebucheintrag statt Marker, ein Speicherstand.
