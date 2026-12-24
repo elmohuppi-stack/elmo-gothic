@@ -215,6 +215,7 @@ Stand Phase 2 (23.12.2026):
 - Gehen, Laufen und Sprinten laufen im Gleichtakt (`syncAllAnimationsWith`). `AnimationGroup.getLength()` enthält das aktuelle Abspieltempo und muss damit zurückgerechnet werden.
 - Einen eigenen Absprung-Clip gibt es nicht: `Jump_Start` beginnt mit einem Ausholen, der Sprung aber sofort.
 - Die Figur ist seit dem 24.12.2026 `player.glb`: Kopf der Basisfigur plus braune Bauernkleidung (Modular Character Outfits), erzeugt von `tools/blender/make_character.py` aus `assets-src/`. Zur Basisfigur passt nur die Fassung im Ordner `Legacy` des Kleidungspakets, die neue hat eine andere Ruhehaltung. `tools/prune_animations.py` bekommt als Zielfigur `assets-src/character/Superhero_Male_FullBody.gltf`.
+- Zum Ausprobieren liegen vier Frisuren und ein Bart als ausgeblendete Meshes in `player.glb` (`data/appearance.json`). K schaltet die Frisur weiter, B den Bart. Die Wahl wird nicht gespeichert. Ist sie getroffen, bleibt nur diese in der Datei und die Tasten entfallen.
 
 **Phase 3: Look**
 

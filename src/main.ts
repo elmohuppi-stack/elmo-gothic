@@ -4,7 +4,7 @@ import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { createCombat } from './combat';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { ambienceConfig, animationConfig, ausschnittWorld, cameraConfig, clockConfig, combatConfig, controlGroups, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
+import { ambienceConfig, animationConfig, appearanceConfig, ausschnittWorld, cameraConfig, clockConfig, combatConfig, controlGroups, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
 import type { WorldData } from './data';
 import { GameClock, entryAt, parseClockTime } from './core/GameClock';
 import { DebugOverlay } from './debug/DebugOverlay';
@@ -79,7 +79,7 @@ async function start(overlay: Overlay): Promise<void> {
   if (place?.length === 3 && place.every(Number.isFinite)) spawn.copyFromFloats(place[0] ?? 0, place[1] ?? 0, place[2] ?? 0);
   const yaw = import.meta.env.DEV && params.has('blick') ? (Number(params.get('blick')) * Math.PI) / 180 : levelData.spawn.yaw;
   const motor = new CharacterMotor(scene, playerConfig, spawn, yaw);
-  const playerView = await CharacterView.load(scene, playerConfig.height);
+  const playerView = await CharacterView.load(scene, playerConfig.height, appearanceConfig);
   const camera = new ThirdPersonCamera(scene, cameraConfig, yaw);
   const lighting = createLighting(
     scene,
@@ -122,6 +122,8 @@ async function start(overlay: Overlay): Promise<void> {
   const input = new InputManager(canvas);
   const debug = new DebugOverlay(element('debug'), scene);
   input.onToggleDebug = () => debug.toggle();
+  input.onNextHair = () => playerView.nextHair();
+  input.onToggleBeard = () => playerView.toggleBeard();
   input.onNextMood = () => {
     moodIndex = (moodIndex + 1) % moodData.length;
     applyMood();
@@ -289,6 +291,7 @@ async function start(overlay: Overlay): Promise<void> {
       `Position       ${feet.x.toFixed(1)} / ${feet.y.toFixed(1)} / ${feet.z.toFixed(1)}`,
       `Boden          ${motor.state.onGround ? 'ja' : 'nein'}`,
       `Animation      ${animation.clip}`,
+      `Frisur         ${playerView.hairLabel} (K, B)`,
       `Angriff        ${combat.state.attack.kind ?? '-'} ${combat.state.attack.phase}`,
       `Uhrzeit        ${clock.format()}`,
       `Stimmung       ${moodData[moodIndex]?.id} (N)`,

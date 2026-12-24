@@ -14,6 +14,8 @@ const KEYS = {
   debug: ['F3', 'Backquote'],
   help: ['KeyH'],
   weapon: ['Digit1'],
+  hair: ['KeyK'],
+  beard: ['KeyB'],
 } as const;
 
 const GAME_KEYS = new Set<string>(Object.values(KEYS).flat());
@@ -32,6 +34,8 @@ export class InputManager {
   onNextMood: () => void = () => undefined;
   onPadPause: () => void = () => undefined;
   onToggleHelp: () => void = () => undefined;
+  onNextHair: () => void = () => undefined;
+  onToggleBeard: () => void = () => undefined;
   private pad: PadActions | undefined;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -45,6 +49,8 @@ export class InputManager {
       if (this.matches(KEYS.debug, event.code)) this.onToggleDebug();
       if (this.matches(KEYS.tuning, event.code)) this.onToggleTuning();
       if (this.matches(KEYS.help, event.code)) this.onToggleHelp();
+      if (this.matches(KEYS.hair, event.code)) this.onNextHair();
+      if (this.matches(KEYS.beard, event.code)) this.onToggleBeard();
       if (this.matches(KEYS.mood, event.code) && !event.repeat) this.onNextMood();
     });
     window.addEventListener('keyup', (event) => this.held.delete(event.code));

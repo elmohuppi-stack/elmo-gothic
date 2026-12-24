@@ -25,6 +25,8 @@
       { "keys": "Esc", "action": "Pause und Menü" },
       { "keys": "H", "action": "Tastenhilfe ein / aus" },
       { "keys": "N", "action": "nächste Stimmung" },
+      { "keys": "K", "action": "nächste Frisur" },
+      { "keys": "B", "action": "Bart ein / aus" },
       { "keys": "F3 / ^", "action": "Messwerte ein / aus" },
       { "keys": "T", "action": "Werteregler ein / aus" }
     ]

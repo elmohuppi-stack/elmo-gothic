@@ -6,14 +6,17 @@ Aufruf (Blender 5.x, ohne Oberfläche):
 Quellen:
 - assets-src/character/            Basisfigur (Universal Base Characters)
 - assets-src/download/…/Legacy/    Bauernkleidung. Nur die Legacy-Fassung passt zum Skelett dieser Basisfigur.
+- assets-src/download/universal-base-characters/  Frisuren und Bart (Universal Base Characters, Standard)
 
 Ergebnis: public/assets/models/character/player.glb mit einem Skelett, ohne Animationen.
 Von der Basisfigur bleibt nur der Kopf. Arme und Hände bringt die Kleidung mit.
+Die Frisuren liegen als eigene Meshes darin, das Spiel zeigt höchstens eine (src/data/appearance.json).
 """
 import os
 
 import bmesh
 import bpy
+from mathutils import Matrix, Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 BASE = os.path.join(ROOT, "assets-src", "character", "Superhero_Male_FullBody.gltf")
@@ -26,11 +29,27 @@ OUTFIT = os.path.join(PACK, "Legacy", "Exports", "glTF (Godot-Unreal)", "Outfits
 TEXTURE_DIRS = [os.path.join(PACK, "Textures", folder) for folder in ("Peasant", "Base")]
 # Zweite Farbe der Bauernkleidung (braun).
 REPLACE = {"T_Peasant_BaseColor.png": "T_Peasant_2_BaseColor.png"}
+HAIR_DIR = os.path.join(
+    ROOT, "assets-src", "download", "universal-base-characters", "x", "Universal Base Characters[Standard]",
+    "Hairstyles", "Rigged to Head Bone", "glTF (Godot -Unreal)",
+)
+# Meshname im Spiel: Datei im Frisurenpaket
+HAIR = {
+    "hair_buzzed": "Hair_Buzzed",
+    "hair_parted": "Hair_SimpleParted",
+    "hair_long": "Hair_Long",
+    "hair_buns": "Hair_Buns",
+    "beard": "Hair_Beard",
+}
 OUT = os.path.join(ROOT, "public", "assets", "models", "character", "player.glb")
 
 HEAD_BONES = ("head", "neck_01")
 TEXTURE_SIZE = 1024
+# Diese Frisuren sind auf den niedrigeren Frauenkopf gebaut. Abstand zwischen Hair_Buzzed und Hair_BuzzedFemale.
+FEMALE_HAIR = ("hair_long", "hair_buns")
+FEMALE_HAIR_LIFT = 0.0426  # Meter
 BROW_COLOR = (0.05, 0.028, 0.015, 1.0)  # linear
+HAIR_TINT = (0.17, 0.095, 0.05, 1.0)  # linear, wird mit der grauen Haartextur multipliziert
 
 
 def load(path):
@@ -71,6 +90,60 @@ def find_texture(image):
     raise SystemExit(f"Textur fehlt: {name}")
 
 
+def attach(objects, skeleton):
+    """Hängt Meshes an das Skelett der Figur und verwirft ihr eigenes."""
+    meshes = [obj for obj in objects if obj.type == "MESH" and obj.vertex_groups]
+    for mesh in meshes:
+        mesh.parent = skeleton
+        for modifier in mesh.modifiers:
+            if modifier.type == "ARMATURE":
+                modifier.object = skeleton
+    for obj in objects:
+        if obj.type == "ARMATURE":
+            bpy.data.objects.remove(obj)
+    return meshes
+
+
+def lift(mesh, height):
+    """Verschiebt die Punkte eines Meshes in der Welt nach oben."""
+    offset = mesh.matrix_world.to_3x3().inverted() @ Vector((0.0, 0.0, height))
+    mesh.data.transform(Matrix.Translation(offset))
+
+
+def tint(material):
+    """Färbt die graue Haartextur; der Export schreibt daraus baseColorFactor."""
+    tree = material.node_tree
+    shader = bsdf(material)
+    source = shader.inputs["Base Color"].links[0].from_socket
+    while source.node.type != "TEX_IMAGE":  # Eckfarben-Mischung überspringen
+        source = next(
+            link.from_socket for socket in source.node.inputs for link in socket.links
+            if link.from_node.type != "VERTEX_COLOR"
+        )
+    mix = tree.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs[0].default_value = 1.0
+    tree.links.new(source, mix.inputs[6])
+    mix.inputs[7].default_value = HAIR_TINT
+    tree.links.new(mix.outputs[2], shader.inputs["Base Color"])
+    for name, value in (("Roughness", 0.8), ("Metallic", 0.0)):
+        for link in list(shader.inputs[name].links):
+            tree.links.remove(link)
+        shader.inputs[name].default_value = value
+
+
+def merge_duplicate_images(names):
+    """Jede Frisur bringt dieselben Texturen mit, gespeichert werden sie einmal."""
+    first = {}
+    for image in names:
+        key = os.path.basename(image.filepath)
+        if key in first:
+            image.user_remap(first[key])
+        else:
+            first[key] = image
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     base = load(BASE)
@@ -81,15 +154,18 @@ def main():
         if any(slot.material.name == "MI_Superhero_Male" for slot in mesh.material_slots):
             keep_head(mesh)
 
-    # Kleidung an das Skelett der Figur hängen, ihr eigenes verwerfen.
-    for mesh in [obj for obj in outfit if obj.type == "MESH" and obj.vertex_groups]:
-        mesh.parent = skeleton
-        for modifier in mesh.modifiers:
-            if modifier.type == "ARMATURE":
-                modifier.object = skeleton
-    for obj in outfit:
-        if obj.type == "ARMATURE":
-            bpy.data.objects.remove(obj)
+    attach(outfit, skeleton)
+    hair_materials = set()
+    before = set(bpy.data.images)
+    for name, file in HAIR.items():
+        meshes = attach(load(os.path.join(HAIR_DIR, file + ".gltf")), skeleton)
+        if len(meshes) != 1:
+            raise SystemExit(f"{file}: ein Mesh erwartet, gefunden {len(meshes)}")
+        meshes[0].name = name
+        if name in FEMALE_HAIR:
+            lift(meshes[0], FEMALE_HAIR_LIFT)
+        hair_materials.update(slot.material for slot in meshes[0].material_slots)
+    merge_duplicate_images(sorted(set(bpy.data.images) - before, key=lambda image: image.name))
     # Der Importer legt Hilfskugeln für die Knochenanzeige an.
     for obj in list(bpy.data.objects):
         if obj.type == "MESH" and not obj.vertex_groups:
@@ -99,7 +175,11 @@ def main():
         if image.source == "FILE" and not os.path.isfile(bpy.path.abspath(image.filepath)):
             find_texture(image)
 
-    for material in [m for m in bpy.data.materials if m.name.startswith("MI_Hair")]:
+    for material in hair_materials:
+        tint(material)
+
+    brows = [m for m in bpy.data.materials if m.name.startswith("MI_Hair") and m not in hair_materials and m.users]
+    for material in brows:
         shader = bsdf(material)
         for socket in ("Base Color", "Normal"):
             for link in list(shader.inputs[socket].links):
