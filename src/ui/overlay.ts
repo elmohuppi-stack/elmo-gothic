@@ -30,6 +30,8 @@ export class Overlay {
   private menu: Menu | undefined;
   private controlsOpen = false;
   private play: () => void = () => undefined;
+  private toggleSound: () => void = () => undefined;
+  private soundOn = true;
 
   constructor(root: HTMLElement, groups: ControlGroups) {
     this.root = root;
@@ -42,6 +44,16 @@ export class Overlay {
 
   onPlay(handler: () => void): void {
     this.play = handler;
+  }
+
+  /** Der Umschalter im Menü. Der Zustand wird von außen gesetzt und gespeichert. */
+  onToggleSound(handler: () => void): void {
+    this.toggleSound = handler;
+  }
+
+  setSound(on: boolean): void {
+    this.soundOn = on;
+    this.render();
   }
 
   /** Meldung ohne Bedienung: Laden und Fehler. */
@@ -87,7 +99,9 @@ export class Overlay {
       const hub = element('a', 'Zur Spieleübersicht ↗');
       hub.href = HUB_URL;
       hub.className = 'hub-link';
-      card.append(playButton, button('Steuerung (H)', () => this.toggleControls()), hub);
+      const sound = button(this.soundOn ? 'Ton: an' : 'Ton: aus', () => this.toggleSound());
+      sound.setAttribute('aria-pressed', String(this.soundOn));
+      card.append(playButton, button('Steuerung (H)', () => this.toggleControls()), sound, hub);
     }
     this.root.replaceChildren(card);
     this.root.hidden = false;

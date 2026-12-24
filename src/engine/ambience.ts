@@ -9,11 +9,19 @@ export class Ambience {
   private gain?: GainNode;
   private depth?: GainNode;
   private level = 0;
+  private enabled = true;
 
   constructor(private readonly config: AmbienceConfig) {}
 
+  /** Ausgeschaltet bleibt es still, auch nach dem Start. Die Wahl gilt ab sofort. */
+  setEnabled(on: boolean): void {
+    this.enabled = on;
+    this.apply(true);
+  }
+
   /** Muss aus einer Nutzeraktion heraus aufgerufen werden, sonst erlaubt der Browser kein Audio. */
   start(): void {
+    if (!this.enabled) return;
     if (this.context) {
       void this.context.resume();
       return;
@@ -66,7 +74,8 @@ export class Ambience {
     if (!this.context || !this.gain || !this.depth) return;
     const now = this.context.currentTime;
     const timeConstant = smooth ? 2 : 0;
-    this.gain.gain.setTargetAtTime(this.level, now, timeConstant || 0.001);
-    this.depth.gain.setTargetAtTime(this.level * this.config.gustDepth, now, timeConstant || 0.001);
+    const level = this.enabled ? this.level : 0;
+    this.gain.gain.setTargetAtTime(level, now, timeConstant || 0.001);
+    this.depth.gain.setTargetAtTime(level * this.config.gustDepth, now, timeConstant || 0.001);
   }
 }

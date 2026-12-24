@@ -30,6 +30,25 @@ function element<T extends HTMLElement>(id: string): T {
   return found as T;
 }
 
+/** Die Tonwahl im Menü bleibt über Neuladen erhalten. Ohne Eintrag ist der Ton an. */
+const SOUND_KEY = 'elmo-gothic.ton.v1';
+
+function readSound(): boolean {
+  try {
+    return localStorage.getItem(SOUND_KEY) !== 'aus';
+  } catch {
+    return true;
+  }
+}
+
+function saveSound(on: boolean): void {
+  try {
+    localStorage.setItem(SOUND_KEY, on ? 'an' : 'aus');
+  } catch {
+    // Kein Speicher (privates Fenster): die Wahl gilt nur für diese Sitzung.
+  }
+}
+
 async function start(overlay: Overlay): Promise<void> {
   const canvas = element<HTMLCanvasElement>('game');
   const params = new URLSearchParams(location.search);
@@ -100,6 +119,15 @@ async function start(overlay: Overlay): Promise<void> {
     0,
   );
   const ambience = new Ambience(ambienceConfig);
+  let soundOn = readSound();
+  ambience.setEnabled(soundOn);
+  overlay.setSound(soundOn);
+  overlay.onToggleSound(() => {
+    soundOn = !soundOn;
+    saveSound(soundOn);
+    ambience.setEnabled(soundOn);
+    overlay.setSound(soundOn);
+  });
   const applyMood = () => {
     const mood = moodData[moodIndex];
     if (!mood) return;
