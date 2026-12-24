@@ -28,7 +28,7 @@ const FLASH = Color3.White();
 const NO_FLASH = Color3.Black();
 const BEAST_NAME = 'Taubwolf';
 const MESSAGE_TIME = 0.8;
-const HINT = 'F Schlag  ·  Q Block  ·  C Stoß  ·  R Wirbel  ·  Leertaste Ausweichen';
+const HINT = 'F Schlag  ·  Q Block  ·  V Stoß  ·  X Wirbel  ·  Leertaste Ausweichen';
 const MESSAGES: Record<HitResult, string> = {
   ignored: '',
   dodged: 'Ausgewichen',

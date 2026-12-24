@@ -73,7 +73,7 @@ export interface FighterState {
   stagger: { left: number; total: number; push: Flat } | null;
 }
 
-export type Special = 'thrust' | 'spin';
+export type Special = 'thrust' | 'spin' | 'heavy';
 
 export interface FighterInput {
   /** Waffe ziehen oder wegstecken, nur im Schritt des Tastendrucks wahr */
@@ -129,7 +129,7 @@ export function updateFighter(state: FighterState, input: FighterInput, config: 
 
   const idle = state.attack.phase === 'idle' && !state.dodge && !stagger;
   // Mitten in einer Aktion lässt sich die Waffe nicht wegstecken.
-  // Schlagen und Blocken ziehen sie von selbst, im Ernstfall denkt niemand an die Taste 1.
+  // Schlagen und Blocken ziehen sie von selbst, im Ernstfall denkt niemand an die Taste R.
   const reflex = !state.drawn && idle && (input.attackPressed || input.special !== null || (input.blockDown && !state.blockHeld));
   const drawn = input.toggle && idle ? !state.drawn : state.drawn || reflex;
   if (!drawn) return { ...interrupted(state), drawn, stagger, stamina: rested(), blockHeld: input.blockDown, unguarded: state.unguarded + dt };
