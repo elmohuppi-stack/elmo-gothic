@@ -1,4 +1,6 @@
 import type { MoveInput } from '../game/movement';
+import { readButtons } from './mouse';
+import type { FighterInput, Special } from '../game/combat/fighter';
 import { mapPad, type PadActions } from './gamepad';
 
 const KEYS = {
@@ -17,6 +19,9 @@ const KEYS = {
   help: ['KeyH'],
   weapon: ['Digit1'],
   block: ['KeyQ'],
+  attack: ['KeyF'],
+  spin: ['KeyR'],
+  thrust: ['KeyC'],
 } as const;
 
 const GAME_KEYS = new Set<string>(Object.values(KEYS).flat());
@@ -27,8 +32,8 @@ export class InputManager {
   private jumpPressed = false;
   private weaponPressed = false;
   private attackPressed = false;
-  private attackDown = false;
-  private blockMouse = false;
+  private special: Special | null = null;
+  private mouse = { attack: false, block: false };
   private mouseX = 0;
   private mouseY = 0;
   onToggleDebug: () => void = () => undefined;
@@ -42,12 +47,15 @@ export class InputManager {
 
   constructor(canvas: HTMLCanvasElement) {
     window.addEventListener('keydown', (event) => {
-      if (!GAME_KEYS.has(event.code) || event.metaKey) return;
+      if (!GAME_KEYS.has(event.code) || event.metaKey || event.ctrlKey) return;
       event.preventDefault();
       if (event.repeat) return;
       this.held.add(event.code);
       if (this.matches(KEYS.jump, event.code)) this.jumpPressed = true;
       if (this.matches(KEYS.weapon, event.code)) this.weaponPressed = true;
+      if (this.matches(KEYS.attack, event.code)) this.attackPressed = true;
+      if (this.matches(KEYS.spin, event.code)) this.special = 'spin';
+      if (this.matches(KEYS.thrust, event.code)) this.special = 'thrust';
       if (this.matches(KEYS.debug, event.code)) this.onToggleDebug();
       if (this.matches(KEYS.tuning, event.code)) this.onToggleTuning();
       if (this.matches(KEYS.help, event.code)) this.onToggleHelp();
@@ -58,25 +66,15 @@ export class InputManager {
     // Pointer- statt Maus-Ereignisse: Babylon unterdrückt bei pointerdown die Maus-Folgeereignisse,
     // mousedown käme nie an und mousemove fiele bei gehaltener Taste aus.
     document.addEventListener('pointermove', (event) => {
+      // Eine zweite Maustaste kommt nur hier an.
+      if (event.target === canvas) this.readMouse(event.buttons);
       if (document.pointerLockElement !== canvas) return;
       this.mouseX += event.movementX;
       this.mouseY += event.movementY;
     });
-    canvas.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0) return;
-      this.attackPressed = true;
-      this.attackDown = true;
-    });
-    window.addEventListener('pointerup', (event) => {
-      if (event.button === 0) this.attackDown = false;
-    });
-    window.addEventListener('pointercancel', () => (this.attackDown = false));
-    canvas.addEventListener('pointerdown', (event) => {
-      if (event.button === 2) this.blockMouse = true;
-    });
-    window.addEventListener('pointerup', (event) => {
-      if (event.button === 2) this.blockMouse = false;
-    });
+    canvas.addEventListener('pointerdown', (event) => this.readMouse(event.buttons));
+    window.addEventListener('pointerup', (event) => this.readMouse(event.buttons));
+    window.addEventListener('pointercancel', () => this.readMouse(0));
     canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   }
 
@@ -120,15 +118,17 @@ export class InputManager {
   }
 
   /** Kampfeingabe für genau einen Simulationsschritt. */
-  takeFightInput(): { toggle: boolean; attackPressed: boolean; attackDown: boolean; blockDown: boolean } {
+  takeFightInput(): Omit<FighterInput, 'dodge' | 'onGround'> {
     const input = {
       toggle: this.weaponPressed,
       attackPressed: this.attackPressed,
-      attackDown: this.attackDown,
-      blockDown: this.blockMouse || this.down(KEYS.block),
+      attackDown: this.mouse.attack || this.down(KEYS.attack),
+      special: this.special,
+      blockDown: this.mouse.block || this.down(KEYS.block),
     };
     this.weaponPressed = false;
     this.attackPressed = false;
+    this.special = null;
     return input;
   }
 
@@ -145,10 +145,16 @@ export class InputManager {
     this.jumpPressed = false;
     this.weaponPressed = false;
     this.attackPressed = false;
-    this.attackDown = false;
-    this.blockMouse = false;
+    this.special = null;
+    this.mouse = { attack: false, block: false };
     this.mouseX = 0;
     this.mouseY = 0;
+  }
+
+  private readMouse(buttons: number): void {
+    const { state, attackPressed } = readButtons(this.mouse, buttons);
+    this.mouse = state;
+    this.attackPressed ||= attackPressed;
   }
 
   private matches(codes: readonly string[], code: string): boolean {

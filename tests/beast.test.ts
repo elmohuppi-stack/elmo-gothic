@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { beastData as config } from '../src/data';
-import { createBeast, hurtBeast, perceive, updateBeast, type BeastState, type Flat } from '../src/game/beast';
+import { createBeast, hurtBeast, perceive, stunBeast, updateBeast, type BeastState, type Flat } from '../src/game/beast';
 
 const DT = 1 / 60;
 const open = () => true;
@@ -109,5 +109,25 @@ describe('Schaden', () => {
   it('nimmt im Liegen keinen weiteren Schaden', () => {
     const down = { ...createBeast(home, 0, config), phase: 'down' as const, hp: 0 };
     expect(hurtBeast(down, 10).state.hp).toBe(0);
+  });
+});
+
+describe('Taumeln', () => {
+  const windup: BeastState = { ...createBeast(home, 0, config), phase: 'windup', time: config.windup - DT };
+
+  it('bricht den Angriff ab und endet von selbst', () => {
+    const stunned = stunBeast(windup, config);
+    expect(tick(stunned, true, near, config.stunTime - 0.1)).toMatchObject({ state: { phase: 'stunned' }, strikes: 0 });
+    expect(tick(stunned, true, near, config.stunTime + DT).state.phase).toBe('chase');
+  });
+
+  it('lässt sich nicht aneinanderreihen', () => {
+    const awake: BeastState = { ...tick(stunBeast(windup, config), true, near, config.stunTime + DT).state, phase: 'windup', time: 0 };
+    expect(stunBeast(awake, config).phase).toBe('windup');
+    expect(stunBeast({ ...awake, steady: 0 }, config).phase).toBe('stunned');
+  });
+
+  it('weckt kein liegendes Tier', () => {
+    expect(stunBeast({ ...windup, phase: 'down' }, config).phase).toBe('down');
   });
 });

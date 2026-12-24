@@ -27,6 +27,9 @@ const COMBAT_CLIP_NAMES: Record<CombatClip, string> = {
   light: 'Sword_Attack',
   backhand: 'Sword_Backhand',
   heavy: 'Sword_Heavy',
+  thrust: 'Sword_Thrust',
+  spin: 'Sword_Spin',
+  counter: 'Sword_Counter',
   block: 'Sword_Block',
   dodge: 'Sword_Dodge',
   hurt: 'Hit_Chest',
@@ -133,7 +136,7 @@ export class CharacterView {
     this.root.rotation.x = -pose.lean.forward;
     this.root.rotation.z = -pose.lean.right;
     this.untwist = -state.twist * Math.min(pose.weights.ready + pose.weights.block, 1);
-    this.model.rotation.y = Math.PI + state.twist;
+    this.model.rotation.y = Math.PI + state.twist + pose.turn;
     for (const clip of CLIPS) {
       const group = this.groups[clip];
       const gait = GAITS.includes(clip);

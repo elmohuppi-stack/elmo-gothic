@@ -1,6 +1,6 @@
 /** Abnahme der Phase 4: Reines Dauerklicken verliert in der Regel, überlegtes Spiel gewinnt in der Regel. */
 import { describe, expect, it } from 'vitest';
-import { careful, clicker, duel, hammerer, rate, type Style } from './duel';
+import { careful, clicker, duel, hammerer, novice, rate, spammer, type Style } from './duel';
 
 /** Viele Ausgangslagen, damit nicht ein einzelner Zeitpunkt entscheidet. */
 function series(make: () => Style, reactions: number[]) {
@@ -39,6 +39,22 @@ describe('Zweikampf mit dem Taubwolf', () => {
     const fights = series(still, [0.25]).filter((result) => result.playerHp < 100 || result.beastHp < 110);
     expect(fights.length).toBeGreaterThan(0);
     expect(fights.every((result) => result.beastHp < 110)).toBe(true);
+  });
+
+  it('auch wer den Rhythmus nicht kennt, gewinnt meistens, solange er auf das Warnzeichen blockt', () => {
+    // Vorher gewann diese Spielweise keinen von 60 Kämpfen, obwohl die Tests für geübtes Spiel bestanden.
+    for (const cameraOff of [0, 0.7, -1.2]) {
+      for (const reaction of [0.3, 0.4, 0.5]) {
+        const fights = Array.from({ length: 40 }, (_, i) => duel(novice(i + 1), { distance: 2 + (i % 8), beastFacing: Math.PI, reaction, cameraOff }));
+        expect(rate(fights, 'player'), `Kamera ${cameraOff}, Reaktion ${reaction} s`).toBeGreaterThanOrEqual(0.7);
+      }
+    }
+  });
+
+  it('nur eine Spezialattacke zu wiederholen verliert', () => {
+    for (const special of ['thrust', 'spin'] as const) {
+      expect(rate(series(() => spammer(special), [0.25]), 'beast'), special).toBeGreaterThanOrEqual(0.9);
+    }
   });
 
   it('mit Ausweichen ebenso', () => {

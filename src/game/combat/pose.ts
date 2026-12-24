@@ -1,7 +1,8 @@
 /** Welche Körperhaltung zeigt der Kampfzustand? Der Zustand bestimmt Clip und Zeitpunkt, nie umgekehrt. */
+import { follow } from '../math';
 import type { FighterConfig, FighterState } from './fighter';
 
-export const ACTIONS = ['ready', 'light', 'backhand', 'heavy', 'block', 'dodge', 'hurt', 'broken', 'down'] as const;
+export const ACTIONS = ['ready', 'light', 'backhand', 'heavy', 'thrust', 'spin', 'counter', 'block', 'dodge', 'hurt', 'broken', 'down'] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Im Gehen führt nur der Schwertarm eine eigene Haltung, daher ein Clip mehr als Aktionen. */
@@ -24,6 +25,9 @@ export interface CombatPoseConfig {
   light: Swing;
   backhand: Swing;
   heavy: Swing;
+  thrust: Swing;
+  spin: Swing;
+  counter: Swing;
   /** Längen der Clips in s */
   readyClip: number;
   dodgeClip: number;
@@ -46,12 +50,14 @@ export interface CombatPose {
   lift: number;
   /** Neigung in rad, gesehen von der Figur */
   lean: { forward: number; right: number };
+  /** Drehung des ganzen Körpers beim Wirbelschlag in rad, positiv = links */
+  turn: number;
 }
 
 const record = (value: number) => Object.fromEntries(ACTIONS.map((action) => [action, value])) as Record<Action, number>;
 
 export function createCombatPose(): CombatPose {
-  return { weights: record(0), times: record(0), lift: 0, lean: { forward: 0, right: 0 } };
+  return { weights: record(0), times: record(0), lift: 0, lean: { forward: 0, right: 0 }, turn: 0 };
 }
 
 const clamp01 = (value: number) => Math.min(Math.max(value, 0), 1);
@@ -76,6 +82,20 @@ function current(state: FighterState, rules: FighterConfig, clips: CombatPoseCon
   }
   if (state.blocking) return { action: 'block', time: state.jolt > 0 ? rules.blockJolt - state.jolt : 0 };
   return state.drawn ? { action: 'ready' } : null;
+}
+
+/** So weit dreht sich die Figur vor dem Wirbel zurück und danach noch aus, in rad. */
+const SPIN_BACK = 0.6;
+const SPIN_REST = 0.3;
+const FULL = Math.PI * 2;
+
+/** Der Wirbel ist eine volle Drehung im Trefferfenster. Bricht er ab, dreht sich die Figur auf kurzem Weg zurück. */
+function turnOf(before: number, { attack }: FighterState, rules: FighterConfig, dt: number): number {
+  if (attack.kind !== 'spin' || attack.phase === 'idle') return follow(Math.atan2(Math.sin(before), Math.cos(before)), 0, 18, dt);
+  const share = attack.time / rules.spin[attack.phase];
+  if (attack.phase === 'windup') return between(0, -SPIN_BACK, share);
+  if (attack.phase === 'active') return between(-SPIN_BACK, FULL - SPIN_REST, share);
+  return between(FULL - SPIN_REST, FULL, share * 2);
 }
 
 export function updateCombatPose(
@@ -109,7 +129,7 @@ export function updateCombatPose(
     lean.forward = -(x * Math.sin(facing) + z * Math.cos(facing)) * tilt;
     lean.right = (x * Math.cos(facing) - z * Math.sin(facing)) * tilt;
   }
-  return { weights, times, lift, lean };
+  return { weights, times, lift, lean, turn: turnOf(pose.turn, state, rules, dt) };
 }
 
 /** Anteil eines Kampfclips an einem Körperteil. `moving` (0 bis 1) sagt, wie weit die Beine gehen. */

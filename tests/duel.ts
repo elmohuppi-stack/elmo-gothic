@@ -3,13 +3,11 @@
  * Reihenfolge wie main.ts und combat.ts. Spielweisen sind kleine Programme mit menschlicher Reaktionszeit.
  */
 import { beastData, combatConfig, playerConfig } from '../src/data';
-import { biteReach, createBeast, hurtBeast, keepGap, perceive, updateBeast, type BeastPhase } from '../src/game/beast';
+import { biteReach, createBeast, hurtBeast, keepGap, perceive, stunBeast, updateBeast, type BeastPhase } from '../src/game/beast';
 import { registerHit } from '../src/game/combat/attack';
-import { aimYaw } from '../src/game/combat/aim';
-import { dodgeDirection, restrictMove } from '../src/game/combat/control';
-import { createFighterState, receiveHit, updateFighter, type FighterState } from '../src/game/combat/fighter';
+import { advanceMotion, dodgeDirection, faceTarget, restrictMove } from '../src/game/combat/control';
+import { createFighterState, receiveHit, updateFighter, type FighterState, type Special } from '../src/game/combat/fighter';
 import { inReach } from '../src/game/combat/reach';
-import { turnTowards } from '../src/game/math';
 import { createMovementState, updateMovement, type Ground } from '../src/game/movement';
 
 const DT = 1 / 60;
@@ -31,6 +29,7 @@ export interface Keys {
   attack?: 'press' | 'hold';
   block?: boolean;
   dodge?: boolean;
+  special?: Special;
 }
 export type Style = (view: View) => Keys;
 
@@ -41,6 +40,8 @@ export interface Setup {
   beastFacing: number;
   /** Reaktionszeit in s */
   reaction: number;
+  /** So weit zeigt die Kamera am Tier vorbei, in rad */
+  cameraOff?: number;
 }
 
 export interface Result {
@@ -58,6 +59,7 @@ export function duel(style: Style, setup: Setup, limit = 60): Result {
   const seen: { phase: BeastPhase; time: number }[] = [];
   const lag = Math.round(setup.reaction / DT);
   let attackWasDown = false;
+  let specialWasDown = false;
   let step = 0;
 
   for (; step * DT < limit && fighter.fallen === null && beast.phase !== 'down'; step++) {
@@ -65,23 +67,26 @@ export function duel(style: Style, setup: Setup, limit = 60): Result {
     const late = seen[Math.max(seen.length - 1 - lag, 0)]!;
     const distance = Math.hypot(beast.x - feet.x, beast.z - feet.z);
     const keys = style({ time: step * DT, distance, fighter, beast: late.phase, beastSince: late.time, reaction: setup.reaction });
-    const cameraYaw = Math.atan2(feet.x - beast.x, feet.z - beast.z);
+    const cameraYaw = Math.atan2(feet.x - beast.x, feet.z - beast.z) + (setup.cameraOff ?? 0);
 
     const move = { forward: keys.forward ?? 0, right: 0, sprint: false, walk: false, jump: Boolean(keys.dodge), cameraYaw, stance: true };
     const dodge = move.jump ? dodgeDirection(move) : null;
-    movement = updateMovement(movement, restrictMove(fighter, move, combatConfig), GROUND, playerConfig, DT);
+    const enemy = { x: beast.x, y: 0, z: beast.z };
+    const face = faceTarget(fighter, move, combatConfig, feet, enemy, beastData.hurtRadius);
+    const advance = advanceMotion(fighter, combatConfig, movement.facing, feet, enemy, beastData.bodyGap + 0.2);
+    movement = updateMovement(movement, { ...restrictMove(fighter, move, combatConfig, advance), face }, GROUND, playerConfig, DT);
     feet.x += movement.velocity.x * DT;
     feet.z += movement.velocity.z * DT;
 
     const attackDown = keys.attack !== undefined;
     fighter = updateFighter(
       fighter,
-      { toggle: false, attackPressed: attackDown && !attackWasDown, attackDown, blockDown: Boolean(keys.block), dodge, onGround: true },
+      { toggle: false, attackPressed: attackDown && !attackWasDown, attackDown, special: (!specialWasDown && keys.special) || null, blockDown: Boolean(keys.block), dodge, onGround: true },
       combatConfig,
       DT,
     );
     attackWasDown = attackDown;
-    if (fighter.attack.phase === 'windup') movement.facing = turnTowards(movement.facing, aimYaw(feet, cameraYaw, { x: beast.x, y: 0, z: beast.z }, combatConfig.reach + beastData.hurtRadius, combatConfig.aimCone), playerConfig.turnSpeed * DT);
+    specialWasDown = keys.special !== undefined;
 
     const sees = fighter.fallen === null && perceive(beast, feet, Math.hypot(movement.velocity.x, movement.velocity.z), beastData, () => true);
     const next = updateBeast(beast, sees, feet, beastData, DT, () => true);
@@ -89,13 +94,17 @@ export function duel(style: Style, setup: Setup, limit = 60): Result {
     const beastFeet = { x: beast.x, y: 0, z: beast.z };
     const target = { position: feet, radius: playerConfig.radius, height: playerConfig.height };
     if (next.struck && inReach(beastFeet, beast.facing, target, biteReach(beastData), beastData.attackHalfAngle)) {
-      fighter = receiveHit(fighter, beastData.damage, beastFeet, feet, movement.facing, combatConfig).state;
+      const hit = receiveHit(fighter, beastData.damage, beastFeet, feet, movement.facing, combatConfig);
+      fighter = hit.state;
+      if (hit.result === 'parried') beast = stunBeast(beast, beastData);
     }
-    if (inReach(feet, movement.facing, { position: beastFeet, radius: beastData.hurtRadius, height: beastData.height }, combatConfig.reach, combatConfig.halfAngle)) {
+    const blow = fighter.attack.kind && combatConfig[fighter.attack.kind];
+    if (blow && inReach(feet, movement.facing, { position: beastFeet, radius: beastData.hurtRadius, height: beastData.height }, blow.reach, blow.halfAngle)) {
       const hit = registerHit(fighter.attack, 'wolf', combatConfig);
       if (hit.damage > 0) {
         fighter = { ...fighter, attack: hit.state };
         beast = hurtBeast(beast, hit.damage).state;
+        if (blow.stuns) beast = stunBeast(beast, beastData);
       }
     }
   }
@@ -104,7 +113,7 @@ export function duel(style: Style, setup: Setup, limit = 60): Result {
 }
 
 function quiet() {
-  return { toggle: false, attackPressed: false, attackDown: false, blockDown: false, dodge: null, onGround: true };
+  return { toggle: false, attackPressed: false, attackDown: false, special: null, blockDown: false, dodge: null, onGround: true };
 }
 
 /** So nah geht man heran, um sicher zu treffen. */
@@ -150,13 +159,51 @@ export function careful(defence: 'block' | 'dodge'): Style {
     }
     dodged = false;
     if (beast === 'strike') bite = time - since + beastData.strike + beastData.recover + beastData.windup;
-    const open = beast === 'recover' || beast === 'strike' || beast === 'warn';
+    const open = beast === 'recover' || beast === 'strike' || beast === 'warn' || beast === 'stunned';
     const { windup, active, recover } = combatConfig.light;
     const fits = bite === null || bite - time >= windup + active + recover + 0.1;
     const guard = defence === 'block' ? beastData.damage * combatConfig.stamina.blockPerDamage : combatConfig.stamina.dodge;
     const enough = fighter.stamina.value >= combatConfig.stamina.light + guard;
     const click = open && fits && enough && idle && !fighter.press.held && distance <= 1.9;
     return { forward: walk, attack: click ? 'press' : undefined };
+  };
+}
+
+/** Fester Zufall, damit die Tests immer dasselbe Ergebnis haben. */
+export function random(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  };
+}
+
+/**
+ * Ein Mensch, der den Rhythmus nicht kennt: Er schlägt, sobald der Wolf nah ist, auch mitten in dessen Angriff,
+ * blockt erst auf das Warnzeichen hin und verpasst es manchmal. Ausdauer beachtet er nicht.
+ */
+export function novice(seed: number, attention = 0.8): Style {
+  const next = random(seed);
+  let click = 0;
+  let reacts = false;
+  let before: BeastPhase = 'rest';
+  return ({ time, distance, beast }) => {
+    if (beast === 'windup' && before !== 'windup') reacts = next() < attention;
+    before = beast;
+    const block = reacts && (beast === 'windup' || beast === 'strike');
+    const attack = !block && distance <= 2.1 && time >= click;
+    if (attack) click = time + 0.45 + next() * 0.5;
+    return { forward: distance > CLOSE ? 1 : 0, block, attack: attack ? 'press' : undefined };
+  };
+}
+
+/** Eine Spezialattacke nach der anderen, ohne Rücksicht. */
+export function spammer(special: Special): Style {
+  let next = 0;
+  return ({ time, distance }) => {
+    const use = distance <= 2 && time >= next;
+    if (use) next = time + 0.2;
+    return { forward: distance > CLOSE ? 1 : 0, special: use ? special : undefined };
   };
 }
 

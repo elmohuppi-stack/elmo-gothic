@@ -79,10 +79,13 @@ npm run build
 | Alt (Option) | Gehen |
 | Leertaste | Springen |
 | Maus | Kamera |
-| Linksklick | Leichter Angriff, gehalten schwerer (mit gezogener Waffe, Taste 1) |
-| Rechtsklick oder Q | Blocken (mit gezogener Waffe) |
+| 1 | Waffe ziehen oder wegstecken (Schlagen und Blocken ziehen sie von selbst) |
+| F oder Linksklick | Leichter Angriff, gehalten schwerer |
+| C | Ausfallstoß |
+| R | Wirbelschlag |
+| Q oder Rechtsklick | Blocken, im letzten Moment Parade, ein Schlag direkt danach ist ein Konter |
 | Leertaste | Ausweichen, mit Richtungstaste (mit gezogener Waffe) |
-| Klick oder Leertaste | Nach einer Niederlage neu versuchen |
+| Klick, F oder Leertaste | Nach einer Niederlage neu versuchen |
 | Esc | Pause und Menü mit Steuerungsübersicht, „Von vorn beginnen“ |
 | H | Tastenhilfe ein und aus |
 | T | Werteregler (zum Anklicken erst Esc drücken) |

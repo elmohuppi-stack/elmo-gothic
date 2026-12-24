@@ -87,6 +87,9 @@ function targets(state: BeastState, rules: BeastConfig, look: BeastPoseConfig['b
     case 'recover':
       // Hecheln mit tiefem Kopf: die Lücke für den Gegenschlag.
       return { ...CALM, crouch: 0.15, head: -0.35, jaw: 0.4 + 0.2 * Math.sin(state.time * 14), tail: -0.7 };
+    case 'stunned':
+      // Der Kopf pendelt benommen, die Beine knicken ein.
+      return { ...CALM, crouch: 0.35, pitch: 0.08 * Math.sin(state.time * 9), head: 0.25 * Math.sin(state.time * 9), jaw: 0.5, tail: -0.9 };
     case 'chase':
       return { ...CALM, crouch: 0.1, head: -0.1, jaw: 0.25, tail: 0 };
     default:
@@ -95,7 +98,7 @@ function targets(state: BeastState, rules: BeastConfig, look: BeastPoseConfig['b
 }
 
 /** Beim Ausholen gibt der Zustand die Haltung genau vor, sonst gleitet sie zum Ziel. */
-const RATES: Partial<Record<BeastPhase, number>> = { windup: 60, strike: 40, recover: 7 };
+const RATES: Partial<Record<BeastPhase, number>> = { windup: 60, strike: 40, recover: 7, stunned: 14 };
 
 export function updateBeastPose(
   pose: BeastPose,

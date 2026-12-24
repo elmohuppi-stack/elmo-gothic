@@ -14,7 +14,7 @@ import { idlePress, updatePress } from '../src/game/combat/press';
 import { inReach } from '../src/game/combat/reach';
 
 const DT = 1 / 60;
-const rest: FighterInput = { toggle: false, attackPressed: false, attackDown: false, blockDown: false, dodge: null, onGround: true };
+const rest: FighterInput = { toggle: false, attackPressed: false, attackDown: false, special: null, blockDown: false, dodge: null, onGround: true };
 const step = (state: FighterState, input: Partial<FighterInput> = {}) => updateFighter(state, { ...rest, ...input }, config, DT);
 const start = () => createFighterState(config);
 
@@ -39,8 +39,9 @@ describe('Klick und Halten', () => {
 describe('Kämpfer', () => {
   const click = { attackPressed: true };
 
-  it('schlägt nur mit gezogener Waffe und vom Boden', () => {
-    expect(step(start(), click).attack.phase).toBe('idle');
+  it('zieht die Waffe beim Schlagen von selbst und schlägt nur vom Boden', () => {
+    expect(step(start(), click)).toMatchObject({ drawn: true, attack: { phase: 'windup' } });
+    expect(step(start()).drawn).toBe(false);
     const drawn = step(start(), { toggle: true });
     expect(step(drawn, { ...click, onGround: false }).attack.phase).toBe('idle');
     expect(step(drawn, click).attack.phase).toBe('windup');

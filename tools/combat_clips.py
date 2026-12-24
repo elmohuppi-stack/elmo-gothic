@@ -173,6 +173,37 @@ def combat_clips(rig, sample):
         {"t": 0.56, "base": (attack, 0.4), "chest": (-38, 16, 0), "wrist": (-0.6, 0.86, 0.16), "sword": ((-0.9, -0.3, -0.05), (0, -0.2, -1)), "pole": (-0.5, -0.6, -0.4)},
         {"t": 1.0, "base": (idle, 0.0)},
     ]
+    # Ausfallstoß: Hand an die Hüfte zurück, dann mit gestrecktem Arm nach vorn, etwas abwärts zum Wolf.
+    drawn = {"chest": (-38, 10, 0), "wrist": (-0.44, 1.08, -0.16), "sword": ((0.12, 0.05, 0.99), (0, -1, 0.05)), "pole": (-0.5, 0.2, -0.9)}
+    pierce = {"chest": (24, 26, 0), "wrist": (-0.06, 1.08, 0.74), "sword": ((0.04, -0.24, 0.97), (0, -0.97, -0.24)), "pole": (-0.7, -0.6, 0)}
+    thrust = [
+        {"t": 0.0, "base": (idle, 0.0)},
+        {"t": 0.24, "base": (attack, 0.15), **drawn},
+        {"t": 0.33, "base": (attack, 0.27), **drawn},
+        {"t": 0.42, "base": (attack, 0.5), "fast": True, **pierce},
+        {"t": 0.62, "base": (attack, 0.6), **pierce},
+        {"t": 1.17, "base": (attack, 1.27)},
+    ]
+    # Wirbel: Der Arm bleibt gestreckt zur Seite, die volle Drehung kommt aus game/combat/pose.ts.
+    coiled = {"chest": (-34, 14, 0), "wrist": (-0.56, 1.12, 0.02), "sword": ((-0.75, 0.2, -0.6), (0.6, 0, -0.75)), "pole": (-0.4, -0.8, -0.4)}
+    sweep = {"chest": (-6, 24, 0), "wrist": (-0.6, 0.92, 0.36), "sword": ((-0.8, -0.18, 0.57), (0.57, 0, 0.8)), "pole": (-0.4, -0.9, -0.2)}
+    spin = [
+        {"t": 0.0, "base": (idle, 0.0)},
+        {"t": 0.3, "base": (attack, 0.2), **coiled},
+        {"t": 0.4, "base": (attack, 0.3), **coiled},
+        {"t": 0.48, "base": (attack, 0.42), "fast": True, **sweep},
+        {"t": 0.75, "base": (attack, 0.55), **sweep},
+        {"t": 0.9, "base": (attack, 0.68), "chest": (22, 22, 0), "wrist": (-0.12, 0.95, 0.6), "sword": ((0.45, -0.2, 0.87), (0.87, 0, -0.45)), "pole": (-0.8, -0.5, 0)},
+        {"t": 1.4, "base": (attack, 1.27)},
+    ]
+    # Konter: aus der Deckung heraus, ohne neu auszuholen, quer von links oben nach rechts unten.
+    counter = [
+        {"t": 0.0, "base": (idle, 0.0), "chest": (-12, 6, 0), "wrist": (-0.24, 1.34, 0.34), "sword": ((0.86, 0.48, 0.12), (0.1, 0.2, 1)), "pole": (-0.7, -0.7, 0)},
+        {"t": 0.12, "base": (attack, 0.3), "chest": (30, 4, 0), "wrist": (0.12, 1.5, 0.3), "sword": ((0.7, 0.7, -0.1), (-0.1, 0.2, 1)), "pole": (-0.5, -0.8, 0.3)},
+        {"t": 0.21, "base": (attack, 0.42), "fast": True, "chest": (4, 26, 0), "wrist": (-0.1, 1.14, 0.64), "sword": ((0.05, -0.2, 0.98), (-0.75, -0.65, -0.1)), "pole": (-0.7, -0.7, 0)},
+        {"t": 0.3, "base": (attack, 0.5), "chest": (-28, 26, 0), "wrist": (-0.5, 0.82, 0.42), "sword": ((-0.75, -0.5, 0.42), (-0.4, -0.5, -0.75)), "pole": (-0.5, -0.6, -0.4)},
+        {"t": 0.65, "base": (idle, 0.0)},
+    ]
     guard = {"chest": (-12, 6, 0), "wrist": (-0.24, 1.34, 0.34), "sword": ((0.86, 0.48, 0.12), (0.1, 0.2, 1)), "pole": (-0.7, -0.7, 0)}
     jolt = {"chest": (-18, -4, 0), "wrist": (-0.24, 1.38, 0.2), "sword": ((0.8, 0.55, -0.1), (0.2, 0.2, 1)), "pole": (-0.7, -0.7, 0)}
     # Bild 0 ist die Haltung, danach folgt der Ruck beim abgewehrten Treffer.
@@ -205,6 +236,9 @@ def combat_clips(rig, sample):
             ("Sword_Carry", carry),
             ("Sword_Heavy", heavy),
             ("Sword_Backhand", backhand),
+            ("Sword_Thrust", thrust),
+            ("Sword_Spin", spin),
+            ("Sword_Counter", counter),
             ("Sword_Block", block),
             ("Sword_Dodge", dodge),
         )

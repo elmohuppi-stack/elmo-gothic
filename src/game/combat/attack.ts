@@ -1,5 +1,7 @@
 /** Ablauf eines Angriffs: Ausholen, Treffen, Erholen. Reine Logik, Zeiten kommen aus den Daten. */
-export type AttackKind = 'light' | 'heavy';
+export const ATTACK_KINDS = ['light', 'heavy', 'thrust', 'spin', 'counter'] as const;
+/** Stoß (`thrust`) und Wirbel (`spin`) haben eigene Tasten, der Konter folgt auf einen abgewehrten Treffer. */
+export type AttackKind = (typeof ATTACK_KINDS)[number];
 export type AttackPhase = 'idle' | 'windup' | 'active' | 'recover';
 
 export interface AttackTiming {
@@ -10,13 +12,19 @@ export interface AttackTiming {
   /** Erholen in s; so lange kommt kein neuer Schlag */
   recover: number;
   damage: number;
+  /** von der Mitte der Figur bis an den Rand des Ziels, in m */
+  reach: number;
+  /** halber Trefferwinkel in Grad */
+  halfAngle: number;
+  /** Tempo nach vorn im Trefferfenster, in m/s */
+  advance: number;
+  /** bringt den Gegner aus dem Tritt */
+  stuns: boolean;
 }
 
-export interface AttackConfig {
+export interface AttackConfig extends Record<AttackKind, AttackTiming> {
   /** so lange bleibt ein zu früher Angriffswunsch gemerkt, in s */
   bufferTime: number;
-  light: AttackTiming;
-  heavy: AttackTiming;
 }
 
 export interface AttackState {

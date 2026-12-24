@@ -64,6 +64,9 @@ export const animationSchema = z.strictObject({
     light: swingSchema,
     backhand: swingSchema,
     heavy: swingSchema,
+    thrust: swingSchema,
+    spin: swingSchema,
+    counter: swingSchema,
     readyClip: positive,
     dodgeClip: positive,
     hurtClip: positive,
@@ -143,17 +146,26 @@ export const ambienceSchema = z.strictObject({
   windLevel: z.record(z.string(), z.number().min(0).max(1)),
 });
 
-const attackTiming = z.strictObject({ windup: positive, active: positive, recover: positive, damage: positive });
+const attackTiming = z.strictObject({
+  windup: positive,
+  active: positive,
+  recover: positive,
+  damage: positive,
+  reach: positive,
+  halfAngle: z.number().min(1).max(180),
+  advance: z.number().min(0),
+  stuns: z.boolean(),
+});
 
 /** Kampfwerte: Zeiten in Sekunden. */
 export const combatSchema = z.strictObject({
   bufferTime: z.number().min(0),
   /** ab dieser Haltedauer ist es ein schwerer Angriff */
   holdTime: positive,
-  reach: positive,
-  halfAngle: z.number().min(1).max(180),
   /** weiches Zielen: so weit neben der Kamerarichtung wird der Gegner noch angenommen, in Grad (0 = aus) */
   aimCone: z.number().min(0).max(180),
+  /** so nah dreht sich der Block von selbst zum Gegner, in m */
+  blockAimRange: positive,
   dummyHp: positive,
   dummyDownTime: positive,
   playerHp: positive,
@@ -162,12 +174,19 @@ export const combatSchema = z.strictObject({
     max: positive,
     light: positive,
     heavy: positive,
+    thrust: positive,
+    spin: positive,
+    counter: positive,
     dodge: positive,
     blockPerDamage: positive,
     regen: positive,
+    blockRegen: z.number().min(0).max(1),
     delay: z.number().min(0),
   }),
   blockJolt: positive,
+  parryTime: z.number().min(0),
+  parryRest: z.number().min(0),
+  counterTime: z.number().min(0),
   blockHalfAngle: z.number().min(1).max(180),
   dodge: z
     .strictObject({ time: positive, safe: z.number().min(0), recover: z.number().min(0), speed: positive })
@@ -175,6 +194,9 @@ export const combatSchema = z.strictObject({
   stagger: z.strictObject({ time: positive, guardBroken: positive, push: z.number().min(0) }),
   light: attackTiming,
   heavy: attackTiming,
+  thrust: attackTiming,
+  spin: attackTiming,
+  counter: attackTiming,
 });
 
 /** Das Tier: Werte für Sicht, Tempo und Angriff; Zeiten in Sekunden, Winkel in Grad. */
@@ -202,6 +224,8 @@ export const beastSchema = z.strictObject({
   strike: positive,
   recover: positive,
   downTime: positive,
+  stunTime: positive,
+  stunGuard: z.number().min(0),
   /** so nah kommen sich Tier und Figur höchstens, Mitte zu Mitte, in m */
   bodyGap: positive,
 });
@@ -217,6 +241,10 @@ const impact = z.strictObject({
 export const feedbackSchema = z.strictObject({
   light: impact,
   heavy: impact,
+  thrust: impact,
+  spin: impact,
+  counter: impact,
+  parried: impact,
   blocked: impact,
   hurt: impact,
   shakeTime: positive,
@@ -249,7 +277,7 @@ const cue = z.strictObject({ gain: positive, layers: z.array(soundLayer).min(1) 
 /** Kampfgeräusche als Beschreibung, ohne Audiodateien. */
 export const soundsSchema = z.strictObject({
   masterGain: positive,
-  cues: z.strictObject({ swing: cue, dodge: cue, hit: cue, blocked: cue, hurt: cue, fall: cue, growl: cue, snarl: cue, snap: cue, yelp: cue }),
+  cues: z.strictObject({ swing: cue, dodge: cue, hit: cue, blocked: cue, parried: cue, special: cue, hurt: cue, fall: cue, growl: cue, snarl: cue, snap: cue, yelp: cue }),
 });
 
 export type SoundsConfig = z.infer<typeof soundsSchema>;

@@ -7,8 +7,8 @@ import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder';
 import type { Scene } from '@babylonjs/core/scene';
 import type { FeedbackConfig } from '../data';
 
-export type SparkKind = 'hit' | 'blocked' | 'hurt';
-const COLORS: Record<SparkKind, string> = { hit: '#f2d08a', blocked: '#cfe4ff', hurt: '#d8402a' };
+export type SparkKind = 'hit' | 'parried' | 'blocked' | 'hurt';
+const COLORS: Record<SparkKind, string> = { hit: '#f2d08a', parried: '#ffffff', blocked: '#cfe4ff', hurt: '#d8402a' };
 const GRAVITY = 9;
 const BURSTS = 3;
 

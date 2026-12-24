@@ -8,7 +8,7 @@ export class DefeatScreen {
     const title = document.createElement('h2');
     title.textContent = 'Du bist besiegt';
     this.hint = document.createElement('p');
-    this.hint.textContent = 'Klick oder Leertaste: noch einmal versuchen';
+    this.hint.textContent = 'Klick, F oder Leertaste: noch einmal versuchen';
     root.replaceChildren(title, this.hint);
     this.update(false, false);
   }

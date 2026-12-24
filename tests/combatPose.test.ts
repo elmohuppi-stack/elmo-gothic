@@ -2,15 +2,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { combatConfig as rules, combatPoseConfig as clips } from '../src/data';
+import { ATTACK_KINDS, type AttackKind } from '../src/game/combat/attack';
 import { createFighterState, receiveHit, updateFighter, type FighterInput, type FighterState } from '../src/game/combat/fighter';
 import { ACTIONS, clipShare, COMBAT_CLIPS, createCombatPose, motionShare, updateCombatPose, type BodyPart, type CombatPose } from '../src/game/combat/pose';
 import { headingOf } from '../src/game/animation';
 
 const DT = 1 / 60;
 const PARTS: BodyPart[] = ['legs', 'torso', 'swordArm'];
-const input: FighterInput = { toggle: false, attackPressed: false, attackDown: false, blockDown: false, dodge: null, onGround: true };
+const input: FighterInput = { toggle: false, attackPressed: false, attackDown: false, special: null, blockDown: false, dodge: null, onGround: true };
 const armed: FighterState = { ...createFighterState(rules), drawn: true };
-const swing = (kind: 'light' | 'heavy', phase: 'windup' | 'active' | 'recover', share: number): FighterState => ({
+const swing = (kind: AttackKind, phase: 'windup' | 'active' | 'recover', share: number): FighterState => ({
   ...armed,
   attack: { phase, kind, time: rules[kind][phase] * share, backhand: false, hitTargets: [], buffered: null },
 });
@@ -28,7 +29,7 @@ describe('Kampfhaltung', () => {
   });
 
   it('bewegt beim Schlag den ganzen Körper, auch aus dem Lauf', () => {
-    for (const kind of ['light', 'heavy'] as const) {
+    for (const kind of ATTACK_KINDS) {
       const pose = hold(swing(kind, 'active', 0.5));
       for (const part of PARTS) {
         expect(clipShare(pose, kind, part, 1)).toBeCloseTo(1);
@@ -38,7 +39,7 @@ describe('Kampfhaltung', () => {
   });
 
   it('legt das Trefferfenster genau auf den Hieb im Clip', () => {
-    for (const kind of ['light', 'heavy'] as const) {
+    for (const kind of ATTACK_KINDS) {
       expect(step(createCombatPose(), swing(kind, 'windup', 1)).times[kind]).toBeCloseTo(clips[kind].hit);
       expect(step(createCombatPose(), swing(kind, 'active', 0)).times[kind]).toBeCloseTo(clips[kind].hit);
       expect(step(createCombatPose(), swing(kind, 'active', 1)).times[kind]).toBeCloseTo(clips[kind].follow);
@@ -74,7 +75,7 @@ describe('Kampfhaltung', () => {
   });
 
   it('ruckt beim abgewehrten Treffer und beruhigt sich wieder', () => {
-    const hit = receiveHit({ ...armed, blocking: true }, 10, { x: 0, y: 0, z: -1 }, { x: 0, y: 0, z: 0 }, 0, rules);
+    const hit = receiveHit({ ...armed, blocking: true, blockTime: 1 }, 10, { x: 0, y: 0, z: -1 }, { x: 0, y: 0, z: 0 }, 0, rules);
     expect(hit.result).toBe('blocked');
     let state = updateFighter(hit.state, { ...input, blockDown: true }, rules, DT);
     expect(step(createCombatPose(), state).times.block).toBeGreaterThan(0);
@@ -106,6 +107,13 @@ describe('Kampfhaltung', () => {
     expect(pose.weights.light).toBe(0);
   });
 
+  it('dreht sich beim Wirbel einmal ganz herum und danach ohne Sprung weiter', () => {
+    expect(step(createCombatPose(), swing('spin', 'windup', 0)).turn).toBeCloseTo(0);
+    const end = step(createCombatPose(), swing('spin', 'recover', 1));
+    expect(end.turn).toBeCloseTo(Math.PI * 2);
+    expect(step(end, armed).turn).toBeCloseTo(0);
+  });
+
   it('misst die Gehrichtung gegen den Blick', () => {
     expect(headingOf({ x: 0, z: -2 }, 0)).toBeCloseTo(0);
     expect(headingOf({ x: -2, z: 0 }, 0)).toBeCloseTo(Math.PI / 2);
@@ -128,6 +136,9 @@ describe('Kampfclips', () => {
     expect(lengthOf('Sword_Attack')).toBeGreaterThanOrEqual(clips.light.end);
     expect(lengthOf('Sword_Heavy')).toBeCloseTo(clips.heavy.end);
     expect(lengthOf('Sword_Backhand')).toBeCloseTo(clips.backhand.end);
+    expect(lengthOf('Sword_Thrust')).toBeCloseTo(clips.thrust.end);
+    expect(lengthOf('Sword_Spin')).toBeCloseTo(clips.spin.end);
+    expect(lengthOf('Sword_Counter')).toBeCloseTo(clips.counter.end);
     expect(lengthOf('Sword_Ready')).toBeCloseTo(clips.readyClip);
     expect(lengthOf('Sword_Dodge')).toBeCloseTo(clips.dodgeClip);
     expect(lengthOf('Sword_Block')).toBeCloseTo(rules.blockJolt);

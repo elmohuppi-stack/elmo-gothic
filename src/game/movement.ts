@@ -15,6 +15,8 @@ export interface MoveInput {
   cameraYaw: number;
   /** Kampfhaltung: der Blick bleibt in Kamerarichtung, die Figur geht zur Seite und rückwärts */
   stance?: boolean;
+  /** Blickziel in Kampfhaltung statt der Kamerarichtung, gleiche Zählweise wie cameraYaw */
+  face?: number;
   /** erzwungene Geschwindigkeit in der Ebene (Ausweichen, Rückstoß), ersetzt die Laufeingabe */
   push?: { x: number; z: number } | null;
 }
@@ -111,7 +113,7 @@ export function updateMovement(
     vertical = Math.max(state.velocity.y - config.gravity * dt, -config.maxFallSpeed);
   }
 
-  const goal = facingCamera ? input.cameraYaw : length > 0 ? Math.atan2(-target.x, -target.z) : state.facing;
+  const goal = facingCamera ? (input.face ?? input.cameraYaw) : length > 0 ? Math.atan2(-target.x, -target.z) : state.facing;
   const facing = input.push ? state.facing : turnTowards(state.facing, goal, config.turnSpeed * dt);
 
   return {

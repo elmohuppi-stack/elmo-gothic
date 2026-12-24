@@ -12,6 +12,13 @@
     "blocked": { "gain": 0.4, "layers": [
       { "kind": "tone", "seconds": 0.35, "fromHz": 1900, "toHz": 1500, "attack": 0.002, "gain": 0.5, "wave": "square" },
       { "kind": "noise", "seconds": 0.05, "filterHz": 3000, "q": 2, "attack": 0.002, "gain": 0.8 } ] },
+    "parried": { "gain": 0.55, "layers": [
+      { "kind": "tone", "seconds": 0.7, "fromHz": 2600, "toHz": 2300, "attack": 0.002, "gain": 0.5, "wave": "triangle" },
+      { "kind": "tone", "seconds": 0.4, "fromHz": 3900, "toHz": 3500, "attack": 0.002, "gain": 0.25, "wave": "sine" },
+      { "kind": "noise", "seconds": 0.06, "filterHz": 4000, "q": 2, "attack": 0.002, "gain": 0.9 } ] },
+    "special": { "gain": 0.5, "layers": [
+      { "kind": "noise", "seconds": 0.4, "filterHz": 1000, "q": 0.7, "attack": 0.08, "gain": 1 },
+      { "kind": "tone", "seconds": 0.35, "fromHz": 520, "toHz": 130, "attack": 0.05, "gain": 0.2, "wave": "triangle" } ] },
     "hurt": { "gain": 0.6, "layers": [
       { "kind": "noise", "seconds": 0.18, "filterHz": 500, "q": 1, "attack": 0.004, "gain": 1 },
       { "kind": "tone", "seconds": 0.22, "fromHz": 240, "toHz": 90, "attack": 0.004, "gain": 0.6, "wave": "sawtooth" } ] },

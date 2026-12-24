@@ -122,9 +122,11 @@ Der Code kennt nur Aktionen, Tasten werden über `event.code` zugeordnet. So sti
 | Gehen | Alt | Ohne Taste läuft die Figur |
 | Springen | Leertaste | Ohne gezogene Waffe |
 | Ausweichen | Leertaste und Richtung | Mit gezogener Waffe, ohne Richtung nach hinten. Kostet Ausdauer |
-| Waffe ziehen, wegstecken | 1 | |
-| Leichter, schwerer Angriff | Linke Maustaste kurz, lang | |
-| Blocken | Rechte Maustaste oder Q | Mit gezogener Waffe. Q hilft am Trackpad. Blocken verbraucht Ausdauer je Schadenspunkt |
+| Waffe ziehen, wegstecken | 1 | Schlagen und Blocken ziehen sie von selbst |
+| Leichter, schwerer Angriff | F oder linke Maustaste, kurz, lang | Direkt nach einem abgewehrten Treffer: Konter |
+| Ausfallstoß | C | Springt vor, Gegner taumelt |
+| Wirbelschlag | R | Trifft rundum, Gegner taumelt |
+| Blocken | Q oder rechte Maustaste | Verbraucht Ausdauer je Schadenspunkt. Im letzten Moment: Parade |
 | Interagieren | E | |
 | Inventar, Tagebuch | I, J | |
 | Menü | Esc | Esc löst zuerst die Maussperre. Das Menü reagiert deshalb auf `pointerlockchange`. |
@@ -290,6 +292,15 @@ Treffer und Geräusche (24.12.2026, nach dem Urteil des Entwicklers „Gegner ni
 - **Weiches Zielen** (`game/combat/aim.ts`, erste Fassung zu E4): Beim Ausholen dreht sich die Figur zum nahen Wolf, wenn er höchstens `aimCone` Grad neben der Kamerarichtung steht (0 = aus). Ohne Schalter im Menü.
 - **Schwerer Schlag** 21 statt 25 Schaden: Mit erreichbarem Ziel gewann gehaltene Taste in 44 % der Lagen.
 - **Geräusche** (`engine/combatSounds.ts`, `data/sounds.json`): Schlag, Ausweichen, Treffer, Block, Verletzung, Sturz, Knurren, Fauchen, Zuschnappen, Jaulen. Aus Rauschen und Tönen wie in `elmo-odyssey`, keine Dateien, daher kein Lizenzeintrag. „Ton: aus“ schaltet sie mit ab. Nicht angehört.
+
+Kampf überarbeitet (24.12.2026, nach dem Urteil des Entwicklers „bei 5 Versuchen kein Mal gewonnen, Blocken klappt nicht gut“). Wo Angaben weiter oben abweichen, gilt dieser Abschnitt.
+- **Nachgestellt:** Die Spielweise `novice` in `tests/duel.ts` kennt den Rhythmus nicht, reagiert spät und achtet nicht auf Ausdauer. Sie verlor mit den alten Werten alle 60 Kämpfe, auch wenn sie auf jedes Warnzeichen blockte. Die früheren Spielweisen waren zu gut und haben das verdeckt. Jetzt verlangt ein Test mindestens 70 % Siege, auch bei schiefer Kamera.
+- **Ursachen:** Ein Schlag (0,75 s) ließ keinen Block zu, der Biss kam nach 0,6 s. Bewegung und Zielhilfe drehten die Figur beim Ausholen gegeneinander. Der Block schützte nur in Kamerarichtung. Eine zweite Maustaste meldet der Browser als `pointermove`, Block bei gedrückter linker Taste ging verloren oder blieb hängen (`input/mouse.ts`).
+- **Blocken:** Bricht Ausholen und Erholen ab, nicht den Hieb. Die Figur dreht sich zum nahen Gegner (`faceTarget` in `control.ts`, `face` in `movement.ts`). Ausdauer erholt sich dabei langsam (`blockRegen`), Kosten 0,45 je Schadenspunkt. Reicht sie nicht, wird ein Teil abgefangen.
+- **Parade und Konter:** Ein Block, der höchstens `parryTime` alt ist, kostet nichts und lässt den Wolf taumeln (Zustand `stunned`). `parryRest` verhindert Dauerparaden durch Hämmern. Nach jeder Abwehr ist der nächste Schlag für `counterTime` ein Konter.
+- **Spezialattacken:** Ausfallstoß (`thrust`) und Wirbelschlag (`spin`) mit eigenen Clips, teuer in der Ausdauer. Beide lassen den Wolf taumeln, danach steht er `stunGuard` lang fest. Reichweite, Winkel und Vorwärtsschritt stehen je Schlag in `combat.json`.
+- **Wolf:** holt 0,7 statt 0,6 s aus. Lebenspunkte und Biss sind unverändert. Dauerklicken, gehaltene Taste und das Wiederholen einer Spezialattacke verlieren weiter in mindestens 90 % der Lagen.
+- **Geprüft im Browser**, Bild für Bild angetrieben und mit simulierten Tasten: vier Kämpfe mit Block gewonnen (12 bis 20 s, 51 bis 100 Leben übrig), Dauerklicken verloren, alle neuen Animationen als Bildfolge. Offen: Spielgefühl in Echtzeit, echte Maussperre, Klang der neuen Geräusche. Am Gamepad gibt es weiterhin keinen Kampf.
 
 **Phase 5: Durchstich**
 1. Interaktion: genau ein Ziel, nach Abstand, Blickrichtung und freier Sicht.

@@ -20,6 +20,12 @@ export interface FighterConfig extends AttackConfig {
   blockHalfAngle: number;
   /** so lange ruckt die Figur nach einem abgewehrten Treffer, in s */
   blockJolt: number;
+  /** so kurz nach dem Hochnehmen der Waffe ist der Block eine Parade, in s */
+  parryTime: number;
+  /** so lange muss die Waffe vorher unten gewesen sein, sonst wäre Hämmern auf die Taste eine Dauerparade, in s */
+  parryRest: number;
+  /** so lange nach einem abgewehrten Treffer wird der nächste Schlag zum Konter, in s */
+  counterTime: number;
   dodge: {
     /** Dauer der Bewegung in s */
     time: number;
@@ -47,6 +53,14 @@ export interface FighterState {
   fallen: number | null;
   stamina: Stamina;
   blocking: boolean;
+  /** Blocktaste im letzten Schritt */
+  blockHeld: boolean;
+  /** Dauer des laufenden Blocks in s */
+  blockTime: number;
+  /** Zeit seit dem letzten Block in s */
+  unguarded: number;
+  /** Restzeit für einen Konter in s */
+  counter: number;
   /** Restzeit des Rucks nach einem abgewehrten Treffer, in s */
   jolt: number;
   dodge: { time: number; direction: Flat } | null;
@@ -55,10 +69,14 @@ export interface FighterState {
   stagger: { left: number; total: number; push: Flat } | null;
 }
 
+export type Special = 'thrust' | 'spin';
+
 export interface FighterInput {
   /** Waffe ziehen oder wegstecken, nur im Schritt des Tastendrucks wahr */
   toggle: boolean;
   attackPressed: boolean;
+  /** Spezialattacke, nur im Schritt des Tastendrucks gesetzt */
+  special: Special | null;
   attackDown: boolean;
   blockDown: boolean;
   /** Richtung in der Welt (Länge 1), nur im Schritt des Tastendrucks gesetzt */
@@ -66,7 +84,7 @@ export interface FighterInput {
   onGround: boolean;
 }
 
-export type HitResult = 'ignored' | 'dodged' | 'blocked' | 'broken' | 'hurt' | 'down';
+export type HitResult = 'ignored' | 'dodged' | 'parried' | 'blocked' | 'broken' | 'hurt' | 'down';
 
 const EPSILON = 1e-9;
 
@@ -79,6 +97,10 @@ export function createFighterState(config: FighterConfig): FighterState {
     fallen: null,
     stamina: { value: config.stamina.max, wait: 0 },
     blocking: false,
+    blockHeld: false,
+    blockTime: 0,
+    unguarded: config.parryRest,
+    counter: 0,
     jolt: 0,
     dodge: null,
     dodgeWish: null,
@@ -88,20 +110,22 @@ export function createFighterState(config: FighterConfig): FighterState {
 
 /** Bricht alles Laufende ab, Waffe, Leben und Ausdauer bleiben. */
 function interrupted(state: FighterState): FighterState {
-  return { ...state, press: idlePress, attack: createAttackState(), blocking: false, jolt: 0, dodge: null, dodgeWish: null, stagger: null };
+  return { ...state, press: idlePress, attack: createAttackState(), blocking: false, blockTime: 0, counter: 0, jolt: 0, dodge: null, dodgeWish: null, stagger: null };
 }
 
 export function updateFighter(state: FighterState, input: FighterInput, config: FighterConfig, dt: number): FighterState {
   if (state.fallen !== null) return { ...interrupted(state), fallen: state.fallen + dt };
-  const rested = () => regenerate(state.stamina, false, config.stamina, dt);
+  const rested = () => regenerate(state.stamina, 1, config.stamina, dt);
 
   let stagger = state.stagger && { ...state.stagger, left: state.stagger.left - dt };
   if (stagger && stagger.left <= EPSILON) stagger = null;
 
   const idle = state.attack.phase === 'idle' && !state.dodge && !stagger;
   // Mitten in einer Aktion lässt sich die Waffe nicht wegstecken.
-  const drawn = input.toggle && idle ? !state.drawn : state.drawn;
-  if (!drawn) return { ...interrupted(state), drawn, stagger, stamina: rested() };
+  // Schlagen und Blocken ziehen sie von selbst, im Ernstfall denkt niemand an die Taste 1.
+  const reflex = !state.drawn && idle && (input.attackPressed || input.special !== null || (input.blockDown && !state.blockHeld));
+  const drawn = input.toggle && idle ? !state.drawn : state.drawn || reflex;
+  if (!drawn) return { ...interrupted(state), drawn, stagger, stamina: rested(), blockHeld: input.blockDown, unguarded: state.unguarded + dt };
 
   let stamina = state.stamina;
   let dodge = state.dodge && { ...state.dodge, time: state.dodge.time + dt };
@@ -109,8 +133,17 @@ export function updateFighter(state: FighterState, input: FighterInput, config: 
   let dodgeWish = state.dodgeWish && { ...state.dodgeWish, left: state.dodgeWish.left - dt };
   if (dodgeWish && dodgeWish.left <= EPSILON) dodgeWish = null;
   if (input.dodge) dodgeWish = { left: config.bufferTime, direction: input.dodge };
-  const free = state.attack.phase === 'idle' && !dodge && !stagger && input.onGround;
+
+  // Verteidigung geht vor: Ein neuer Druck auf Block bricht das Ausholen ab, das Erholen endet mit jedem Block.
+  const guarding = input.blockDown && !state.blockHeld;
+  const breaks = (guarding && state.attack.phase === 'windup') || (input.blockDown && state.attack.phase === 'recover');
+  const running = breaks ? createAttackState() : state.attack;
+  const counterLeft = Math.max(state.counter - dt, 0);
+
+  const free = (running.phase === 'idle' || running.phase === 'recover') && !dodge && !stagger && input.onGround;
+  let evading = running;
   if (dodgeWish && free && stamina.value >= config.stamina.dodge) {
+    evading = createAttackState();
     dodge = { time: 0, direction: dodgeWish.direction };
     dodgeWish = null;
     stamina = spend(stamina, config.stamina.dodge, config.stamina);
@@ -118,17 +151,25 @@ export function updateFighter(state: FighterState, input: FighterInput, config: 
 
   const press = updatePress(state.press, input.attackPressed, input.attackDown, config.holdTime, dt);
   // In der Luft beginnt kein Schlag.
-  const request = state.attack.phase === 'idle' && !input.onGround ? null : press.request;
+  const wish = input.special ?? (press.request && counterLeft > 0 ? 'counter' : press.request);
+  const request = running.phase === 'idle' && !input.onGround ? null : wish;
   const canStart = (kind: AttackKind) => !dodge && !stagger && stamina.value >= config.stamina[kind];
-  const attack = updateAttack(state.attack, request, config, dt, canStart);
-  if (attack.kind && attack.phase === 'windup' && state.attack.phase !== 'windup') {
+  const attack = updateAttack(evading, request, config, dt, canStart);
+  if (attack.kind && attack.phase === 'windup' && evading.phase !== 'windup') {
     stamina = spend(stamina, config.stamina[attack.kind], config.stamina);
   }
 
   const blocking = input.blockDown && attack.phase === 'idle' && !dodge && !stagger && input.onGround;
-  stamina = regenerate(stamina, blocking || attack.phase !== 'idle' || dodge !== null, config.stamina, dt);
+  const rate = attack.phase !== 'idle' || dodge ? 0 : blocking ? config.stamina.blockRegen : 1;
+  stamina = regenerate(stamina, rate, config.stamina, dt);
+  // Zu schnell wieder hochgenommen: Der Block hält, zählt aber nicht mehr als Parade.
+  const raised = state.blocking || state.unguarded >= config.parryRest ? state.blockTime : config.parryTime;
+  const blockTime = blocking ? raised + dt : 0;
+  const unguarded = blocking ? 0 : state.unguarded + dt;
+  // Der Konter ist verbraucht, sobald ein Schlag beginnt.
+  const counter = attack.phase === 'idle' ? counterLeft : 0;
   const jolt = blocking ? Math.max(state.jolt - dt, 0) : 0;
-  return { ...state, drawn, press: press.state, attack, stamina, blocking, jolt, dodge, dodgeWish, stagger };
+  return { ...state, drawn, press: press.state, attack, stamina, blocking, blockHeld: input.blockDown, blockTime, unguarded, counter, jolt, dodge, dodgeWish, stagger };
 }
 
 /** Der Sturz ist zu sehen gewesen, jetzt darf die Eingabe den Neustart auslösen. */
@@ -150,11 +191,15 @@ export function receiveHit(
 
   const guarded = state.blocking && withinAngle(feet, facing, from, config.blockHalfAngle);
   const cost = amount * config.stamina.blockPerDamage;
+  const caught = { ...state, jolt: config.blockJolt, counter: config.counterTime };
+  if (guarded && state.blockTime <= config.parryTime) return { state: caught, result: 'parried' };
   if (guarded && state.stamina.value >= cost) {
-    return { state: { ...state, stamina: spend(state.stamina, cost, config.stamina), jolt: config.blockJolt }, result: 'blocked' };
+    return { state: { ...caught, stamina: spend(state.stamina, cost, config.stamina) }, result: 'blocked' };
   }
 
-  const hp = Math.max(state.hp - amount, 0);
+  // Reicht die Ausdauer nur für einen Teil, fängt der Block auch nur diesen Teil ab.
+  const absorbed = guarded ? state.stamina.value / config.stamina.blockPerDamage : 0;
+  const hp = Math.max(state.hp - Math.max(amount - absorbed, 0), 0);
   const stamina = guarded ? spend(state.stamina, cost, config.stamina) : state.stamina;
   const next = { ...interrupted(state), hp, stamina };
   if (hp === 0) return { state: { ...next, fallen: 0 }, result: 'down' };

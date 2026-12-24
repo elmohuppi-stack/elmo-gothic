@@ -111,7 +111,7 @@ Leichter und schwerer Angriff, Blocken, Ausweichen, Ausdauer, Treffererkennung, 
 - Angriffe des Gegners sind vorher erkennbar.
 - Reines Dauerklicken verliert in der Regel, überlegtes Spiel gewinnt in der Regel.
 
-**Stand 24.12.2026:** Alle drei Punkte sind mit Tests und nachgestellten Spielweisen erfüllt ([BAU.md](BAU.md), Phase 4). Das Urteil des Entwicklers nach eigenem Spielen steht aus.
+**Stand 24.12.2026:** Alle drei Punkte sind mit Tests und nachgestellten Spielweisen erfüllt ([BAU.md](BAU.md), Phase 4). Nach dem ersten Urteil des Entwicklers (fünf Niederlagen, Blocken unzuverlässig) wurden Block, Zielhilfe und Eingabe überarbeitet und Spezialattacken ergänzt. Das Urteil über die neue Fassung steht aus.
 
 ### Phase 5: Erster Durchstich – Gate C
 

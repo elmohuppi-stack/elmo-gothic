@@ -6,7 +6,7 @@
 import { approach2d, turnTowards, type Vec3 } from './math';
 import { angleTo } from './combat/reach';
 
-export type BeastPhase = 'rest' | 'warn' | 'chase' | 'windup' | 'strike' | 'recover' | 'return' | 'down';
+export type BeastPhase = 'rest' | 'warn' | 'chase' | 'windup' | 'strike' | 'recover' | 'stunned' | 'return' | 'down';
 
 export interface Flat {
   x: number;
@@ -34,6 +34,10 @@ export interface BeastConfig {
   strike: number;
   recover: number;
   downTime: number;
+  /** so lange taumelt es nach Parade, Stoß oder Wirbel, in s */
+  stunTime: number;
+  /** so lange danach bringt es nichts mehr aus dem Tritt, in s */
+  stunGuard: number;
 }
 
 export interface BeastState {
@@ -47,10 +51,12 @@ export interface BeastState {
   home: Flat;
   /** Zeit ohne Sicht auf den Spieler */
   lost: number;
+  /** Restzeit, in der es nicht taumeln kann, in s */
+  steady: number;
 }
 
 export function createBeast(home: Flat, facing: number, config: BeastConfig): BeastState {
-  return { phase: 'rest', time: 0, x: home.x, z: home.z, facing, hp: config.hp, home, lost: 0 };
+  return { phase: 'rest', time: 0, x: home.x, z: home.z, facing, hp: config.hp, home, lost: 0, steady: 0 };
 }
 
 /** So weit reicht der Biss von der Mitte des Tiers: dieselbe Entfernung, aus der es ausholt. */
@@ -88,7 +94,7 @@ export function updateBeast(
   const distance = Math.hypot(player.x - state.x, player.z - state.z) - config.radius;
   const time = state.time + dt;
   const lost = sees ? 0 : state.lost + dt;
-  const base = { ...state, time, lost };
+  const base = { ...state, time, lost, steady: Math.max(state.steady - dt, 0) };
   const toPlayer = { x: player.x, z: player.z };
   const turn = (target: Flat) => {
     const heading = Math.atan2(-(target.x - state.x), -(target.z - state.z));
@@ -151,6 +157,10 @@ export function updateBeast(
       if (time < config.recover) return { state: base, struck: false };
       return { state: reset(sees ? 'chase' : 'return', { lost: 0 }), struck: false };
 
+    case 'stunned':
+      if (time < config.stunTime) return { state: base, struck: false };
+      return { state: reset(sees ? 'chase' : 'return', { lost: 0 }), struck: false };
+
     case 'return': {
       if (sees && distance <= config.attackRange) return { state: reset('windup'), struck: false };
       if (sees) return { state: reset('chase'), struck: false };
@@ -172,6 +182,12 @@ export function keepGap(state: BeastState, player: Flat, gap: number, free: (fro
   if (distance >= gap || distance < 1e-6) return state;
   const next = { x: player.x + (x / distance) * gap, z: player.z + (z / distance) * gap };
   return free(state, next) ? { ...state, ...next } : state;
+}
+
+/** Bringt das Tier aus dem Tritt und bricht seinen Angriff ab. Direkt danach steht es eine Weile fest. */
+export function stunBeast(state: BeastState, config: BeastConfig): BeastState {
+  if (state.phase === 'down' || state.steady > 0) return state;
+  return { ...state, phase: 'stunned', time: 0, steady: config.stunTime + config.stunGuard };
 }
 
 /** Schaden am Tier. Bei null Lebenspunkten liegt es, danach steht es am Ursprung wieder auf. */

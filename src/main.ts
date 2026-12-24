@@ -209,7 +209,7 @@ async function start(overlay: Overlay): Promise<void> {
   const calmCamera = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fightRoot = element('fight');
   const fightHud = new CombatHud(fightRoot);
-  const combat = createCombat(scene, (node) => playerView.attachToHand(node), level.dummies, levelMeshes, combatConfig, playerConfig.turnSpeed, beastData, {
+  const combat = createCombat(scene, (node) => playerView.attachToHand(node), level.dummies, levelMeshes, combatConfig, beastData, {
     radius: playerConfig.radius,
     height: playerConfig.height,
   }, feedbackConfig, (strength, hurt) => {
@@ -306,13 +306,12 @@ async function start(overlay: Overlay): Promise<void> {
     const keys = input.takeFightInput();
     // Tastendrücke aus dem Sturz sind hier schon verbraucht, sie lösen nichts aus.
     if (combat.canRetry && (move.jump || keys.attackPressed)) return restart();
-    motor.update(combat.restrict(move, keys, motor.state.onGround), dt);
+    motor.update(combat.restrict(move, keys, motor.state.onGround, current, motor.state.facing), dt);
     stepPhysics(scene, dt);
     motor.getFeetToRef(current);
-    motor.state.facing = combat.update({
+    combat.update({
       feet: current,
       facing: motor.state.facing,
-      cameraYaw: camera.yaw,
       onGround: motor.state.onGround,
       speed: Math.hypot(motor.state.velocity.x, motor.state.velocity.z),
       dt,

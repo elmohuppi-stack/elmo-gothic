@@ -17,9 +17,11 @@
   "attackRange": 1.5,
   "attackHalfAngle": 60,
   "damage": 20,
-  "windup": 0.6,
+  "windup": 0.7,
   "strike": 0.2,
   "recover": 1.5,
   "downTime": 4,
+  "stunTime": 1.2,
+  "stunGuard": 5,
   "bodyGap": 1.15
 }

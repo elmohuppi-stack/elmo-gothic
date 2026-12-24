@@ -8,17 +8,15 @@ import type { Scene } from '@babylonjs/core/scene';
 import type { BeastData, CombatConfig, FeedbackConfig, LevelData, SoundCue } from './data';
 import { createGroundProbe } from './engine/ground';
 import { createSightCheck } from './engine/sight';
-import { biteReach, createBeast, hurtBeast, keepGap, perceive, updateBeast, type BeastState } from './game/beast';
+import { biteReach, createBeast, hurtBeast, keepGap, perceive, stunBeast, updateBeast, type BeastState } from './game/beast';
 import { createBeastPose, hitBeastPose, updateBeastPose } from './game/beastPose';
-import { aimYaw } from './game/combat/aim';
-import { registerHit } from './game/combat/attack';
+import { registerHit, type AttackKind } from './game/combat/attack';
 import type { Vec3 } from './game/math';
-import { restrictMove, dodgeDirection } from './game/combat/control';
+import { advanceMotion, dodgeDirection, faceTarget, restrictMove } from './game/combat/control';
 import { canRetry, createFighterState, receiveHit, updateFighter, type Flat, type FighterInput, type FighterState, type HitResult } from './game/combat/fighter';
 import { damage, recover, type Health } from './game/combat/health';
-import { inReach } from './game/combat/reach';
+import { inReach, type HitTarget } from './game/combat/reach';
 import type { MoveInput } from './game/movement';
-import { turnTowards } from './game/math';
 import { createBeastView } from './view/BeastView';
 import { createHitSparks, type SparkKind } from './view/hitSparks';
 import { createSwingTrail } from './view/swingTrail';
@@ -30,9 +28,11 @@ const FLASH = Color3.White();
 const NO_FLASH = Color3.Black();
 const BEAST_NAME = 'Taubwolf';
 const MESSAGE_TIME = 0.8;
+const HINT = 'F Schlag  ·  Q Block  ·  C Stoß  ·  R Wirbel  ·  Leertaste Ausweichen';
 const MESSAGES: Record<HitResult, string> = {
   ignored: '',
   dodged: 'Ausgewichen',
+  parried: 'Parade! Jetzt zuschlagen',
   blocked: 'Geblockt',
   broken: 'Block gebrochen',
   hurt: 'Getroffen',
@@ -40,18 +40,13 @@ const MESSAGES: Record<HitResult, string> = {
 };
 
 /** Eingabe des Kampfes vor der Bewegung: Tasten und Maus, ohne Sprung (der wird hier zum Ausweichen). */
-export interface FightKeys {
-  toggle: boolean;
-  attackPressed: boolean;
-  attackDown: boolean;
-  blockDown: boolean;
-}
+export type FightKeys = Omit<FighterInput, 'dodge' | 'onGround'>;
+const NO_KEYS: FightKeys = { toggle: false, attackPressed: false, attackDown: false, special: null, blockDown: false };
 
 /** Was ein Schritt über die Figur braucht, nach der Bewegung. */
 export interface CombatStep {
   feet: Vector3;
   facing: number;
-  cameraYaw: number;
   onGround: boolean;
   /** Geschwindigkeit in der Ebene, m/s */
   speed: number;
@@ -64,7 +59,6 @@ export function createCombat(
   dummies: LevelData['dummies'],
   meshes: AbstractMesh[],
   config: CombatConfig,
-  turnSpeed: number,
   beastData: BeastData,
   player: { radius: number; height: number },
   feedback: FeedbackConfig,
@@ -83,7 +77,7 @@ export function createCombat(
   const from = new Vector3();
   const to = new Vector3();
   /** Eingabe des laufenden Schritts, zwischen restrict und update */
-  let keys: FightKeys = { toggle: false, attackPressed: false, attackDown: false, blockDown: false };
+  let keys = NO_KEYS;
   let dodge: Flat | null = null;
   let message = { text: '', left: 0 };
 
@@ -112,10 +106,10 @@ export function createCombat(
   const sightFrom = (a: Vec3, b: Vec3) => clear(new Vector3(a.x, a.y, a.z), new Vector3(b.x, b.y, b.z));
 
   /** Stillstand, Ruck und Funken am Trefferpunkt. `from` schlägt, `to` wird getroffen. */
-  function impact(kind: 'light' | 'heavy' | 'blocked' | 'hurt', source: Flat, target: Flat, point: Vector3): Flat {
+  function impact(kind: AttackKind | 'parried' | 'blocked' | 'hurt', source: Flat, target: Flat, point: Vector3): Flat {
     const length = Math.max(Math.hypot(target.x - source.x, target.z - source.z), 0.01);
     const push = { x: (target.x - source.x) / length, z: (target.z - source.z) / length };
-    const spark: SparkKind = kind === 'light' || kind === 'heavy' ? 'hit' : kind;
+    const spark: SparkKind = kind === 'parried' || kind === 'blocked' || kind === 'hurt' ? kind : 'hit';
     sparks.burst(point, push, spark);
     onSound(spark);
     stop = Math.max(stop, feedback[kind].stop);
@@ -123,10 +117,10 @@ export function createCombat(
     return push;
   }
 
-  /** Beim Ausholen zielt die Figur auf das nahe Tier, sonst in Kamerarichtung. */
-  function aim(feet: Vec3, cameraYaw: number): number {
-    const target = beast.phase === 'down' ? null : { x: beast.x, y: beastY, z: beast.z };
-    return aimYaw(feet, cameraYaw, target, config.reach + beastConfig.hurtRadius, config.aimCone);
+  /** Trifft der laufende Schlag dieses Ziel? */
+  function strikes(feet: Vec3, facing: number, target: HitTarget): boolean {
+    const { kind, phase } = fighter.attack;
+    return phase === 'active' && kind !== null && inReach(feet, facing, target, config[kind].reach, config[kind].halfAngle);
   }
 
   /** Das Tier denkt, bewegt sich und schlägt zu. Trifft ein Schlag, nimmt die Figur Schaden. */
@@ -156,7 +150,8 @@ export function createCombat(
     fighter = result.state;
     message = { text: MESSAGES[result.result], left: MESSAGE_TIME };
     if (result.result === 'ignored' || result.result === 'dodged') return;
-    const kind = result.result === 'blocked' ? 'blocked' : 'hurt';
+    const kind = result.result === 'blocked' || result.result === 'parried' ? result.result : 'hurt';
+    if (kind === 'parried') beast = stunBeast(beast, beastConfig);
     // Zwischen beiden, nahe an der Figur.
     const point = new Vector3(feet.x + (beast.x - feet.x) * 0.25, feet.y + STRIKE_HEIGHT, feet.z + (beast.z - feet.z) * 0.25);
     impact(kind, beast, feet, point);
@@ -176,26 +171,29 @@ export function createCombat(
      * Vor der Bewegung: Kampfeingabe merken und die Bewegung nach dem Kampfzustand begrenzen.
      * Mit gezogener Waffe ist die Sprungtaste das Ausweichen.
      */
-    restrict(move: MoveInput, keyState: FightKeys, onGround: boolean): MoveInput {
+    restrict(move: MoveInput, keyState: FightKeys, onGround: boolean, feet: Vec3, facing: number): MoveInput {
       keys = keyState;
       dodge = fighter.drawn && move.jump && onGround ? dodgeDirection(move) : null;
-      return restrictMove(fighter, move, config);
+      const target = beast.phase === 'down' ? null : { x: beast.x, y: beastY, z: beast.z };
+      const face = faceTarget(fighter, move, config, feet, target, beastConfig.hurtRadius);
+      const advance = advanceMotion(fighter, config, facing, feet, target, beastConfig.bodyGap + 0.2);
+      return { ...restrictMove(fighter, move, config, advance), face };
     },
-    /** Ein Simulationsschritt, nach der Bewegung. Gibt die neue Blickrichtung zurück. */
-    update(step: CombatStep): number {
-      const { feet, dt, onGround } = step;
+    /** Ein Simulationsschritt, nach der Bewegung. */
+    update(step: CombatStep): void {
+      const { feet, facing, dt, onGround } = step;
       const input: FighterInput = { ...keys, dodge, onGround };
       const earlier = fighter;
       fighter = updateFighter(fighter, input, config, dt);
-      if (fighter.attack.phase === 'active' && earlier.attack.phase !== 'active') onSound('swing');
+      if (fighter.attack.phase === 'active' && earlier.attack.phase !== 'active') {
+        onSound(fighter.attack.kind === 'thrust' || fighter.attack.kind === 'spin' ? 'special' : 'swing');
+      }
       if (fighter.dodge && !earlier.dodge) onSound('dodge');
-      // Beim Ausholen dreht sich die Figur in Blickrichtung der Kamera.
-      const next = fighter.attack.phase === 'windup' ? turnTowards(step.facing, aim(feet, step.cameraYaw), turnSpeed * dt) : step.facing;
       from.copyFrom(feet).y += STRIKE_HEIGHT;
       for (const target of targets) {
         target.health = recover(target.health, config.dummyHp, dt);
         target.flash = Math.max(target.flash - dt, 0);
-        if (target.health.down > 0 || !inReach(feet, next, target, config.reach, config.halfAngle)) continue;
+        if (target.health.down > 0 || !strikes(feet, facing, target)) continue;
         to.set(target.position.x, target.position.y + target.height / 2, target.position.z);
         if (!clear(from, to)) continue;
         const hit = registerHit(fighter.attack, target.id, config);
@@ -208,13 +206,13 @@ export function createCombat(
 
       beastFlash = Math.max(beastFlash - dt, 0);
       beastY = ground(beast.x, beast.z, beastY) ?? beastY;
-      stepBeast(feet, step.speed, next, dt);
+      stepBeast(feet, step.speed, facing, dt);
       if (fighter.fallen !== null && earlier.fallen === null) onSound('fall');
       message = { ...message, left: Math.max(message.left - dt, 0) };
 
       if (beast.phase !== 'down') {
         const beastTarget = { position: { x: beast.x, y: beastY, z: beast.z }, radius: beastConfig.hurtRadius, height: beastConfig.height };
-        if (inReach(feet, next, beastTarget, config.reach, config.halfAngle)) {
+        if (strikes(feet, facing, beastTarget)) {
           to.set(beast.x, beastY + beastConfig.height / 2, beast.z);
           if (clear(from, to)) {
             const hit = registerHit(fighter.attack, beastId, config);
@@ -222,16 +220,16 @@ export function createCombat(
               fighter = { ...fighter, attack: hit.state };
               const after = hurtBeast(beast, hit.damage);
               beast = after.state;
+              const kind = fighter.attack.kind ?? 'light';
+              if (config[kind].stuns) beast = stunBeast(beast, beastConfig);
               if (after.killed) onSound('yelp');
               beastFlash = feedback.flashTime;
-              const kind = fighter.attack.kind ?? 'light';
               const point = new Vector3(beast.x + (feet.x - beast.x) * 0.3, beastY + 0.75, beast.z + (feet.z - beast.z) * 0.3);
-              beastPose = hitBeastPose(beastPose, impact(kind, feet, beast, point), kind === 'heavy' ? 1.6 : 1);
+              beastPose = hitBeastPose(beastPose, impact(kind, feet, beast, point), kind === 'light' ? 1 : 1.6);
             }
           }
         }
       }
-      return next;
     },
     /** Meshes, die einen Schatten werfen */
     casters: beastView.meshes,
@@ -264,7 +262,7 @@ export function createCombat(
     /** Neuer Versuch: Figur, Tier und Testziele wie am Anfang, nichts vom alten Kampf bleibt. */
     restart() {
       fighter = createFighterState(config);
-      keys = { toggle: false, attackPressed: false, attackDown: false, blockDown: false };
+      keys = NO_KEYS;
       dodge = null;
       message = { text: '', left: 0 };
       beast = newBeast();
@@ -300,6 +298,7 @@ export function createCombat(
     status(): string {
       if (fighter.fallen !== null) return '';
       const parts: string[] = [];
+      if (beast.phase === 'warn') parts.push(HINT);
       if (fighter.blocking) parts.push('Block');
       if (message.left > 0 && message.text) parts.push(message.text);
       for (const target of targets) {

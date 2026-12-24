@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { animationConfig, ausschnittWorld, beastData, combatConfig as config, combatPoseConfig, playerConfig } from '../src/data';
 import { updateMovement, createMovementState, type Ground, type MoveInput } from '../src/game/movement';
 import { canRetry, createFighterState, receiveHit, updateFighter, type FighterInput, type FighterState } from '../src/game/combat/fighter';
-import { restrictMove, dodgeDirection } from '../src/game/combat/control';
+import { advanceMotion, dodgeDirection, faceTarget, restrictMove } from '../src/game/combat/control';
 import { regenerate, spend } from '../src/game/combat/stamina';
 import { updateAnimation, createAnimationState, strideOf, type Motion } from '../src/game/animation';
 
 const DT = 1 / 60;
-const quiet: FighterInput = { toggle: false, attackPressed: false, attackDown: false, blockDown: false, dodge: null, onGround: true };
+const quiet: FighterInput = { toggle: false, attackPressed: false, attackDown: false, special: null, blockDown: false, dodge: null, onGround: true };
 const ahead = { x: 0, y: 0, z: 0 };
 const front = { x: 0, y: 0, z: -2 };
 const behind = { x: 0, y: 0, z: 2 };
@@ -28,11 +28,11 @@ describe('Ausdauer', () => {
     expect(state.stamina.value).toBeGreaterThan(before);
   });
 
-  it('erholt sich nicht während man blockt', () => {
+  it('erholt sich beim Blocken nur langsam', () => {
     const state = run(drawn(), { blockDown: true }, 2);
     expect(state.stamina.value).toBe(config.stamina.max);
     const tired = { ...state, stamina: { value: 40, wait: 0 } };
-    expect(run(tired, { blockDown: true }, 1).stamina.value).toBe(40);
+    expect(run(tired, { blockDown: true }, 1).stamina.value).toBeCloseTo(40 + config.stamina.regen * config.stamina.blockRegen);
   });
 
   it('erlaubt keinen Schlag ohne Ausdauer', () => {
@@ -43,22 +43,22 @@ describe('Ausdauer', () => {
   });
 
   it('regeneriert nie über das Maximum', () => {
-    const next = regenerate({ value: config.stamina.max - 0.01, wait: 0 }, false, config.stamina, 1);
+    const next = regenerate({ value: config.stamina.max - 0.01, wait: 0 }, 1, config.stamina, 1);
     expect(next.value).toBe(config.stamina.max);
     expect(spend({ value: 3, wait: 0 }, 10, config.stamina).value).toBe(0);
   });
 });
 
 describe('Block', () => {
-  it('nur mit Waffe, am Boden und ohne laufenden Schlag', () => {
-    expect(run(createFighterState(config), { blockDown: true }, DT).blocking).toBe(false);
+  it('zieht die Waffe von selbst, ein Schlag im selben Schritt geht vor', () => {
+    expect(run(createFighterState(config), { blockDown: true }, DT)).toMatchObject({ drawn: true, blocking: true });
     expect(run(drawn(), { blockDown: true }, DT).blocking).toBe(true);
     const swinging = run(drawn(), { attackPressed: true, blockDown: true }, DT);
     expect(swinging.blocking).toBe(false);
   });
 
   it('fängt Treffer von vorn ab und kostet Ausdauer', () => {
-    const guard = run(drawn(), { blockDown: true }, DT);
+    const guard = run(drawn(), { blockDown: true }, 0.5);
     const { state, result } = receiveHit(guard, 10, front, ahead, 0, config);
     expect(result).toBe('blocked');
     expect(state.hp).toBe(config.playerHp);
@@ -73,11 +73,70 @@ describe('Block', () => {
   });
 
   it('bricht bei leerer Ausdauer, der Schlag geht durch', () => {
-    const guard = { ...run(drawn(), { blockDown: true }, DT), stamina: { value: 0, wait: 0 } };
+    const guard = { ...run(drawn(), { blockDown: true }, 0.5), stamina: { value: 0, wait: 0 } };
     const { state, result } = receiveHit(guard, 10, front, ahead, 0, config);
     expect(result).toBe('broken');
     expect(state.hp).toBe(config.playerHp - 10);
     expect(state.stagger).not.toBeNull();
+  });
+
+  it('fängt mit wenig Ausdauer einen Teil ab', () => {
+    const guard = { ...run(drawn(), { blockDown: true }, 0.5), stamina: { value: 4, wait: 0 } };
+    const { state } = receiveHit(guard, 10, front, ahead, 0, config);
+    expect(state.hp).toBeCloseTo(config.playerHp - 10 + 4 / config.stamina.blockPerDamage);
+  });
+
+  it('bricht das eigene Ausholen und das Erholen ab, nicht aber den Hieb', () => {
+    const { windup, active } = config.light;
+    const swing = run(drawn(), { attackPressed: true }, DT);
+    expect(run(swing, { blockDown: true }, DT).blocking).toBe(true);
+    expect(run(run(swing, {}, windup), { blockDown: true }, DT).attack.phase).toBe('active');
+    expect(run(run(swing, {}, windup + active), { blockDown: true }, DT).blocking).toBe(true);
+  });
+
+  it('ist im letzten Moment eine Parade, Hämmern auf die Taste nicht', () => {
+    const fresh = run(drawn(), { blockDown: true }, DT);
+    const { state, result } = receiveHit(fresh, 10, front, ahead, 0, config);
+    expect(result).toBe('parried');
+    expect(state.stamina.value).toBe(config.stamina.max);
+    const again = run(run(run(fresh, { blockDown: true }, 0.1), {}, 0.1), { blockDown: true }, DT);
+    expect(receiveHit(again, 10, front, ahead, 0, config).result).toBe('blocked');
+  });
+
+  it('macht den nächsten Schlag zum Konter, aber nur kurz', () => {
+    const { state } = receiveHit(run(drawn(), { blockDown: true }, 0.5), 10, front, ahead, 0, config);
+    expect(run(state, { attackPressed: true }, DT).attack.kind).toBe('counter');
+    expect(run(run(state, {}, config.counterTime + DT), { attackPressed: true }, DT).attack.kind).toBe('light');
+  });
+
+  it('dreht sich zum Gegner, auch wenn die Kamera woanders hinschaut', () => {
+    const guard = run(drawn(), { blockDown: true }, DT);
+    const move: MoveInput = { forward: 0, right: 0, sprint: false, walk: false, jump: false, cameraYaw: 0 };
+    let state = createMovementState(0);
+    const ground: Ground = { state: 'ground', normal: { x: 0, y: 1, z: 0 }, step: false };
+    for (let i = 0; i < 20; i++) {
+      const face = faceTarget(guard, move, config, ahead, behind, 0.9);
+      state = updateMovement(state, { ...restrictMove(guard, move, config), face }, ground, playerConfig, DT);
+    }
+    expect(receiveHit(guard, 10, behind, ahead, state.facing, config).result).not.toBe('hurt');
+  });
+});
+
+describe('Spezialattacken', () => {
+  it('laufen ab, kosten Ausdauer und fehlen ohne sie', () => {
+    for (const special of ['thrust', 'spin'] as const) {
+      const state = run(drawn(), { special }, DT);
+      expect(state.attack.kind).toBe(special);
+      expect(state.stamina.value).toBeCloseTo(config.stamina.max - config.stamina[special]);
+      expect(run({ ...drawn(), stamina: { value: 5, wait: 0 } }, { special }, DT).attack.phase).toBe('idle');
+    }
+  });
+
+  it('der Stoß trägt nach vorn und hält vor dem Gegner an', () => {
+    const state = run(run(drawn(), { special: 'thrust' }, DT), {}, config.thrust.windup);
+    expect(state.attack.phase).toBe('active');
+    expect(advanceMotion(state, config, 0, ahead, { x: 0, y: 0, z: -3 }, 1.35)?.z).toBeCloseTo(-config.thrust.advance);
+    expect(advanceMotion(state, config, 0, ahead, { x: 0, y: 0, z: -1.2 }, 1.35)?.z).toBeCloseTo(0);
   });
 });
 
