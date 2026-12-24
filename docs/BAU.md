@@ -214,7 +214,7 @@ Stand Phase 2 (23.12.2026):
 - Die Laufclips machen sehr lange Schritte (Joggen 5,8 m, Sprint 6,3 m je Zyklus aus zwei Schritten). `blendGait` mischt deshalb den Gehclip dazu, bis Schrittlänge = Tempo × Zyklusdauer gilt. Kleinere `runCycle`-Werte ergeben kürzere, schnellere Schritte.
 - Gehen, Laufen und Sprinten laufen im Gleichtakt (`syncAllAnimationsWith`). `AnimationGroup.getLength()` enthält das aktuelle Abspieltempo und muss damit zurückgerechnet werden.
 - Einen eigenen Absprung-Clip gibt es nicht: `Jump_Start` beginnt mit einem Ausholen, der Sprung aber sofort.
-- Kleidung ist nur eingefärbt. Echte Kleidung folgt mit der Stilentscheidung in Phase 3.
+- Die Figur ist seit dem 24.12.2026 `player.glb`: Kopf der Basisfigur plus braune Bauernkleidung (Modular Character Outfits), erzeugt von `tools/blender/make_character.py` aus `assets-src/`. Zur Basisfigur passt nur die Fassung im Ordner `Legacy` des Kleidungspakets, die neue hat eine andere Ruhehaltung. `tools/prune_animations.py` bekommt als Zielfigur `assets-src/character/Superhero_Male_FullBody.gltf`.
 
 **Phase 3: Look**
 

@@ -4,7 +4,8 @@ Jedes Fremd-Asset steht hier, bevor es ins Projekt kommt.
 
 | Datei in `public/assets/models/character/` | Quelle | Lizenz | Autor | Übernommen | Änderungen |
 |---|---|---|---|---|---|
-| `Superhero_Male_FullBody.gltf`, `.bin`, `T_*.png` | [Universal Base Characters, Standard](https://quaternius.itch.io/universal-base-characters) | CC0 1.0 | Quaternius | 23.12.2026, aus `elmo-zelda` | Texturen auf 1024 px verkleinert, Kleidung wird im Spiel eingefärbt |
+| `player.glb`: Kopf | [Universal Base Characters, Standard](https://quaternius.itch.io/universal-base-characters) | CC0 1.0 | Quaternius | 23.12.2026, aus `elmo-zelda`. Quelle liegt in `assets-src/character/` | Von `tools/blender/make_character.py`: nur Kopf, Augen und Brauen, Brauen braun |
+| `player.glb`: Bauernkleidung mit Armen und Händen | [Modular Character Outfits - Fantasy, Standard](https://quaternius.itch.io/modular-character-outfits-fantasy) | CC0 1.0 | Quaternius | 24.12.2026, aus `assets-src/download/` | Legacy-Fassung, zweite Farbe, an das Skelett des Kopfes gehängt. Texturen auf 1024 px, JPEG |
 | `animations.glb` | [Universal Animation Library, Standard](https://quaternius.itch.io/universal-animation-library) | CC0 1.0 | Quaternius | 23.12.2026, aus `elmo-zelda` | Mit `tools/prune_animations.py` auf 6 Clips und Drehungen reduziert |
 
 ## Im Spiel verwendet

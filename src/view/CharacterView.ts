@@ -1,6 +1,3 @@
-import { Color3 } from '@babylonjs/core/Maths/math.color';
-import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
-import type { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
 import { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
 import '@babylonjs/core/Animations/animatable';
 import type { AnimationGroup } from '@babylonjs/core/Animations/animationGroup';
@@ -25,47 +22,6 @@ const CLIP_NAMES: Record<Clip, string> = {
 const GAITS: readonly Clip[] = ['walk', 'run', 'sprint'];
 const KEEP_ALIVE = 0.0001;
 
-/** Die Basisfigur ist unbekleidet bemalt; bis zu eigener Kleidung färben wir nach Knochen ein. */
-const CLOTHES: { bones: RegExp; color: Color3; thickness: number }[] = [
-  { bones: /^(spine|clavicle|upperarm|lowerarm)/, color: new Color3(0.36, 0.38, 0.3), thickness: 0.014 },
-  { bones: /^(pelvis|thigh|calf)/, color: new Color3(0.2, 0.17, 0.14), thickness: 0.014 },
-  { bones: /^(foot|ball)/, color: new Color3(0.11, 0.08, 0.06), thickness: 0.012 },
-];
-/** mittlerer Hautton der Textur; die Vertexfarbe wird damit verrechnet */
-const SKIN = new Color3(0.65, 0.45, 0.31).toLinearSpace();
-
-function dress(mesh: AbstractMesh): void {
-  const indices = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
-  const weights = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind);
-  const bones = mesh.skeleton?.bones;
-  const positions = mesh.getVerticesData(VertexBuffer.PositionKind);
-  const normals = mesh.getVerticesData(VertexBuffer.NormalKind);
-  if (!indices || !weights || !bones || !positions || !normals) return;
-  const colors: number[] = [];
-  for (let vertex = 0; vertex < weights.length; vertex += 4) {
-    let strongest = vertex;
-    for (let i = vertex + 1; i < vertex + 4; i++) if ((weights[i] ?? 0) > (weights[strongest] ?? 0)) strongest = i;
-    const bone = bones[indices[strongest] ?? 0]?.name ?? '';
-    const cloth = CLOTHES.find((entry) => entry.bones.test(bone));
-    if (!cloth) {
-      colors.push(1, 1, 1, 1);
-      continue;
-    }
-    // Das PBR-Material multipliziert im linearen Farbraum.
-    const target = cloth.color.toLinearSpace();
-    colors.push(target.r / SKIN.r, target.g / SKIN.g, target.b / SKIN.b, 1);
-    // Etwas nach außen, damit Stoff nicht wie aufgemalte Haut wirkt.
-    const first = (vertex / 4) * 3;
-    for (let axis = first; axis < first + 3; axis++) {
-      positions[axis] = (positions[axis] ?? 0) + (normals[axis] ?? 0) * cloth.thickness;
-    }
-  }
-  mesh.setVerticesData(VertexBuffer.PositionKind, positions);
-  mesh.setVerticesData(VertexBuffer.ColorKind, colors);
-  mesh.useVertexColors = true;
-  mesh.hasVertexAlpha = false;
-}
-
 export class CharacterView {
   readonly root: TransformNode;
   readonly meshes: AbstractMesh[];
@@ -86,7 +42,7 @@ export class CharacterView {
 
   static async load(scene: Scene, height: number): Promise<CharacterView> {
     const [model, library] = await Promise.all([
-      LoadAssetContainerAsync(`${BASE}Superhero_Male_FullBody.gltf`, scene),
+      LoadAssetContainerAsync(`${BASE}player.glb`, scene),
       LoadAssetContainerAsync(`${BASE}animations.glb`, scene, { pluginOptions: { gltf: { animationStartMode: 0 } } }),
     ]);
     model.addAllToScene();
@@ -101,15 +57,7 @@ export class CharacterView {
     const meshes = model.meshes.filter((mesh) => mesh.getTotalVertices() > 0);
     const { min, max } = turn.getHierarchyBoundingVectors();
     turn.scaling.setAll(height / (max.y - min.y));
-    for (const mesh of meshes) {
-      mesh.alwaysSelectAsActiveMesh = true;
-      if (mesh.material?.name === 'MI_Superhero_Male') {
-        dress(mesh);
-        // Die Muskelzeichnung der Haut soll nicht durch den Stoff drücken.
-        const material = mesh.material as PBRMaterial;
-        if (material.bumpTexture) material.bumpTexture.level = 0.35;
-      }
-    }
+    for (const mesh of meshes) mesh.alwaysSelectAsActiveMesh = true;
 
     const nodes = new Map(model.transformNodes.map((node) => [node.name, node]));
     const groups = {} as Record<Clip, AnimationGroup>;
