@@ -119,7 +119,7 @@ Quest 1 „Zwei Nächte fort“ aus [STORY.md](STORY.md) mit minimalen Systemen:
 
 **Stand 24.12.2026:** Gebaut, Quest 1 ist spielbar ([BAU.md](BAU.md), Phase 5). Gate C ist offen.
 
-**Gate C:** Drei fremde Personen spielen den Ablauf ohne Hilfe durch, auch mit Speichern und Laden mittendrin. Danach folgt die wichtigste Entscheidung des Projekts: Macht das Spaß genug, um es auszubauen?
+**Gate C:** Drei fremde Personen spielen den Ablauf ohne Hilfe durch, auch mit Speichern und Laden mittendrin. Testbogen: [GATE_C.md](GATE_C.md). Danach folgt die wichtigste Entscheidung des Projekts: Macht das Spaß genug, um es auszubauen?
 
 ### Phase 6: Inventar und Charakter
 
