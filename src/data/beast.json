@@ -1,6 +1,7 @@
 {
   "hp": 110,
   "radius": 0.4,
+  "hurtRadius": 0.9,
   "height": 0.9,
   "spawn": { "position": [-2, 0, 14], "yaw": 3.1416 },
   "walkSpeed": 1.4,

@@ -26,6 +26,21 @@ describe('Zweikampf mit dem Taubwolf', () => {
     expect(rate(series(() => careful('block'), [0.2, 0.3, 0.4]), 'player')).toBeGreaterThanOrEqual(0.9);
   });
 
+  it('wer stehen bleibt und in den Lücken zuschlägt, trifft das Tier auch', () => {
+    const still = (): Style => {
+      let next = 0;
+      return ({ time, beast }) => {
+        const click = beast === 'recover' && time >= next;
+        if (click) next = time + 0.6;
+        return { block: beast === 'windup', attack: click ? 'press' : undefined };
+      };
+    };
+    // Wo das Tier die ruhig stehende Figur nie bemerkt, gibt es keinen Kampf und nichts zu prüfen.
+    const fights = series(still, [0.25]).filter((result) => result.playerHp < 100 || result.beastHp < 110);
+    expect(fights.length).toBeGreaterThan(0);
+    expect(fights.every((result) => result.beastHp < 110)).toBe(true);
+  });
+
   it('mit Ausweichen ebenso', () => {
     expect(rate(series(() => careful('dodge'), [0.2, 0.3, 0.4]), 'player')).toBeGreaterThanOrEqual(0.9);
   });

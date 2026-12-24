@@ -3,6 +3,7 @@
   "holdTime": 0.25,
   "reach": 1.4,
   "halfAngle": 60,
+  "aimCone": 80,
   "dummyHp": 100,
   "dummyDownTime": 3,
   "playerHp": 100,
@@ -13,5 +14,5 @@
   "dodge": { "time": 0.32, "safe": 0.28, "recover": 0.12, "speed": 7 },
   "stagger": { "time": 0.4, "guardBroken": 1, "push": 4 },
   "light": { "windup": 0.25, "active": 0.15, "recover": 0.35, "damage": 10 },
-  "heavy": { "windup": 0.6, "active": 0.2, "recover": 0.6, "damage": 25 }
+  "heavy": { "windup": 0.6, "active": 0.2, "recover": 0.6, "damage": 21 }
 }

@@ -4,7 +4,7 @@ import { Scene } from '@babylonjs/core/scene';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { createCombat } from './combat';
 import { FixedStepLoop } from './core/FixedStepLoop';
-import { ambienceConfig, animationConfig, ausschnittWorld, beastData, cameraConfig, clockConfig, combatConfig, combatPoseConfig, controlGroups, feedbackConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
+import { ambienceConfig, animationConfig, ausschnittWorld, beastData, cameraConfig, clockConfig, combatConfig, combatPoseConfig, controlGroups, feedbackConfig, soundsConfig, levelData, moodData, playerConfig, renderConfig, testBlockWorld } from './data';
 import type { WorldData } from './data';
 import { GameClock, entryAt, parseClockTime } from './core/GameClock';
 import { DebugOverlay } from './debug/DebugOverlay';
@@ -12,6 +12,7 @@ import { TuningPanel } from './debug/TuningPanel';
 import { CharacterMotor } from './engine/CharacterMotor';
 import { buildLevel } from './engine/level';
 import { Ambience } from './engine/ambience';
+import { CombatSounds } from './engine/combatSounds';
 import { assetUrl } from './engine/assetUrl';
 import { applyGroundTexture, loadWorld } from './engine/world';
 import { enablePhysics, loadHavok, stepPhysics } from './engine/physics';
@@ -127,11 +128,14 @@ async function start(overlay: Overlay): Promise<void> {
   const ambience = new Ambience(ambienceConfig);
   let soundOn = readSound();
   ambience.setEnabled(soundOn);
+  const sounds = new CombatSounds(soundsConfig);
+  sounds.setEnabled(soundOn);
   overlay.setSound(soundOn);
   overlay.onToggleSound(() => {
     soundOn = !soundOn;
     saveSound(soundOn);
     ambience.setEnabled(soundOn);
+    sounds.setEnabled(soundOn);
     overlay.setSound(soundOn);
   });
   const applyMood = () => {
@@ -211,7 +215,7 @@ async function start(overlay: Overlay): Promise<void> {
   }, feedbackConfig, (strength, hurt) => {
     if (!calmCamera.matches) shake.trigger(strength);
     if (hurt) fightHud.flashHurt();
-  });
+  }, (cue) => sounds.play(cue));
   lighting.addCasters(combat.casters);
   const hud = element('combat');
   const defeat = new DefeatScreen(element('defeat'));
@@ -254,6 +258,7 @@ async function start(overlay: Overlay): Promise<void> {
   overlay.onPlay(() => {
     // Erst die Klick-Geste erlaubt Audio, deshalb hier und nicht beim Fortsetzen.
     ambience.start();
+    sounds.start();
     if (noLock) return resume();
     // Neuere Browser liefern ein Promise, ältere nichts.
     const request = canvas.requestPointerLock() as Promise<void> | undefined;

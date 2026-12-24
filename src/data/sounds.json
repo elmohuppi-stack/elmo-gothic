@@ -1,0 +1,32 @@
+{
+  "masterGain": 0.7,
+  "cues": {
+    "swing": { "gain": 0.4, "layers": [
+      { "kind": "noise", "seconds": 0.2, "filterHz": 1400, "q": 0.8, "attack": 0.03, "gain": 0.9 },
+      { "kind": "tone", "seconds": 0.16, "fromHz": 420, "toHz": 160, "attack": 0.02, "gain": 0.15, "wave": "triangle" } ] },
+    "dodge": { "gain": 0.3, "layers": [
+      { "kind": "noise", "seconds": 0.32, "filterHz": 700, "q": 0.6, "attack": 0.08, "gain": 0.7 } ] },
+    "hit": { "gain": 0.6, "layers": [
+      { "kind": "noise", "seconds": 0.12, "filterHz": 900, "q": 1.2, "attack": 0.004, "gain": 1 },
+      { "kind": "tone", "seconds": 0.14, "fromHz": 180, "toHz": 70, "attack": 0.004, "gain": 0.5, "wave": "sine" } ] },
+    "blocked": { "gain": 0.4, "layers": [
+      { "kind": "tone", "seconds": 0.35, "fromHz": 1900, "toHz": 1500, "attack": 0.002, "gain": 0.5, "wave": "square" },
+      { "kind": "noise", "seconds": 0.05, "filterHz": 3000, "q": 2, "attack": 0.002, "gain": 0.8 } ] },
+    "hurt": { "gain": 0.6, "layers": [
+      { "kind": "noise", "seconds": 0.18, "filterHz": 500, "q": 1, "attack": 0.004, "gain": 1 },
+      { "kind": "tone", "seconds": 0.22, "fromHz": 240, "toHz": 90, "attack": 0.004, "gain": 0.6, "wave": "sawtooth" } ] },
+    "fall": { "gain": 0.45, "layers": [
+      { "kind": "tone", "seconds": 0.6, "fromHz": 200, "toHz": 55, "attack": 0.01, "gain": 0.6, "wave": "triangle" },
+      { "kind": "noise", "seconds": 0.25, "filterHz": 400, "q": 0.7, "attack": 0.01, "gain": 0.5 } ] },
+    "growl": { "gain": 0.5, "layers": [
+      { "kind": "tone", "seconds": 0.8, "fromHz": 95, "toHz": 70, "attack": 0.12, "gain": 0.7, "wave": "sawtooth" },
+      { "kind": "noise", "seconds": 0.8, "filterHz": 260, "q": 1.5, "attack": 0.15, "gain": 0.9 } ] },
+    "snarl": { "gain": 0.55, "layers": [
+      { "kind": "tone", "seconds": 0.45, "fromHz": 130, "toHz": 320, "attack": 0.05, "gain": 0.6, "wave": "sawtooth" },
+      { "kind": "noise", "seconds": 0.45, "filterHz": 650, "q": 1.2, "attack": 0.05, "gain": 0.8 } ] },
+    "snap": { "gain": 0.45, "layers": [
+      { "kind": "noise", "seconds": 0.07, "filterHz": 2200, "q": 2, "attack": 0.002, "gain": 1 } ] },
+    "yelp": { "gain": 0.5, "layers": [
+      { "kind": "tone", "seconds": 0.5, "fromHz": 900, "toHz": 250, "attack": 0.01, "gain": 0.6, "wave": "triangle" } ] }
+  }
+}

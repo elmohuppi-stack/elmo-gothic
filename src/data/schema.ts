@@ -152,6 +152,8 @@ export const combatSchema = z.strictObject({
   holdTime: positive,
   reach: positive,
   halfAngle: z.number().min(1).max(180),
+  /** weiches Zielen: so weit neben der Kamerarichtung wird der Gegner noch angenommen, in Grad (0 = aus) */
+  aimCone: z.number().min(0).max(180),
   dummyHp: positive,
   dummyDownTime: positive,
   playerHp: positive,
@@ -179,6 +181,8 @@ export const combatSchema = z.strictObject({
 export const beastSchema = z.strictObject({
   hp: positive,
   radius: positive,
+  /** Trefferfläche für Schläge, dem langen Körper entsprechend, in m */
+  hurtRadius: positive,
   height: positive,
   spawn: z.strictObject({ position: vec3, yaw: z.number() }),
   walkSpeed: positive,
@@ -236,6 +240,20 @@ export const feedbackSchema = z.strictObject({
 });
 
 export type CombatConfig = z.infer<typeof combatSchema>;
+const soundLayer = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('noise'), seconds: positive, filterHz: positive, q: positive, attack: positive, gain: positive }),
+  z.strictObject({ kind: z.literal('tone'), seconds: positive, fromHz: positive, toHz: positive, attack: positive, gain: positive, wave: z.enum(['sine', 'triangle', 'square', 'sawtooth']) }),
+]);
+const cue = z.strictObject({ gain: positive, layers: z.array(soundLayer).min(1) });
+
+/** Kampfgeräusche als Beschreibung, ohne Audiodateien. */
+export const soundsSchema = z.strictObject({
+  masterGain: positive,
+  cues: z.strictObject({ swing: cue, dodge: cue, hit: cue, blocked: cue, hurt: cue, fall: cue, growl: cue, snarl: cue, snap: cue, yelp: cue }),
+});
+
+export type SoundsConfig = z.infer<typeof soundsSchema>;
+export type SoundCue = keyof SoundsConfig['cues'];
 export type FeedbackConfig = z.infer<typeof feedbackSchema>;
 export type BeastData = z.infer<typeof beastSchema>;
 export type PlayerConfig = z.infer<typeof playerSchema>;

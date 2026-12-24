@@ -5,11 +5,12 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Scene } from '@babylonjs/core/scene';
-import type { BeastData, CombatConfig, FeedbackConfig, LevelData } from './data';
+import type { BeastData, CombatConfig, FeedbackConfig, LevelData, SoundCue } from './data';
 import { createGroundProbe } from './engine/ground';
 import { createSightCheck } from './engine/sight';
 import { biteReach, createBeast, hurtBeast, keepGap, perceive, updateBeast, type BeastState } from './game/beast';
 import { createBeastPose, hitBeastPose, updateBeastPose } from './game/beastPose';
+import { aimYaw } from './game/combat/aim';
 import { registerHit } from './game/combat/attack';
 import type { Vec3 } from './game/math';
 import { restrictMove, dodgeDirection } from './game/combat/control';
@@ -69,6 +70,7 @@ export function createCombat(
   feedback: FeedbackConfig,
   /** Kamera-Ruck in m, `hurt`: der Treffer hat Leben gekostet */
   onImpact: (shake: number, hurt: boolean) => void,
+  onSound: (cue: SoundCue) => void,
 ) {
   let fighter: FighterState = createFighterState(config);
   const weapon = createWeaponView(scene, attachWeapon);
@@ -115,9 +117,16 @@ export function createCombat(
     const push = { x: (target.x - source.x) / length, z: (target.z - source.z) / length };
     const spark: SparkKind = kind === 'light' || kind === 'heavy' ? 'hit' : kind;
     sparks.burst(point, push, spark);
+    onSound(spark);
     stop = Math.max(stop, feedback[kind].stop);
     onImpact(feedback[kind].shake, kind === 'hurt');
     return push;
+  }
+
+  /** Beim Ausholen zielt die Figur auf das nahe Tier, sonst in Kamerarichtung. */
+  function aim(feet: Vec3, cameraYaw: number): number {
+    const target = beast.phase === 'down' ? null : { x: beast.x, y: beastY, z: beast.z };
+    return aimYaw(feet, cameraYaw, target, config.reach + beastConfig.hurtRadius, config.aimCone);
   }
 
   /** Das Tier denkt, bewegt sich und schlägt zu. Trifft ein Schlag, nimmt die Figur Schaden. */
@@ -128,6 +137,11 @@ export function createCombat(
     const step = updateBeast(beast, sees, { x: feet.x, z: feet.z }, beastConfig, dt, free);
     const before = beast;
     beast = keepGap(step.state, feet, beastConfig.bodyGap, free);
+    if (beast.phase !== before.phase) {
+      if (beast.phase === 'warn') onSound('growl');
+      else if (beast.phase === 'windup') onSound('snarl');
+      else if (beast.phase === 'strike') onSound('snap');
+    }
     const gap = Math.hypot(feet.x - beast.x, feet.z - beast.z);
     // Vom Aufstehen am Ursprung bleibt kein Laufschritt übrig.
     const moved = before.phase === 'down' ? 0 : Math.hypot(beast.x - before.x, beast.z - before.z) / dt;
@@ -171,9 +185,12 @@ export function createCombat(
     update(step: CombatStep): number {
       const { feet, dt, onGround } = step;
       const input: FighterInput = { ...keys, dodge, onGround };
+      const earlier = fighter;
       fighter = updateFighter(fighter, input, config, dt);
+      if (fighter.attack.phase === 'active' && earlier.attack.phase !== 'active') onSound('swing');
+      if (fighter.dodge && !earlier.dodge) onSound('dodge');
       // Beim Ausholen dreht sich die Figur in Blickrichtung der Kamera.
-      const next = fighter.attack.phase === 'windup' ? turnTowards(step.facing, step.cameraYaw, turnSpeed * dt) : step.facing;
+      const next = fighter.attack.phase === 'windup' ? turnTowards(step.facing, aim(feet, step.cameraYaw), turnSpeed * dt) : step.facing;
       from.copyFrom(feet).y += STRIKE_HEIGHT;
       for (const target of targets) {
         target.health = recover(target.health, config.dummyHp, dt);
@@ -192,10 +209,11 @@ export function createCombat(
       beastFlash = Math.max(beastFlash - dt, 0);
       beastY = ground(beast.x, beast.z, beastY) ?? beastY;
       stepBeast(feet, step.speed, next, dt);
+      if (fighter.fallen !== null && earlier.fallen === null) onSound('fall');
       message = { ...message, left: Math.max(message.left - dt, 0) };
 
       if (beast.phase !== 'down') {
-        const beastTarget = { position: { x: beast.x, y: beastY, z: beast.z }, radius: beastConfig.radius, height: beastConfig.height };
+        const beastTarget = { position: { x: beast.x, y: beastY, z: beast.z }, radius: beastConfig.hurtRadius, height: beastConfig.height };
         if (inReach(feet, next, beastTarget, config.reach, config.halfAngle)) {
           to.set(beast.x, beastY + beastConfig.height / 2, beast.z);
           if (clear(from, to)) {
@@ -204,6 +222,7 @@ export function createCombat(
               fighter = { ...fighter, attack: hit.state };
               const after = hurtBeast(beast, hit.damage);
               beast = after.state;
+              if (after.killed) onSound('yelp');
               beastFlash = feedback.flashTime;
               const kind = fighter.attack.kind ?? 'light';
               const point = new Vector3(beast.x + (feet.x - beast.x) * 0.3, beastY + 0.75, beast.z + (feet.z - beast.z) * 0.3);

@@ -5,6 +5,7 @@
 import { beastData, combatConfig, playerConfig } from '../src/data';
 import { biteReach, createBeast, hurtBeast, keepGap, perceive, updateBeast, type BeastPhase } from '../src/game/beast';
 import { registerHit } from '../src/game/combat/attack';
+import { aimYaw } from '../src/game/combat/aim';
 import { dodgeDirection, restrictMove } from '../src/game/combat/control';
 import { createFighterState, receiveHit, updateFighter, type FighterState } from '../src/game/combat/fighter';
 import { inReach } from '../src/game/combat/reach';
@@ -80,7 +81,7 @@ export function duel(style: Style, setup: Setup, limit = 60): Result {
       DT,
     );
     attackWasDown = attackDown;
-    if (fighter.attack.phase === 'windup') movement.facing = turnTowards(movement.facing, cameraYaw, playerConfig.turnSpeed * DT);
+    if (fighter.attack.phase === 'windup') movement.facing = turnTowards(movement.facing, aimYaw(feet, cameraYaw, { x: beast.x, y: 0, z: beast.z }, combatConfig.reach + beastData.hurtRadius, combatConfig.aimCone), playerConfig.turnSpeed * DT);
 
     const sees = fighter.fallen === null && perceive(beast, feet, Math.hypot(movement.velocity.x, movement.velocity.z), beastData, () => true);
     const next = updateBeast(beast, sees, feet, beastData, DT, () => true);
@@ -90,7 +91,7 @@ export function duel(style: Style, setup: Setup, limit = 60): Result {
     if (next.struck && inReach(beastFeet, beast.facing, target, biteReach(beastData), beastData.attackHalfAngle)) {
       fighter = receiveHit(fighter, beastData.damage, beastFeet, feet, movement.facing, combatConfig).state;
     }
-    if (inReach(feet, movement.facing, { position: beastFeet, radius: beastData.radius, height: beastData.height }, combatConfig.reach, combatConfig.halfAngle)) {
+    if (inReach(feet, movement.facing, { position: beastFeet, radius: beastData.hurtRadius, height: beastData.height }, combatConfig.reach, combatConfig.halfAngle)) {
       const hit = registerHit(fighter.attack, 'wolf', combatConfig);
       if (hit.damage > 0) {
         fighter = { ...fighter, attack: hit.state };

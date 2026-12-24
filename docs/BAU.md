@@ -284,6 +284,13 @@ Lesbarkeit und Wucht (24.12.2026, nach dem Urteil des Entwicklers „rudimentär
 - **Abstand**: Der Wolf weicht zurück, wenn die Figur näher als `bodyGap` kommt (`keepGap`).
 - Geprüft im Browser mit einer Bild für Bild angetriebenen Spielschleife, weil das Vorschaufenster gedrosselt war: Sieg mit Blocken, Niederlage mit Dauerklicken, Neustart. Offen: Bildrate, Spielgefühl in Echtzeit und mit echter Maussperre. Nicht übernommen: Kampfstellung mit Zielsperre (E4), Konter, Haltungsleiste, Geräusche.
 
+Treffer und Geräusche (24.12.2026, nach dem Urteil des Entwicklers „Gegner nimmt keinen Schaden, keine Kampfgeräusche“):
+- **Ursache:** Der Wolf hält beim Beißen bis 1,9 m Abstand, das Schwert reichte 1,8 m. Wer stehen blieb, traf nie. Die nachgestellten Spielweisen liefen immer auf 1,6 m heran und haben es verdeckt.
+- **Trefferfläche:** `hurtRadius` 0,9 m in `beast.json`, passend zum langen Körper. Test „wer stehen bleibt … trifft das Tier auch“ in `tests/duel.test.ts`.
+- **Weiches Zielen** (`game/combat/aim.ts`, erste Fassung zu E4): Beim Ausholen dreht sich die Figur zum nahen Wolf, wenn er höchstens `aimCone` Grad neben der Kamerarichtung steht (0 = aus). Ohne Schalter im Menü.
+- **Schwerer Schlag** 21 statt 25 Schaden: Mit erreichbarem Ziel gewann gehaltene Taste in 44 % der Lagen.
+- **Geräusche** (`engine/combatSounds.ts`, `data/sounds.json`): Schlag, Ausweichen, Treffer, Block, Verletzung, Sturz, Knurren, Fauchen, Zuschnappen, Jaulen. Aus Rauschen und Tönen wie in `elmo-odyssey`, keine Dateien, daher kein Lizenzeintrag. „Ton: aus“ schaltet sie mit ab. Nicht angehört.
+
 **Phase 5: Durchstich**
 1. Interaktion: genau ein Ziel, nach Abstand, Blickrichtung und freier Sicht.
 2. Gemeinsame Bedingungen und Wirkungen, darauf Dialog und Quest.
